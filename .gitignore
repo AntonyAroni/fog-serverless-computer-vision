@@ -1,0 +1,25 @@
+# Python / Fog Gateway
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+*.pt
+*.onnx
+
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+.idea/
+*.iml
+
+# Env & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db
