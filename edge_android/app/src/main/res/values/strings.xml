@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Fog Edge Camera</string>
+    <string name="default_fog_url">http://192.168.1.100:8000/infer</string>
+</resources>
