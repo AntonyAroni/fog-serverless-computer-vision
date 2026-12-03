@@ -1,74 +1,195 @@
 # Plan de trabajo — Fog + Serverless para visión por computadora
 
-Documento guía del grupo. Cada fase tiene un responsable; cada tarea es un checkbox que se marca (`- [x]`) **en el mismo pull request** que la completa.
+Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una fase la deja verificada y anotada, para que cualquier otro integrante tome la siguiente sin tener que preguntar nada.
 
-> Propuesta completa (arquitectura, justificación, experimentos): ver el documento compartido de arquitectura.
+> Base: *Propuesta de arquitectura — Fog + Serverless para visión por computadora* (30/11/2026). Este plan la sigue, con los ajustes de la sección [Decisiones tomadas](#2-decisiones-tomadas), que salen de revisar el repo y la cuenta AWS real el 03/12/2026.
 
 ---
 
 ## Índice
 
-1. [Arquitectura en una mirada](#1-arquitectura-en-una-mirada)
-2. [Reglas del equipo](#2-reglas-del-equipo)
-3. [Fases y responsables](#3-fases-y-responsables)
-4. [Fase 0 — Base común (todos)](#fase-0--base-común-todos)
-5. [Fase 1 — Infraestructura y CI/CD (Usuario 1)](#fase-1--infraestructura-y-cicd-usuario-1)
-6. [Fase 2 — Backend serverless (Usuario 2)](#fase-2--backend-serverless-usuario-2)
-7. [Fase 3 — Nodo fog (Usuario 3)](#fase-3--nodo-fog-usuario-3)
-8. [Fase 4 — App Android (Usuario 4)](#fase-4--app-android-usuario-4)
-9. [Fase 5 — Panel web y experimentos (Usuario 5)](#fase-5--panel-web-y-experimentos-usuario-5)
-10. [Fase 6 — Integración, informe y demo (todos)](#fase-6--integración-informe-y-demo-todos)
-11. [Contrato de la API](#contrato-de-la-api)
+0. [Estado actual](#0-estado-actual)
+1. [Cómo usar este plan](#1-cómo-usar-este-plan)
+2. [Decisiones tomadas](#2-decisiones-tomadas)
+3. [Arquitectura](#3-arquitectura)
+4. [Situación de partida](#4-situación-de-partida)
+5. [Reglas del equipo](#5-reglas-del-equipo)
+6. Fases
+   - [Fase 0 — Preparación de la cuenta y el repo](#fase-0--preparación-de-la-cuenta-y-el-repo)
+   - [Fase 1 — Cimientos en AWS y CI/CD](#fase-1--cimientos-en-aws-y-cicd)
+   - [Fase 2 — Recepción de eventos](#fase-2--recepción-de-eventos)
+   - [Fase 3 — Consultas y fotos](#fase-3--consultas-y-fotos)
+   - [Fase 4 — Nodo fog robusto](#fase-4--nodo-fog-robusto)
+   - [Fase 5 — Migración y baja del prototipo](#fase-5--migración-y-baja-del-prototipo)
+   - [Fase 6 — Línea base en la nube](#fase-6--línea-base-en-la-nube)
+   - [Fase 7 — App Android](#fase-7--app-android)
+   - [Fase 8 — Panel web](#fase-8--panel-web)
+   - [Fase 9 — Experimentos](#fase-9--experimentos)
+   - [Fase 10 — Cierre y demo](#fase-10--cierre-y-demo)
+7. [Riesgos](#riesgos)
+8. [Anexo A — Contrato de la API](#anexo-a--contrato-de-la-api)
 
 ---
 
-## 1. Arquitectura en una mirada
+## 0. Estado actual
+
+> Se actualiza en cada pull request que empieza o cierra una fase.
+
+| | |
+|---|---|
+| **Fase en curso** | Fase 0 — Preparación de la cuenta y el repo |
+| **Responsable** | _(por asignar)_ |
+| **Última actualización** | 2026-12-03 |
+| **Bloqueos** | Ninguno |
+
+| Fase | Estado | Responsable | Fecha objetivo | PR |
+|---|---|---|---|---|
+| 0 — Preparación de la cuenta y el repo | ⬜ | | | |
+| 1 — Cimientos en AWS y CI/CD | ⬜ | | | |
+| 2 — Recepción de eventos | ⬜ | | | |
+| 3 — Consultas y fotos | ⬜ | | | |
+| 4 — Nodo fog robusto | ⬜ | | | |
+| 5 — Migración y baja del prototipo | ⬜ | | | |
+| 6 — Línea base en la nube | ⬜ | | | |
+| 7 — App Android | ⬜ | | | |
+| 8 — Panel web | ⬜ | | | |
+| 9 — Experimentos | ⬜ | | | |
+| 10 — Cierre y demo | ⬜ | | | |
+
+Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
+
+---
+
+## 1. Cómo usar este plan
+
+1. Mira el [Estado actual](#0-estado-actual): la siguiente fase es la primera ⬜ cuyos requisitos ya están ✅.
+2. Anótate como responsable y márcala 🟨 en el primer commit de tu rama.
+3. Crea tu rama desde `develop`: `feature/<capa>-<tema>` (ver [Reglas](#5-reglas-del-equipo)).
+4. Revisa los **Requisitos** de la fase. Si alguno no se cumple, no empieces: avisa al grupo.
+5. Sigue los **Pasos** en orden y marca cada casilla (`- [x]`) en tu rama.
+6. Corre la verificación de **Hecho cuando**. Si no pasa, la fase no está terminada.
+7. Completa las **Notas de entrega**: qué quedó, cómo se prueba, nombres y salidas importantes, problemas conocidos.
+8. Abre un pull request hacia `develop`. Con 1 aprobación se fusiona y la fase pasa a ✅.
+
+**Dependencias.** El orden de la tabla es el recomendado. Si hay gente libre, una fase puede empezar en paralelo cuando sus requisitos están listos:
+
+| Fase | Necesita |
+|---|---|
+| 0 | — |
+| 1 | 0 |
+| 2 | 1 |
+| 3 | 2 |
+| 4 | 0 para el trabajo local; 3 para probar contra la nube nueva |
+| 5 | 4 |
+| 6 | 2 |
+| 7 | 3 y 4; el modo sin fog necesita 6 |
+| 8 | 3 |
+| 9 | 4, 6 y 8 |
+| 10 | Todas |
+
+---
+
+## 2. Decisiones tomadas
+
+| # | Decisión | Por qué | Estado |
+|---|---|---|---|
+| D1 | Se usa la **cuenta AWS del grupo** (`us-east-1`), no el AWS Academy Learner Lab | El prototipo ya está ahí y cada integrante tiene su usuario IAM. No existe `LabRole`, se pueden crear roles y las credenciales no vencen cada 4 h | Tomada |
+| D2 | Infraestructura con **AWS CloudFormation** (plantillas YAML), desplegada con `aws cloudformation package` + `aws cloudformation deploy` | Decisión del grupo. AWS guarda el estado: no hay archivo de estado que compartir ni bloquear | Tomada |
+| D3 | API Gateway de tipo **REST API**, no HTTP API | La REST API trae API keys, planes de uso con límites y validación del JSON. La HTTP API no tiene API keys y, con la integración directa a SQS, aceptaría cualquier cosa con `2xx` | Propuesta: confirmar en la Fase 0 |
+| D4 | Un solo ambiente `dev` para trabajar. `prod` se crea con la misma plantilla solo para la demo final | Menos trabajo y menos consumo del límite de Lambda | Propuesta: confirmar en la Fase 0 |
+| D5 | Inferencia en la nube **solo como línea base** (Fase 6): para los experimentos y el modo sin fog | Sin ella no hay comparación "fog vs nube" real. En operación normal el video no sale de la red local | Propuesta: confirmar en la Fase 0 |
+| D6 | Las API keys viven en API Gateway y se obtienen con un script. No se usa SSM | CloudFormation no puede crear parámetros SSM cifrados | Propuesta: confirmar en la Fase 0 |
+| D7 | Fechas en UTC con formato `YYYY-MM-DDTHH:MM:SS.sssZ`. Las reglas de alerta usan la hora de Perú (UTC−5 fijo) | `timestamp` es la clave de orden en DynamoDB: si se mezclan formatos se rompen el orden y los rangos | Propuesta: confirmar en la Fase 0 |
+| D8 | El Experimento 5 tiene dos partes: carga sobre el fog (5a) y ráfaga hacia la nube (5b) | La propuesta medía el fog y el plan anterior medía la nube. Las dos mediciones sirven | Propuesta: confirmar en la Fase 0 |
+
+Para cambiar una decisión: pull request que edite esta tabla y explique el motivo.
+
+---
+
+## 3. Arquitectura
 
 ```mermaid
 flowchart LR
-  subgraph Sitio["Sitio (red local)"]
+  subgraph Sitio["Red local"]
     CEL[Celular<br/>CameraX] -- frame JPEG --> FOG[Laptop fog<br/>YOLOv8n + filtro + cola SQLite]
     FOG -- cajas --> CEL
   end
-  subgraph AWS["AWS Learner Lab · us-east-1"]
-    APIGW[API Gateway<br/>API key]
+  subgraph AWS["AWS · us-east-1 · CloudFormation"]
+    API[API Gateway REST<br/>API keys + límites]
     SQS[SQS eventos<br/>+ DLQ]
-    LEV[Lambda<br/>procesar-eventos]
+    LEV[Lambda<br/>procesar_eventos]
     LCO[Lambda<br/>consultas]
-    LSN[Lambda<br/>snapshot-url]
-    DDB[(DynamoDB<br/>fog_detections)]
+    LSN[Lambda<br/>snapshot_url]
+    LIN[Lambda<br/>inferir_nube<br/>solo línea base]
+    DDB[(DynamoDB<br/>eventos + nodos)]
     SNS[SNS alertas]
     S3[(S3 snapshots)]
     WEB[S3 panel web]
   end
-  FOG -- eventos JSON --> APIGW --> SQS --> LEV --> DDB
+  FOG -- eventos JSON --> API --> SQS --> LEV --> DDB
   LEV -- regla cumplida --> SNS -- correo --> SUP[Supervisor]
-  FOG -- pide URL --> APIGW --> LSN
+  FOG -- pide URL --> API --> LSN
   FOG -- sube foto --> S3
-  APP[App Android] -- consultas --> APIGW --> LCO --> DDB
-  PANEL[Panel web] -- consultas --> APIGW
+  APP[App Android] -- consultas --> API --> LCO --> DDB
+  PANEL[Panel web] -- consultas --> API
   PANEL --- WEB
+  CEL -. modo sin fog .-> API -.-> LIN
 ```
 
 | Capa | Hace | No hace |
 |---|---|---|
-| Edge (celular) | Captura, comprime, dibuja cajas | No detecta |
-| Fog (laptop) | Detecta con YOLO, filtra, encola, sube fotos | No guarda historial |
-| Cloud (AWS) | Encola, guarda, avisa, responde consultas | Nunca recibe video |
+| Edge (celular) | Captura, comprime y dibuja las cajas | No detecta |
+| Fog (laptop) | Detecta con YOLO, filtra, encola, sube fotos y manda latidos con sus métricas | No guarda historial |
+| Cloud (AWS) | Encola, guarda, avisa, responde consultas | No recibe video en operación normal (solo en modo sin fog y en los experimentos) |
 
 ---
 
-## 2. Reglas del equipo
+## 4. Situación de partida
+
+Revisión del 03/12/2026.
+
+**Repo.** Prototipo funcional de las tres capas (commit `2b43d78`): app de una pantalla, fog con FastAPI + YOLOv8n con filtro y cola en memoria, y una sola Lambda.
+
+**AWS (creado a mano el 29/11/2026).** Hoy existen estos recursos:
+- La API `fog-serverless-api`: HTTP API sin autenticación, con dos rutas, `GET /events` y `POST /events`.
+- La Lambda `fog-events-handler`, con su rol `fog-events-handler-role-*`.
+- La tabla `fog_detections`, con 68 eventos de prueba.
+- Un log group que nunca expira.
+
+El código desplegado coincide con `cloud_aws/lambda_function.py`. Ninguno de estos recursos está en una plantilla.
+
+**Uso real.** El sistema se usó un solo día (30/11): 66 eventos del celular y 0 errores. Llegó un evento cada ~4,2 s, casi todos `state_change` causados por el parpadeo de YOLO: el filtro deja pasar ruido.
+
+**Límites y problemas de la cuenta.**
+- **La cuenta admite solo 10 ejecuciones simultáneas de Lambda** (el valor habitual es 1000). Todas las Lambdas de todos los ambientes las comparten. Se pide un aumento en la Fase 0.
+- Los 5 usuarios IAM son administradores, ninguno tiene MFA y no hay política de contraseñas ni presupuesto.
+- La cuenta tiene créditos limitados. Cuando se acaben, los gastos se cobran a la tarjeta del dueño.
+- La URL de la API del prototipo está en el historial del repo, que es público, y la API no tiene autenticación. Mientras siga viva se le pone un límite de peticiones (Fase 0); se da de baja en la Fase 5.
+
+**Estrategia con lo que ya existe: construir al lado y luego apagar.** La nube nueva se crea con CloudFormation junto al prototipo, con otros nombres (`fogcv-dev-…`), así que no chocan. El prototipo sigue funcionando hasta la Fase 5, y recién entonces se borra.
+
+No se adoptan los recursos viejos en CloudFormation porque casi todo cambia: la API pasa de HTTP a REST, la Lambda se divide en varias, cada función tiene su propio rol y la tabla necesita índices y TTL.
+
+| Se aprovecha | Se reemplaza |
+|---|---|
+| Región `us-east-1` y diseño de la tabla (`device_id` + `timestamp`) | API, Lambda, rol y tabla del prototipo |
+| La lógica de `cloud_aws/lambda_function.py`, como punto de partida de las Lambdas nuevas (Fase 2) | |
+| El código del fog y de la app, que evolucionan; no se reescriben | |
+| Los 68 eventos, que se exportan para el Experimento 3 (Fase 0) | |
+
+---
+
+## 5. Reglas del equipo
 
 ### Ramas
 
-| Rama | Uso | Quién escribe |
+| Rama | Uso | Se despliega en |
 |---|---|---|
-| `main` | Producción (lo que se presenta) | Solo Usuario 1, desde `develop` |
-| `develop` | Integración | Todos, por pull request |
-| `feature/<capa>-<tema>` | Trabajo diario, ej. `feature/fog-sqlite-queue` | Su dueño |
-| `fix/<capa>-<tema>` | Error encontrado en `develop` | Quien lo encuentre |
-| `hotfix/<tema>` | Error urgente en `main` | Usuario 1 |
+| `main` | Lo que se presenta | Stack `fogcv-prod` (solo en la Fase 10) |
+| `develop` | Integración | Stack `fogcv-dev`, automático al fusionar (desde la Fase 1) |
+| `feature/<capa>-<tema>` | Trabajo de una fase, ej. `feature/fog-cola-sqlite` | Local |
+| `fix/<capa>-<tema>` | Error encontrado en `develop` | Local |
+| `hotfix/<tema>` | Error urgente en `main` | `fogcv-prod` tras revisión |
 
 Capas válidas: `edge`, `fog`, `cloud`, `infra`, `panel`, `docs`, `exp`.
 
@@ -76,214 +197,395 @@ Capas válidas: `edge`, `fog`, `cloud`, `infra`, `panel`, `docs`, `exp`.
 
 ```bash
 git switch develop && git pull
-git switch -c feature/fog-sqlite-queue
-# ... trabajar ...
+git switch -c feature/fog-cola-sqlite
+# ... trabajar, marcar casillas de este plan ...
 git add -A && git commit -m "feat(fog): cola SQLite con reintento"
-git push -u origin feature/fog-sqlite-queue
+git push -u origin feature/fog-cola-sqlite
 # abrir PR hacia develop en GitHub
 ```
 
-1. PR **siempre hacia `develop`**, nunca a `main`.
-2. CI en verde (lint + tests + validación de infraestructura) es obligatorio.
-3. Mínimo **1 aprobación** de otro integrante; si toca `infra/`, aprueba Usuario 1.
+1. PR **siempre hacia `develop`**, nunca a `main` (salvo `hotfix/`).
+2. CI en verde (lint, tests y validación de plantillas) es obligatorio desde la Fase 1.
+3. Mínimo **1 aprobación** de otro integrante.
 4. Se fusiona con **squash** y se borra la rama.
-5. En el mismo PR se marcan los checkboxes de este archivo.
+5. En el mismo PR se marcan las casillas y se actualiza el [Estado actual](#0-estado-actual).
 
 ### Commits
 
-Formato `tipo(capa): descripción en minúsculas`, como ya usa el repo:
-`feat(cloud): lambda consultas`, `fix(fog): no bloquear /infer`, `docs(exp): resultados fase 5`.
+Formato `tipo(capa): descripción en minúsculas`, como ya usa el repo: `feat(cloud): lambda consultas`, `fix(fog): no bloquear /infer`, `docs(exp): resultados experimento 2`.
 
-### Paso a producción
+### Nombres en AWS
 
-1. Usuario 1 abre PR `develop → main`.
-2. El grupo hace la prueba completa en `dev` (checklist de la Fase 6).
-3. Se fusiona y se etiqueta: `git tag v0.1 && git push --tags`.
-4. Usuario 1 despliega `prod`. Antes de la presentación final, `main` se congela: solo `hotfix/`.
+- Stacks: `fogcv-bootstrap` (una sola vez), `fogcv-dev` y `fogcv-prod`.
+- Recursos: prefijo `fogcv-<env>-`, con las etiquetas `proyecto=fogcv` y `env=<env>`.
+- Perfil local de la CLI: `fogcv`.
 
 ### Prohibido
 
-- Subir credenciales, URLs de API, API keys o números de cuenta (van en `.env`, que está en `.gitignore`).
+- Subir al repo credenciales, URLs de la API, API keys o el número de cuenta. Van en `.env`, que está en `.gitignore`.
 - Push directo a `main` o `develop`.
-- Crear recursos AWS a mano en la consola (todo va en la plantilla de infraestructura).
+- Crear o modificar recursos AWS a mano en la consola: todo va en las plantillas de `infra/`. Las únicas excepciones son las cosas que CloudFormation no puede hacer:
+  - activar MFA y la política de contraseñas;
+  - pedir aumentos de cuota;
+  - confirmar la suscripción de SNS por correo;
+  - limitar las peticiones de la API del prototipo (Fase 0) y borrar sus recursos (Fase 5).
+
+### Estructura del repo al terminar
+
+```
+infra/            bootstrap.yaml, template.yaml, scripts de despliegue
+cloud_aws/        procesar_eventos/, consultas/, snapshot_url/, inferir_nube/, reglas.json, tests/
+fog_gateway/      servidor fog, cola SQLite, tests/, Dockerfile
+edge_android/     app Kotlin
+panel/            sitio estático
+experiments/      videos (fuera del repo), scripts, resultados/
+docs/             api.md, ejemplos/, informe/
+.github/workflows ci.yml, deploy-dev.yml
+```
 
 ---
 
-## 3. Fases y responsables
+## Fase 0 — Preparación de la cuenta y el repo
 
-| Fase | Responsable | Depende de | Se puede empezar |
-|---|---|---|---|
-| 0 — Base común | Todos | — | Ya |
-| 1 — Infraestructura y CI/CD | Usuario 1 | Fase 0 | Tras Fase 0 |
-| 2 — Backend serverless | Usuario 2 | Fase 0 (contrato) | En paralelo con 1 |
-| 3 — Nodo fog | Usuario 3 | Fase 0 (contrato) | En paralelo con 1 |
-| 4 — App Android | Usuario 4 | Fase 0 (contrato) | En paralelo con 1 |
-| 5 — Panel y experimentos | Usuario 5 | Fase 0 (contrato) | En paralelo con 1 |
-| 6 — Integración y demo | Todos | Fases 1–5 | Al final |
+**Objetivo:** cuenta segura, repo sin secretos y contrato acordado, para que nada bloquee a las fases siguientes.
 
-Las fases 1 a 5 avanzan **en paralelo** gracias al contrato de la API: cada uno trabaja con datos de ejemplo hasta que la nube esté lista.
+**Requisitos:** ninguno.
 
-Estado general (marcar cuando la fase completa esté en `develop`):
+**Cuenta AWS**
 
-- [ ] Fase 0 — Base común
-- [ ] Fase 1 — Infraestructura y CI/CD
-- [ ] Fase 2 — Backend serverless
-- [ ] Fase 3 — Nodo fog
-- [ ] Fase 4 — App Android
-- [ ] Fase 5 — Panel web y experimentos
-- [ ] Fase 6 — Integración, informe y demo
+- [ ] Cada integrante activa MFA en su usuario IAM (consola → IAM → tu usuario → *Security credentials*)
+- [ ] Política de contraseñas de la cuenta: mínimo 12 caracteres (`aws iam update-account-password-policy`)
+- [ ] Revisar si los 5 usuarios necesitan ser administradores
+- [ ] Pedir el aumento de ejecuciones simultáneas de Lambda a 1000 y anotar el número de caso en las Notas de entrega (puede tardar días):
+  `aws service-quotas request-service-quota-increase --service-code lambda --quota-code L-B99A9384 --desired-value 1000 --profile fogcv`
+- [ ] Cada integrante configura su perfil (`aws configure --profile fogcv`, región `us-east-1`) y lo verifica con `aws sts get-caller-identity --profile fogcv`
+- [ ] Limitar las peticiones de la API del prototipo mientras siga viva, porque es pública y no tiene autenticación. Su id se obtiene con `aws apigatewayv2 get-apis --profile fogcv`:
+  `aws apigatewayv2 update-stage --api-id <id> --stage-name '$default' --default-route-settings DetailedMetricsEnabled=true,ThrottlingBurstLimit=10,ThrottlingRateLimit=5 --profile fogcv`
+- [ ] Exportar los eventos del prototipo para usarlos como "antes" en el Experimento 3:
+  `aws dynamodb scan --table-name fog_detections --profile fogcv > experiments/linea_base/eventos_prototipo.json`
 
----
+**Repo**
 
-## Fase 0 — Base común (todos)
+- [ ] Crear `develop` desde `main` y proteger ambas en GitHub: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
+- [ ] Quitar la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README, de `fog_gateway/config.py` y de `fog_gateway/test_local.py`
+- [ ] Crear `.env.example`, sin valores reales, con `AWS_API_URL`, `AWS_API_KEY`, `FOG_NODE_ID`, `MODEL_PATH`, `CONF_THRESHOLD`, `LOW_CONF_MAX`, `DEBOUNCE_SECONDS`, `HEARTBEAT_SECONDS` y `FORWARD_ALL`
+- [ ] Crear `docs/api.md` a partir del [Anexo A](#anexo-a--contrato-de-la-api) y `docs/ejemplos/evento.json`. Desde ahí, `docs/api.md` es la fuente oficial y el Anexo A se reemplaza por un enlace
+- [ ] Confirmar o cambiar las decisiones D3–D8 en el mismo PR
 
-**Objetivo:** que nadie bloquee a nadie.
+**Hecho cuando:**
+- los 5 usuarios tienen MFA;
+- la solicitud de cuota está enviada;
+- `develop` está protegida;
+- `git grep -nE "execute-api|/home/antony" -- ":!PLAN_DE_TRABAJO.md"` no devuelve nada;
+- `docs/api.md` está aprobado.
 
-- [ ] Decidir herramienta de infraestructura: **Terraform** o **AWS SAM/CloudFormation** (ver nota al final de la fase)
-- [ ] Crear rama `develop` desde `main` y proteger ambas en GitHub (sin push directo, PR con 1 aprobación, CI obligatorio)
-- [ ] Agregar `CODEOWNERS` (dueño de cada carpeta)
-- [ ] Quitar del repo la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README
-- [ ] Crear `.env.example` con las variables necesarias (sin valores reales)
-- [ ] Escribir y aprobar `docs/api.md` con el [contrato de la API](#contrato-de-la-api) (Usuario 1 + Usuario 2)
-- [ ] Crear `docs/ejemplos/evento.json` con un evento de ejemplo para que todos prueben sin AWS
-- [ ] Cada integrante clona, crea su `feature/` y confirma que corre su parte en local
-
-**Hecho cuando:** `develop` protegida, contrato aprobado y nadie tiene secretos en el repo.
-
-> **Terraform vs SAM/CloudFormation.** Ambos sirven. SAM (que es CloudFormation) encaja mejor con un proyecto 100 % serverless en AWS: el estado lo guarda AWS (no hay bucket de estado ni bloqueos que compartir entre 5 personas), `sam local invoke` prueba las Lambdas en la laptop y el stack se ve en la consola para la evaluación. Terraform es más legible, sirve para cualquier nube y muestra un `plan` antes de aplicar, pero exige gestionar el estado remoto y las credenciales del Learner Lab vencen cada ~4 h. Decidir uno y no mezclar.
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Fase 1 — Infraestructura y CI/CD (Usuario 1)
+## Fase 1 — Cimientos en AWS y CI/CD
 
-**Objetivo:** que todo lo de AWS se cree y destruya con un comando.
+**Objetivo:** que la base de la nube se cree y se destruya con un comando, y que GitHub despliegue `dev` solo.
 
-Carpeta: `infra/` y `.github/workflows/`
+**Requisitos:** Fase 0.
 
-- [ ] Plantilla base con región `us-east-1`, prefijo por ambiente (`fogcv-dev-`, `fogcv-prod-`) y etiquetas `proyecto` y `env`
-- [ ] Usar el rol existente `LabRole` para todas las Lambdas (el Learner Lab no permite crear roles)
-- [ ] DynamoDB `fog_detections`: PK `device_id`, SK `timestamp`, modo bajo demanda, TTL `expires_at`
-- [ ] GSI `label-timestamp`, `fog_node_id-timestamp`, `alert-timestamp`
-- [ ] SQS `eventos` (visibilidad 60 s) + `eventos-dlq` (3 intentos)
-- [ ] SNS `alertas` + suscripción por correo
-- [ ] S3 `snapshots` (privado, regla de borrado a 30 días) y S3 `panel` (web estática)
-- [ ] API Gateway HTTP API con API key / authorizer
-- [ ] Ruta `POST /events` integrada directo con SQS
-- [ ] Rutas `GET /events`, `GET /nodes`, `POST /snapshots/url` hacia sus Lambdas
-- [ ] API key guardada en SSM Parameter Store
-- [ ] Alarma de CloudWatch si la DLQ tiene mensajes
-- [ ] Ambientes `dev` y `prod` con el mismo código y distintos parámetros
-- [ ] Script `scripts/credenciales.ps1` / `.sh` para refrescar credenciales del Learner Lab
-- [ ] Workflow CI en cada PR: lint (ruff), pytest, validación de la plantilla (`terraform validate`/`plan` o `sam validate`/`cfn-lint`)
-- [ ] `infra/README.md` con cómo desplegar y destruir
+Carpetas: `infra/`, `.github/workflows/`
 
-**Hecho cuando:** un integrante nuevo despliega `dev` desde cero siguiendo el README y el CI corre en cada PR.
+**Stack `fogcv-bootstrap`** (`infra/bootstrap.yaml`, se despliega una sola vez desde la CLI)
 
----
+- [ ] Bucket de artefactos para `aws cloudformation package`
+- [ ] Repositorio ECR `fogcv-inferir-nube` (lo usa la Fase 6)
+- [ ] Presupuesto mensual con alerta por correo al 50 % y al 80 % (`AWS::Budgets::Budget`)
+- [ ] Proveedor OIDC de GitHub y un rol de despliegue que solo este repo puede asumir, desde `develop` y `main`
 
-## Fase 2 — Backend serverless (Usuario 2)
+**Stack de la aplicación** (`infra/template.yaml`, parámetro `Env` = `dev` | `prod`)
 
-**Objetivo:** recibir, guardar, alertar y responder.
+- [ ] Tabla de eventos `fogcv-<env>-eventos`: PK `device_id` (S), SK `timestamp` (S), modo bajo demanda, TTL en `expires_at`
+- [ ] Índices secundarios (GSI):
+  - `label-timestamp`
+  - `fog_node_id-timestamp`
+  - `alert-timestamp`: `alert` es texto y solo existe cuando hubo una alerta
+  - `dia-timestamp`: `dia` = `YYYY-MM-DD`, para pedir "los últimos eventos" sin filtro
+- [ ] Tabla de nodos `fogcv-<env>-nodos`: PK `fog_node_id`, guarda el último latido y las métricas de cada laptop
+- [ ] Cola SQS `eventos` (visibilidad 60 s) + `eventos-dlq` con `maxReceiveCount` = 5. Con solo 10 ejecuciones simultáneas, 3 intentos mandarían a la DLQ eventos que Lambda rechazó por falta de capacidad
+- [ ] SNS `alertas` con suscripción por correo (parámetro `CorreoAlertas`)
+- [ ] Alarma de CloudWatch: si la DLQ tiene mensajes, avisa por SNS `alertas`
+- [ ] Bucket S3 `snapshots` (privado, borra los objetos a los 30 días) y bucket S3 `panel` (web estática, con lectura pública solo en ese bucket)
+- [ ] `Outputs` con los nombres y ARN que usarán las fases siguientes
+- [ ] Scripts `infra/desplegar.ps1` y `infra/desplegar.sh` (`package` + `deploy` con el perfil `fogcv`) y `infra/destruir.ps1` / `.sh`
+- [ ] `infra/README.md`: cómo desplegar, actualizar y destruir
 
-Carpeta: `cloud_aws/`
+**CI/CD**
 
-- [ ] Separar en tres funciones: `procesar_eventos/`, `consultas/`, `snapshot_url/`
-- [ ] `procesar_eventos`: leer lotes de SQS, validar cada evento, guardar en DynamoDB
-- [ ] Reportar fallos por mensaje (`batchItemFailures`) para que solo reintente el que falló
-- [ ] Reglas de alerta en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00) → publicar en SNS y marcar `alert`
-- [ ] Calcular `expires_at` (30 días) en cada evento
-- [ ] `consultas`: `GET /events?device_id=&label=&fog_node_id=&desde=&hasta=&limit=` usando el índice correcto (nunca `Scan`)
-- [ ] `consultas`: `GET /nodes` con el último evento de cada nodo fog
-- [ ] Validar parámetros: `limit` no numérico → 400, no 500
-- [ ] `snapshot_url`: devolver URL prefirmada `PUT` de S3 válida 5 minutos y la `s3_key`
-- [ ] Verificar la API key en cada función
-- [ ] Tests con pytest + moto para las tres funciones (sin AWS real)
-- [ ] Actualizar `docs/api.md` si cambia algo del contrato (y avisar al grupo)
+- [ ] `.github/workflows/ci.yml`, en cada PR: `ruff`, `pytest` y `cfn-lint infra/*.yaml`
+- [ ] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev`
 
-**Hecho cuando:** los tests pasan en CI y, desplegado en `dev`, un evento enviado con `curl` aparece en DynamoDB y dispara el correo si cumple una regla.
+**Hecho cuando:**
+- `infra/desplegar.ps1 dev` crea el stack desde cero sin errores;
+- `infra/destruir.ps1 dev` lo borra completo;
+- un PR de prueba tiene el CI en verde y, al fusionarse, despliega `dev` automáticamente.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Fase 3 — Nodo fog (Usuario 3)
+## Fase 2 — Recepción de eventos
 
-**Objetivo:** que el fog no bloquee, no pierda eventos y mida bien.
+**Objetivo:** que un evento enviado con la API key llegue a DynamoDB validado, y que dispare un correo si cumple una regla.
+
+**Requisitos:** Fase 1.
+
+Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/template.yaml`
+
+**API** (en `infra/template.yaml`)
+
+- [ ] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
+- [ ] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
+- [ ] Modelo JSON Schema del evento ([Anexo A](#anexo-a--contrato-de-la-api)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
+- [ ] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
+  - `fog`: escritura y lectura
+  - `lectura`: para la app y el panel
+- [ ] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
+- [ ] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
+
+**Lambda `procesar_eventos`**
+
+- [ ] Partir de `cloud_aws/lambda_function.py`. Su validación del `POST` y el manejo de `Decimal` pasan a `procesar_eventos`, y su `GET` sirve de base para `consultas` (Fase 3)
+- [ ] Python 3.12, 128 MB, timeout 10 s, rol propio (solo puede escribir en las dos tablas y publicar en SNS), log group con 7 días de retención
+- [ ] Mapeo SQS → Lambda: lotes de hasta 10 mensajes, `ReportBatchItemFailures` y concurrencia máxima 2
+- [ ] Validar cada mensaje y devolver en `batchItemFailures` solo los que fallan
+- [ ] Agregar `expires_at` (ahora + 30 días, en segundos epoch) y `dia`
+- [ ] Un `node_heartbeat` actualiza la tabla de nodos y no se guarda como evento
+- [ ] Reglas en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00, hora de Perú). Si un evento cumple una regla: `alert` = `"1"`, `alert_rule` = nombre de la regla, y se publica en SNS
+- [ ] Tests con `pytest` + `moto`, sin AWS real: evento guardado, TTL, regla que dispara, regla que no dispara, mensaje inválido y latido
+
+**Hecho cuando:** con `curl` y la key `fog`:
+- un evento válido recibe `202` y aparece en la tabla;
+- sin key se recibe `403`;
+- con JSON inválido se recibe `400`;
+- un evento que cumple una regla manda el correo;
+- la DLQ queda vacía.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
+
+---
+
+## Fase 3 — Consultas y fotos
+
+**Objetivo:** que la app y el panel puedan leer eventos, nodos y fotos.
+
+**Requisitos:** Fase 2.
+
+Carpetas: `cloud_aws/consultas/`, `cloud_aws/snapshot_url/`, `infra/template.yaml`
+
+- [ ] Lambda `consultas`, `GET /events` con los filtros del [Anexo A](#anexo-a--contrato-de-la-api):
+  - elige el índice según el filtro;
+  - sin filtros usa `dia-timestamp` (hoy y ayer);
+  - **nunca hace `Scan`** sobre la tabla de eventos;
+  - pagina con `next`.
+- [ ] Parámetros inválidos responden `400`: `limit` no numérico o fuera de 1–100, fechas mal formadas
+- [ ] Cada evento que tiene `s3_key` se devuelve con `foto_url`, una URL prefirmada GET de 5 minutos
+- [ ] `GET /nodes`: lee la tabla de nodos (es pequeña, aquí sí se permite `Scan`) y marca `en_linea` si el último latido tiene menos de 90 s
+- [ ] Lambda `snapshot_url`, `POST /snapshots/url`: devuelve `{url, s3_key}`, con una URL prefirmada PUT de 5 minutos y `s3_key` = `snapshots/<device_id>/<timestamp>.jpg`
+- [ ] CORS en `GET /events` y `GET /nodes`: método `OPTIONS` sin API key, y cabeceras CORS también en las respuestas de error de API Gateway
+- [ ] Rol propio con los permisos mínimos y log group de 7 días para cada Lambda
+- [ ] Tests con `pytest` + `moto` para las dos funciones
+
+**Hecho cuando:** con la key `lectura`:
+- `GET /events?label=person` devuelve los eventos de la Fase 2, del más nuevo al más viejo;
+- `limit=abc` recibe `400`;
+- una foto subida con la URL de `snapshot_url` se ve en el navegador al abrir su `foto_url`.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
+
+---
+
+## Fase 4 — Nodo fog robusto
+
+**Objetivo:** que el fog no se bloquee, no pierda eventos, mande solo cambios reales y hable con la nube nueva.
+
+**Requisitos:** Fase 0 para el trabajo local; Fase 3 para probar contra AWS.
 
 Carpeta: `fog_gateway/`
 
-- [ ] `/infer` deja de bloquear: declarar como `def` o usar `run_in_threadpool`
-- [ ] El envío a AWS pasa a una tarea de fondo (no dentro de la petición de la cámara)
-- [ ] Cola persistente en SQLite (`cola.db`) que sobreviva reinicios
-- [ ] Reintento en segundo plano con backoff exponencial
-- [ ] Eventos con respuesta 4xx van a una tabla `descartados` (no bloquean la cola)
-- [ ] Filtro: un cambio cuenta solo si se mantiene **3 frames seguidos** (o usar `model.track()`)
-- [ ] Revisar `CONF_THRESHOLD` y `LOW_CONF_MAX` para no enviar eventos de baja confianza cada 4 s
-- [ ] Métricas separadas: enviados, fallidos, pendientes, descartados; los fallidos ya no cuentan como "evitados"
-- [ ] Agregar `fog_node_id` (variable `FOG_NODE_ID`) a cada evento y a `/metrics`
-- [ ] Subir miniatura del evento: pedir URL a `/snapshots/url` y hacer `PUT` a S3; guardar `s3_key` en el evento
-- [ ] Flag `FORWARD_ALL=1` que envía todos los frames (modo "solo nube" para el experimento)
-- [ ] Anunciar el nodo por mDNS (`_fogcv._tcp`) para que la app lo encuentre sola
-- [ ] Usar GPU si existe (CUDA) y ONNX en CPU si no
-- [ ] `Dockerfile` y `docker-compose.yml` del nodo
-- [ ] Tests unitarios del filtro y de la cola (sin cámara ni AWS)
-- [ ] Fijar versiones en `requirements.txt`
+**Servidor y envío**
 
-**Hecho cuando:** con internet cortado 60 s no se pierde ningún evento, y dos laptops con distinto `FOG_NODE_ID` envían a la misma tabla.
+- [ ] Configuración solo desde `.env`, sin URLs por defecto en el código
+- [ ] Declarar `/infer` como `def` (FastAPI lo corre en otro hilo): la inferencia deja de bloquear el servidor
+- [ ] Cola persistente en SQLite (`cola.db`): `/infer` solo encola y responde. **Un único** proceso de fondo envía, con reintento y backoff exponencial. Si hubiera dos, se duplicarían y perderían eventos
+- [ ] Una respuesta `400` manda el evento a la tabla `descartados`. Con `403` o `429` se pausa y se reintenta, porque son errores de configuración o de límite, no del evento
+- [ ] Eventos con el formato del [Anexo A](#anexo-a--contrato-de-la-api): `fog_node_id`, `timestamp` en UTC con `Z`, `counts` en la raíz y header `x-api-key`
+- [ ] Latido del nodo (`node_heartbeat`) cada 30 s, haya o no objetos, con sus métricas: FPS, eventos pendientes en la cola y latencia media
+
+**Filtro**
+
+- [ ] Un cambio cuenta solo si se mantiene **3 frames seguidos**, incluido el paso a escena vacía (o usar `model.track()`)
+- [ ] Revisar `CONF_THRESHOLD` y `LOW_CONF_MAX` para que una escena quieta no mande un evento cada 4 s
+- [ ] Flag `FORWARD_ALL=1` que envía un evento por cada frame (para el Experimento 1)
+
+**Fotos, métricas y despliegue**
+
+- [ ] Por cada evento: miniatura JPEG de 320 px como máximo, URL pedida a `/snapshots/url`, `PUT` a S3 y `s3_key` en el evento
+- [ ] `/metrics` separa recibidos, enviados, fallidos, pendientes y descartados. Los fallidos ya no cuentan como invocaciones evitadas
+- [ ] Anunciar el nodo por mDNS (`_fogcv._tcp`, con la librería `zeroconf`)
+- [ ] Usar GPU (CUDA) si existe; si no, el modelo exportado a ONNX en CPU
+- [ ] `Dockerfile` y `docker-compose.yml`; versiones fijas en `requirements.txt`
+- [ ] Tests unitarios del filtro y de la cola, sin cámara ni AWS. `test_local.py` pasa a `tests/` y lee su configuración del `.env`
+
+**Hecho cuando:**
+- con internet cortado 60 s no se pierde ningún evento: todos llegan a DynamoDB al volver la conexión;
+- una escena quieta no genera eventos aparte del latido;
+- dos laptops con distinto `FOG_NODE_ID` aparecen en `GET /nodes`.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Fase 4 — App Android (Usuario 4)
+## Fase 5 — Migración y baja del prototipo
 
-**Objetivo:** pasar de una demo a una app de cuatro pantallas.
+**Objetivo:** que todo use la nube nueva y desaparezca la API abierta.
+
+**Requisitos:** Fase 4 (el fog ya envía a la API nueva).
+
+- [ ] Prueba de punta a punta celular → fog → API nueva → DynamoDB
+- [ ] Confirmar que los eventos del prototipo ya están exportados (Fase 0)
+- [ ] Borrar los recursos creados a mano:
+  - la API `fog-serverless-api`
+  - la Lambda `fog-events-handler`
+  - el rol `fog-events-handler-role-*` y su política
+  - la tabla `fog_detections`
+  - el log group `/aws/lambda/fog-events-handler`
+- [ ] Borrar `cloud_aws/lambda_function.py` y actualizar `cloud_aws/README.md`
+
+**Hecho cuando:** la URL antigua ya no responde y no queda en la cuenta ningún recurso del prototipo.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
+
+---
+
+## Fase 6 — Línea base en la nube
+
+**Objetivo:** tener detección en la nube para comparar "fog vs nube" con datos reales y para el modo sin fog de la app.
+
+**Requisitos:** Fase 2. Se recomienda tener aprobado el aumento de cuota de Lambda.
+
+Carpeta: `cloud_aws/inferir_nube/`
+
+- [ ] Lambda con imagen de contenedor (`Dockerfile`): YOLOv8n en ONNX con `onnxruntime`, 2048 MB y timeout 30 s. Devuelve lo mismo que el `/infer` del fog
+- [ ] Script `infra/subir-imagen.ps1` / `.sh` que construye la imagen y la sube al ECR del bootstrap
+- [ ] Ruta `POST /infer` en la API: recibe el JPEG binario (`image/jpeg` registrado como tipo binario) y exige API key
+- [ ] Opcional: guardar cada frame como evento, para que el costo de "solo nube" del Experimento 1 incluya también la escritura
+- [ ] Medir y anotar el arranque en frío; el Experimento 2 lo reporta aparte
+
+**Hecho cuando:** un `curl` con un JPEG a `POST /infer` devuelve las mismas clases que el fog para la misma imagen (por ejemplo, `bus.jpg`), y el tiempo de respuesta en caliente queda anotado.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
+
+---
+
+## Fase 7 — App Android
+
+**Objetivo:** pasar de una demo de una pantalla a una app de cuatro pantallas.
+
+**Requisitos:** Fases 3 y 4; el modo sin fog necesita la Fase 6.
 
 Carpeta: `edge_android/`
 
-- [ ] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas, Ajustes
+**Base**
+
+- [ ] Agregar el Gradle wrapper al repo, para compilar desde la terminal y en el CI
+- [ ] Sacar del código la URL de la API y la key `lectura`: `local.properties` → `BuildConfig` (con `buildFeatures { buildConfig = true }`)
+- [ ] Corregir:
+  - `deviceId` configurable;
+  - que el FPS del README coincida con el código;
+  - leer la URL y actualizar las cajas solo en el hilo principal.
+- [ ] Medir el tiempo de ida y vuelta celular → fog → celular y mostrarlo (lo usa el Experimento 2)
+
+**Pantallas**
+
+- [ ] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas y Ajustes
 - [ ] **Cámara:** lo actual + estado del nodo (conectado, latencia) + botón de captura manual
-- [ ] **Historial:** lista de eventos de esta cámara desde `GET /events?device_id=`, con foto y filtros por fecha y clase
-- [ ] **Alertas:** eventos con `alert`, consultados cada pocos segundos con la app abierta
-- [ ] **Ajustes:** nombre de la cámara (`device_id`), nodo fog, FPS, calidad JPEG, guardados con DataStore
-- [ ] Descubrir el nodo fog por mDNS (NsdManager); escribir la IP a mano solo si falla
-- [ ] **Modo sin fog:** si el nodo no responde, avisar y enviar a la nube directo
-- [ ] API key y URL de la API fuera del código (`local.properties` / `BuildConfig`)
-- [ ] Corregir: FPS del README coincide con el código; quitar `deviceId` fijo
+- [ ] **Historial:** `GET /events?device_id=` con la foto (`foto_url`) y filtros por fecha y clase
+- [ ] **Alertas:** `GET /events?alert=1`, consultado cada pocos segundos mientras la app está abierta
+- [ ] **Ajustes:** `device_id`, nodo fog, FPS y calidad JPEG, guardados con DataStore
+
+**Conexión**
+
+- [ ] Descubrir el nodo por mDNS (`NsdManager`); escribir la IP a mano solo si falla
+- [ ] **Modo sin fog:** si el nodo no responde, avisar y enviar los frames a `POST /infer` de la nube (Fase 6)
 - [ ] Probar en al menos 2 celulares distintos
 
-**Hecho cuando:** la app encuentra sola la laptop, muestra el historial con fotos y cambia a modo sin fog al apagar el nodo.
+**Hecho cuando:**
+- la app encuentra sola la laptop;
+- muestra el historial con fotos;
+- al apagar el fog pasa a modo sin fog y sigue mostrando cajas.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Fase 5 — Panel web y experimentos (Usuario 5)
+## Fase 8 — Panel web
 
-**Objetivo:** mostrar el sistema funcionando y medirlo.
+**Objetivo:** mostrar el sistema funcionando a quien supervisa todos los nodos.
 
-Carpetas: `panel/` y `experiments/`
+**Requisitos:** Fase 3. La vista Fog vs nube se completa con los resultados de la Fase 9.
 
-**Panel web**
+Carpeta: `panel/`
 
-- [ ] Vista **En vivo:** eventos con foto, filtros por cámara, nodo y clase, actualización automática
-- [ ] Vista **Nodos fog:** estado de cada nodo (último evento, en línea o no)
-- [ ] Vista **Fog vs nube:** gráficas del experimento
-- [ ] Vista **Alertas:** reglas configuradas y alertas recientes
-- [ ] Desplegado en el bucket S3 `panel` (la URL de la API sale de un `config.js` generado)
+- [ ] Sitio estático (HTML + JS) que lee la URL de la API y la key `lectura` de un `config.js`, generado al desplegar a partir de los `Outputs` del stack
+- [ ] Vista **En vivo:** eventos con foto, filtros por cámara, nodo y clase, y actualización automática
+- [ ] Vista **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`)
+- [ ] Vista **Alertas:** reglas de `reglas.json` y alertas recientes
+- [ ] Vista **Fog vs nube:** gráficas hechas a partir de los CSV de `experiments/resultados/`
+- [ ] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`
+
+**Hecho cuando:** el panel publicado en S3 muestra eventos reales de `dev` con su foto y el estado de las laptops conectadas.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
+
+---
+
+## Fase 9 — Experimentos
+
+**Objetivo:** medir lo que el proyecto afirma, de forma reproducible.
+
+**Requisitos:** Fases 4, 6 y 8.
+
+Carpeta: `experiments/`
+
+**Preparación**
+
+- [ ] Grabar 3 videos: escena quieta, persona que entra y sale, varias personas. Anotar a mano los cambios reales de cada uno: es la verdad de referencia
+- [ ] `experiments/correr.py`: manda un video al fog o a la nube como si fuera la cámara, con FPS y número de flujos configurables, y guarda un CSV
 
 **Experimentos**
 
-- [ ] Grabar 3 videos de prueba: escena quieta, persona que entra y sale, varias personas
-- [ ] Script `experiments/correr.py` que envía un video al fog como si fuera la cámara
-- [ ] Experimento 1: fog vs solo nube (`FORWARD_ALL`) → invocaciones, bytes, costo estimado
-- [ ] Experimento 2: latencia edge→fog y edge→nube (media y p95)
-- [ ] Experimento 3: calidad del filtro → eventos por minuto y cambios perdidos
-- [ ] Experimento 4: corte de red de 60 s → eventos encolados, perdidos (meta 0), tiempo de resincronización
-- [ ] Experimento 5: ráfaga de varios nodos → tamaño de la cola SQS en CloudWatch
-- [ ] Exportar resultados a CSV en `experiments/resultados/` y generar las gráficas
+- [ ] **Exp. 1 — Fog vs nube:** se comparan tres modos:
+  - el filtro del fog;
+  - reenviar todo (`FORWARD_ALL`);
+  - solo nube (Fase 6).
 
-**Hecho cuando:** el panel muestra eventos reales de `dev` y hay CSV + gráficas de los 5 experimentos.
+  Se mide: invocaciones, bytes subidos y costo estimado por hora.
+- [ ] **Exp. 2 — Latencia:** edge → fog → respuesta frente a edge → nube → respuesta. Se mide la media y el p95; los arranques en frío se reportan aparte
+- [ ] **Exp. 3 — Calidad del filtro:** eventos por minuto y cambios reales perdidos, comparados con el prototipo (un evento cada ~4,2 s)
+- [ ] **Exp. 4 — Corte de red de 60 s:** eventos encolados, eventos perdidos (meta: 0) y tiempo hasta resincronizar
+- [ ] **Exp. 5a — Carga sobre el fog:** 1, 2 y 4 flujos a la vez; se mide los FPS atendidos y la latencia
+- [ ] **Exp. 5b — Ráfaga hacia la nube:** varios nodos simulados; en CloudWatch se mide la profundidad de la cola SQS, las Lambdas rechazadas y la DLQ
+- [ ] Resultados en `experiments/resultados/*.csv`, con sus gráficas (también en la vista Fog vs nube del panel)
+
+**Hecho cuando:** hay CSV y gráficas de los 5 experimentos, y cada uno se repite con un comando documentado en `experiments/README.md`.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Fase 6 — Integración, informe y demo (todos)
+## Fase 10 — Cierre y demo
 
-**Prueba de punta a punta en `dev`** (antes de cada paso a `main`):
+**Objetivo:** entregar el proyecto funcionando, documentado y presentado.
+
+**Requisitos:** todas las fases anteriores.
+
+**Prueba de punta a punta en `dev`**
 
 - [ ] Celular → fog → SQS → DynamoDB: el evento aparece en el panel
 - [ ] La foto del evento se ve en el panel y en la app
@@ -292,35 +594,56 @@ Carpetas: `panel/` y `experiments/`
 - [ ] Dos nodos fog distintos aparecen en la vista de nodos
 - [ ] La app pasa a modo sin fog al apagar la laptop
 
-**Producción y entrega**
+**Entrega**
 
-- [ ] PR `develop → main` aprobado y etiqueta `v1.0`
-- [ ] `prod` desplegado y panel accesible
-- [ ] README principal actualizado: arquitectura, cómo correr cada parte, resultados
-- [ ] Nota de licencia (Ultralytics es AGPL-3.0) en el README
-- [ ] Informe en LaTeX: arquitectura, decisiones, experimentos, conclusiones (cada uno escribe la sección de su fase)
-- [ ] Diapositivas y ensayo de la demo
-- [ ] Destruir `dev` después de la presentación
+- [ ] PR `develop → main` aprobado, etiqueta `v1.0` y stack `fogcv-prod` desplegado con el panel accesible
+- [ ] README principal: arquitectura, cómo correr cada parte y resultados
+- [ ] Nota de licencia en el README: Ultralytics usa AGPL-3.0 y el repo declara MIT
+- [ ] Informe en LaTeX (`docs/informe/`): arquitectura, decisiones, experimentos y conclusiones
+- [ ] Diapositivas y ensayo de la demo **con el hotspot de un celular**, porque la red de la universidad puede bloquear la conexión celular ↔ laptop
+- [ ] Después de la presentación:
+  - destruir `fogcv-dev` y `fogcv-prod`;
+  - vaciar ECR y los buckets;
+  - desactivar las access keys que ya no se usen.
+
+**Notas de entrega:** _(completar al cerrar la fase)_
 
 ---
 
-## Contrato de la API
+## Riesgos
 
-Todas las rutas requieren el header `x-api-key`.
+| Riesgo | Efecto | Mitigación |
+|---|---|---|
+| Límite de 10 ejecuciones simultáneas de Lambda | Llamadas rechazadas en las ráfagas y eventos que caen a la DLQ | Pedir el aumento (Fase 0), concurrencia máxima 2 en la cola y 5 intentos |
+| La laptop no tiene GPU | Menos FPS de los esperados | Modelo en ONNX y bajar la entrada a 320×320 |
+| La red de la universidad bloquea celular ↔ laptop o el mDNS | La app no llega al fog | Hotspot del celular o router propio; IP a mano en Ajustes |
+| Alguien cambia algo en la consola | GitHub y AWS dejan de coincidir | Todo por CloudFormation; detectar diferencias con `aws cloudformation detect-stack-drift` |
+| Varias personas despliegan a la vez | Cambios que se pisan | `dev` solo se despliega desde GitHub Actions |
+| Gasto inesperado | Cargo a la tarjeta del dueño de la cuenta | Presupuesto con alertas (Fase 1); destruir todo al terminar |
+| La key `lectura` queda visible en el panel y en el APK | Alguien la usa | Plan de uso con límites bajos y sin escritura (Fase 2) |
 
-| Método y ruta | Quién la usa | Destino | Respuesta |
-|---|---|---|---|
-| `POST /events` | Nodo fog | SQS | `202` encolado |
-| `GET /events` | App, panel | Lambda `consultas` | `200` lista |
-| `GET /nodes` | Panel | Lambda `consultas` | `200` lista |
-| `POST /snapshots/url` | Nodo fog | Lambda `snapshot_url` | `200` `{url, s3_key}` |
+---
+
+## Anexo A — Contrato de la API
+
+> Versión 1. Al terminar la Fase 0, la fuente oficial pasa a ser `docs/api.md`.
+
+Todas las rutas requieren el header `x-api-key`, salvo los `OPTIONS` de CORS.
+
+| Método y ruta | Quién la usa | Key | Destino | Respuestas |
+|---|---|---|---|---|
+| `POST /events` | Nodo fog | `fog` | SQS | `202` encolado · `400` inválido · `403` sin key · `429` límite |
+| `POST /snapshots/url` | Nodo fog | `fog` | Lambda `snapshot_url` | `200` `{url, s3_key}` |
+| `GET /events` | App, panel | `lectura` | Lambda `consultas` | `200` lista · `400` parámetros inválidos |
+| `GET /nodes` | Panel | `lectura` | Lambda `consultas` | `200` lista |
+| `POST /infer` | App en modo sin fog, experimentos | `fog` o `lectura` | Lambda `inferir_nube` | `200` detecciones |
 
 ### Evento (`POST /events`)
 
 ```json
 {
   "device_id": "cam-aqp-01",
-  "fog_node_id": "fog-usuario3",
+  "fog_node_id": "fog-01",
   "timestamp": "2026-12-02T21:15:03.120Z",
   "event_type": "new_detection",
   "label": "person",
@@ -330,17 +653,66 @@ Todas las rutas requieren el header `x-api-key`.
   "counts": {"person": 1},
   "fog_latency_ms": 38.4,
   "edge_latency_ms": 12.1,
-  "s3_key": "snapshots/cam-aqp-01/2026-12-02T21-15-03.jpg"
+  "s3_key": "snapshots/cam-aqp-01/2026-12-02T21-15-03-120Z.jpg"
 }
 ```
 
-`event_type`: `new_detection`, `state_change`, `scene_cleared`, `low_confidence`, `heartbeat`.
-La nube agrega `alert` (si cumple una regla) y `expires_at`.
+- **Campos obligatorios:** `device_id`, `fog_node_id`, `timestamp`, `event_type` y `label`. Los demás son opcionales.
+- **`timestamp`:**
+  - lo pone el fog, en UTC, con formato `YYYY-MM-DDTHH:MM:SS.sssZ`;
+  - si el fog reintenta un envío, el mismo `timestamp` sobrescribe el mismo registro en vez de duplicarlo.
+- **`event_type`:**
+  - `new_detection`;
+  - `state_change`;
+  - `scene_cleared`: la escena quedó vacía, con `label` = `"none"`;
+  - `low_confidence`;
+  - `heartbeat`: la escena sigue con objetos y sin cambios;
+  - `node_heartbeat`: latido del nodo, ver abajo.
+- **La nube agrega:**
+  - `expires_at`: número, en segundos epoch, a 30 días;
+  - `dia`: `YYYY-MM-DD`;
+  - si el evento cumple una regla, `alert` = `"1"` y `alert_rule` = nombre de la regla.
 
-### Consulta (`GET /events`)
+### Latido del nodo
 
-Parámetros opcionales: `device_id`, `fog_node_id`, `label`, `desde`, `hasta` (ISO-8601), `limit` (1–100, por defecto 20).
+Va por la misma ruta `POST /events`. La nube lo guarda en la tabla de nodos, no en la de eventos.
 
 ```json
-{ "count": 2, "items": [ { "device_id": "cam-aqp-01", "label": "person", "...": "..." } ], "next": null }
+{
+  "device_id": "fog-01",
+  "fog_node_id": "fog-01",
+  "timestamp": "2026-12-02T21:15:30.000Z",
+  "event_type": "node_heartbeat",
+  "label": "none",
+  "metrics": {"fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2}
+}
+```
+
+### Consulta de eventos (`GET /events`)
+
+Parámetros opcionales:
+- `device_id`, `fog_node_id`, `label`;
+- `alert=1`;
+- `desde` y `hasta`, en ISO-8601 UTC;
+- `limit`: de 1 a 100, por defecto 20;
+- `next`: el token de paginación de la respuesta anterior.
+
+Índice que se usa según el filtro: `device_id` → la tabla; `fog_node_id`, `label` o `alert` → su GSI; sin filtro → `dia-timestamp` (hoy y ayer). Si llegan varios filtros, se consulta por el primero de esa lista y los demás se aplican como filtro.
+
+```json
+{ "count": 1, "items": [ { "device_id": "cam-aqp-01", "label": "person", "foto_url": "https://...", "...": "..." } ], "next": null }
+```
+
+### Nodos (`GET /nodes`)
+
+```json
+{ "items": [ { "fog_node_id": "fog-01", "en_linea": true, "ultimo_latido": "2026-12-02T21:15:30.000Z", "metrics": { "fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2 } } ] }
+```
+
+### Inferencia en la nube (`POST /infer`)
+
+Cuerpo: JPEG binario con `Content-Type: image/jpeg`. Parámetro: `device_id`. Responde lo mismo que el `/infer` del fog:
+
+```json
+{ "detections": [ { "label": "person", "confidence": 0.91, "bbox": [112.0, 40.5, 388.2, 470.0] } ], "counts": { "person": 1 }, "frame_width": 640, "frame_height": 480, "latency_ms": 180.5 }
 ```
