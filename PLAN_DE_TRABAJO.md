@@ -37,16 +37,16 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 1 — Cimientos en AWS y CI/CD (en curso) |
-| **Responsable** | Yamil |
+| **Fase en curso** | Fase 2 — Recepción de eventos (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
-| **Bloqueos** | Faltan los secrets `AWS_ROLE_ARN` y `CORREO_ALERTAS` en GitHub: los crea un administrador del repo |
+| **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
 |---|---|---|---|---|
 | 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
-| 1 — Cimientos en AWS y CI/CD | 🟨 | Yamil | | |
+| 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
 | 2 — Recepción de eventos | ⬜ | | | |
 | 3 — Consultas y fotos | ⬜ | | | |
 | 4 — Nodo fog robusto | ⬜ | | | |
@@ -369,7 +369,7 @@ Carpetas: `infra/`, `.github/workflows/`
 - [x] `.github/workflows/ci.yml`, en cada PR: `ruff check`, `pytest` y `cfn-lint infra/*.yaml`
   - Mientras no haya tests, `pytest` termina con código 5 ("no encontró tests"). Tratarlo como éxito: `pytest || [ $? -eq 5 ]`
   - Corregir en esta misma fase lo que `ruff` marque en el código existente
-- [ ] Un administrador del repo crea los **secrets** de GitHub Actions (*Settings → Secrets and variables → Actions*): `AWS_ROLE_ARN`, con el ARN del rol de despliegue (salida `RolDespliegueArn` del stack `fogcv-bootstrap`), y `CORREO_ALERTAS`. Secrets y no variables: los logs de un repo público son públicos y GitHub solo oculta los secrets
+- [x] Un administrador del repo crea los **secrets** de GitHub Actions (*Settings → Secrets and variables → Actions*): `AWS_ROLE_ARN`, con el ARN del rol de despliegue (salida `RolDespliegueArn` del stack `fogcv-bootstrap`), y `CORREO_ALERTAS`. Secrets y no variables: los logs de un repo público son públicos y GitHub solo oculta los secrets
 - [x] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev` con `infra/parametros/dev.json`
 
 **Hecho cuando:**
@@ -392,8 +392,14 @@ Carpetas: `infra/`, `.github/workflows/`
 - **Parámetros:** los archivos de `infra/parametros/` son listas de `"Clave=Valor"`, que leen igual la CLI, PowerShell y Bash. `CORREO_ALERTAS` sale del `.env` o del secret de GitHub.
 - **Ruff:** la configuración está en `pyproject.toml` y las versiones de las herramientas en `requirements-dev.txt`. Se corrigió lo que marcaba en `fog_gateway/` (orden de imports y `datetime.UTC`). `cloud_aws/lambda_function.py` queda fuera porque es el código del prototipo y se borra en la Fase 5.
 - **Cuota de Lambda:** AWS abrió el caso `179632439100569`; el límite sigue en 10.
+- **Primer despliegue desde GitHub (falló y se corrigió):** el rol esperaba el formato clásico del token de GitHub (`repo:AntonyAroni/fog-serverless-computer-vision:...`), pero este repo usa IDs inmutables (`repo:AntonyAroni@82418212/fog-serverless-computer-vision@1477328521:...`). Se vio en CloudTrail. El bootstrap ahora recibe ese prefijo en el parámetro `SujetoGitHub` (ver `infra/README.md`).
 
-*Falta para cerrar:* que un administrador del repo cree los dos secrets; que el CI pase en verde en el PR de esta fase y que, al fusionarlo, `deploy-dev.yml` despliegue `dev`.
+*Cierre (03/12/2026):*
+
+- Los secrets `AWS_ROLE_ARN` y `CORREO_ALERTAS` están creados en el repo.
+- El CI pasó en verde en el PR #3 (20 s).
+- El PR #3 se fusionó por error en `main` en vez de `develop`. Se corrigió adelantando `develop` hasta `main`, sin commits nuevos. Al abrir un PR, revisar que la base sea `develop`.
+- "Desplegar dev" falló al principio por el formato del token de GitHub (ver la nota anterior). Tras corregir el rol, salió en verde: entró a AWS con el rol, empaquetó y desplegó `dev`. No había cambios que aplicar, así que el rol creará recursos por primera vez en la Fase 2; sus permisos ya se comprobaron con el simulador de IAM.
 
 ---
 
