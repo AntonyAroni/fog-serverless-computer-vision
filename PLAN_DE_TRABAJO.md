@@ -37,15 +37,15 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 0 — Preparación de la cuenta y el repo |
-| **Responsable** | Yamil |
+| **Fase en curso** | Fase 1 — Cimientos en AWS y CI/CD (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
-| **Bloqueos** | La Fase 0 espera tareas de otras personas: MFA de los 5, colaboradores y protección de ramas (dueño del repo), confirmar D3–D8 y revisar los permisos de administrador (grupo). Ver Notas de entrega de la Fase 0 |
+| **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
 |---|---|---|---|---|
-| 0 — Preparación de la cuenta y el repo | 🟨 | Yamil | | |
+| 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
 | 1 — Cimientos en AWS y CI/CD | ⬜ | | | |
 | 2 — Recepción de eventos | ⬜ | | | |
 | 3 — Consultas y fotos | ⬜ | | | |
@@ -70,7 +70,18 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`
 5. Sigue los **Pasos** en orden y marca cada casilla (`- [x]`) en tu rama.
 6. Corre la verificación de **Hecho cuando**. Si no pasa, la fase no está terminada.
 7. Completa las **Notas de entrega**: qué quedó, cómo se prueba, nombres y salidas importantes, problemas conocidos.
-8. Abre un pull request hacia `develop`. Con 1 aprobación se fusiona y la fase pasa a ✅.
+8. Abre un pull request hacia `develop`. Otro integrante lo revisa, se fusiona y la fase pasa a ✅.
+9. Abre un pull request `develop` → `main` y fusiónalo, para que la fase terminada quede en `main`.
+
+**Antes de tu primera fase (incorporación).** Una sola vez por integrante:
+
+1. Pedir al dueño del repo que te agregue como colaborador en GitHub, con permiso de escritura.
+2. Crear tu access key: consola de AWS → tu usuario (arriba a la derecha) → *Security credentials* → *Create access key* → *Command Line Interface (CLI)*.
+3. Configurar el perfil con `aws configure --profile fogcv` (región `us-east-1`, formato `json`) y verificarlo con `aws sts get-caller-identity --profile fogcv`.
+   - Si en Windows `aws` abre una ventana para elegir un programa, tienes dos versiones instaladas. Usa la ruta completa de la versión 2: `& "C:\Program Files\Amazon\AWSCLIV2\aws.exe"`.
+4. Copiar `.env.example` a `.env` y completarlo.
+
+Ya incorporados: Yamil.
 
 **Dependencias.** El orden de la tabla es el recomendado. Si hay gente libre, una fase puede empezar en paralelo cuando sus requisitos están listos:
 
@@ -96,12 +107,16 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`
 |---|---|---|---|
 | D1 | Se usa la **cuenta AWS del grupo** (`us-east-1`), no el AWS Academy Learner Lab | El prototipo ya está ahí y cada integrante tiene su usuario IAM. No existe `LabRole`, se pueden crear roles y las credenciales no vencen cada 4 h | Tomada |
 | D2 | Infraestructura con **AWS CloudFormation** (plantillas YAML), desplegada con `aws cloudformation package` + `aws cloudformation deploy` | Decisión del grupo. AWS guarda el estado: no hay archivo de estado que compartir ni bloquear | Tomada |
-| D3 | API Gateway de tipo **REST API**, no HTTP API | La REST API trae API keys, planes de uso con límites y validación del JSON. La HTTP API no tiene API keys y, con la integración directa a SQS, aceptaría cualquier cosa con `2xx` | Propuesta: confirmar en la Fase 0 |
-| D4 | Un solo ambiente `dev` para trabajar. `prod` se crea con la misma plantilla solo para la demo final | Menos trabajo y menos consumo del límite de Lambda | Propuesta: confirmar en la Fase 0 |
-| D5 | Inferencia en la nube **solo como línea base** (Fase 6): para los experimentos y el modo sin fog | Sin ella no hay comparación "fog vs nube" real. En operación normal el video no sale de la red local | Propuesta: confirmar en la Fase 0 |
-| D6 | Las API keys viven en API Gateway y se obtienen con un script. No se usa SSM | CloudFormation no puede crear parámetros SSM cifrados | Propuesta: confirmar en la Fase 0 |
-| D7 | Fechas en UTC con formato `YYYY-MM-DDTHH:MM:SS.sssZ`. Las reglas de alerta usan la hora de Perú (UTC−5 fijo) | `timestamp` es la clave de orden en DynamoDB: si se mezclan formatos se rompen el orden y los rangos | Propuesta: confirmar en la Fase 0 |
-| D8 | El Experimento 5 tiene dos partes: carga sobre el fog (5a) y ráfaga hacia la nube (5b) | La propuesta medía el fog y el plan anterior medía la nube. Las dos mediciones sirven | Propuesta: confirmar en la Fase 0 |
+| D3 | API Gateway de tipo **REST API**, no HTTP API | La REST API trae API keys, planes de uso con límites y validación del JSON. La HTTP API no tiene API keys y, con la integración directa a SQS, aceptaría cualquier cosa con `2xx` | Tomada (03/12/2026) |
+| D4 | Un solo ambiente `dev` para trabajar. `prod` se crea con la misma plantilla solo para la demo final | Menos trabajo y menos consumo del límite de Lambda | Tomada (03/12/2026) |
+| D5 | Inferencia en la nube **solo como línea base** (Fase 6): para los experimentos y el modo sin fog | Sin ella no hay comparación "fog vs nube" real. En operación normal el video no sale de la red local | Tomada (03/12/2026) |
+| D6 | Las API keys viven en API Gateway y se obtienen con un script. No se usa SSM | CloudFormation no puede crear parámetros SSM cifrados | Tomada (03/12/2026) |
+| D7 | Fechas en UTC con formato `YYYY-MM-DDTHH:MM:SS.sssZ`. Las reglas de alerta usan la hora de Perú (UTC−5 fijo) | `timestamp` es la clave de orden en DynamoDB: si se mezclan formatos se rompen el orden y los rangos | Tomada (03/12/2026) |
+| D8 | El Experimento 5 tiene dos partes: carga sobre el fog (5a) y ráfaga hacia la nube (5b) | La propuesta medía el fog y el plan anterior medía la nube. Las dos mediciones sirven | Tomada (03/12/2026) |
+
+| D9 | **No se usa MFA** en los usuarios IAM | El grupo prefiere no complicar el acceso. Es un riesgo aceptado: los 5 son administradores y una contraseña filtrada da control total de la cuenta. Se compensa con la política de contraseñas (Fase 0) y la alerta de presupuesto (Fase 1) | Tomada (03/12/2026) |
+| D10 | Los 5 usuarios **siguen siendo administradores** | CloudFormation crea roles de IAM: con permisos más finos, quien despliega se topa con errores de permisos | Tomada (03/12/2026) |
+| D11 | Las ramas **no se protegen** en GitHub. El flujo de [Reglas](#5-reglas-del-equipo) es un acuerdo del grupo, que GitHub no hace cumplir | El grupo prefiere no complicarse, y se trabaja una fase a la vez | Tomada (03/12/2026) |
 
 Para cambiar una decisión: pull request que edite esta tabla y explique el motivo.
 
@@ -205,11 +220,14 @@ git push -u origin feature/fog-cola-sqlite
 # abrir PR hacia develop en GitHub
 ```
 
-1. PR **siempre hacia `develop`**, nunca a `main` (salvo `hotfix/`).
-2. CI en verde (lint, tests y validación de plantillas) es obligatorio desde la Fase 1.
-3. Mínimo **1 aprobación** de otro integrante.
+1. Una rama por fase. PR **siempre hacia `develop`**, nunca directo a `main` (salvo `hotfix/`).
+2. Desde la Fase 1, no se fusiona un PR que tenga el CI en rojo.
+3. Otro integrante revisa el PR antes de fusionarlo.
 4. Se fusiona con **squash** y se borra la rama.
 5. En el mismo PR se marcan las casillas y se actualiza el [Estado actual](#0-estado-actual).
+6. Al cerrar una fase: PR `develop` → `main`, fusionado con **"Create a merge commit"**, nunca con squash. Si se aplasta, `main` y `develop` divergen y los siguientes PR traen conflictos. Así `main` tiene siempre las fases terminadas.
+
+Las ramas no están protegidas en GitHub (D11): estas reglas son un acuerdo del grupo.
 
 ### Commits
 
@@ -224,7 +242,7 @@ Formato `tipo(capa): descripción en minúsculas`, como ya usa el repo: `feat(cl
 ### Prohibido
 
 - Subir al repo credenciales, URLs de la API, API keys o el número de cuenta. Van en `.env`, que está en `.gitignore`.
-- Push directo a `main` o `develop`.
+- Push directo a `main` o `develop`: todo entra por PR.
 - Crear o modificar recursos AWS a mano en la consola: todo va en las plantillas de `infra/`. Las únicas excepciones son las cosas que CloudFormation no puede hacer:
   - activar MFA y la política de contraseñas;
   - pedir aumentos de cuota;
@@ -254,12 +272,12 @@ docs/             api.md, ejemplos/, informe/
 
 **Cuenta AWS**
 
-- [ ] Cada integrante activa MFA en su usuario IAM (consola → IAM → tu usuario → *Security credentials*)
+- [x] Decidir si se usa MFA en los usuarios IAM: no se usa (D9)
 - [x] Política de contraseñas de la cuenta: mínimo 12 caracteres (`aws iam update-account-password-policy`)
-- [ ] Revisar si los 5 usuarios necesitan ser administradores
+- [x] Revisar si los 5 usuarios necesitan ser administradores: siguen siéndolo (D10)
 - [x] Pedir el aumento de ejecuciones simultáneas de Lambda a 1000 y anotar el número de caso en las Notas de entrega (puede tardar días):
   `aws service-quotas request-service-quota-increase --service-code lambda --quota-code L-B99A9384 --desired-value 1000 --profile fogcv`
-- [ ] Cada integrante configura su perfil (`aws configure --profile fogcv`, región `us-east-1`) y lo verifica con `aws sts get-caller-identity --profile fogcv`
+- [x] Configurar el perfil `fogcv` (Yamil). Los demás lo hacen al incorporarse (ver [Cómo usar este plan](#1-cómo-usar-este-plan))
 - [x] Limitar las peticiones de la API del prototipo mientras siga viva, porque es pública y no tiene autenticación. Su id se obtiene con `aws apigatewayv2 get-apis --profile fogcv`:
   `aws apigatewayv2 update-stage --api-id <id> --stage-name '$default' --default-route-settings DetailedMetricsEnabled=true,ThrottlingBurstLimit=10,ThrottlingRateLimit=5 --profile fogcv`
 - [x] Exportar los eventos del prototipo para usarlos como "antes" en el Experimento 3:
@@ -268,21 +286,19 @@ docs/             api.md, ejemplos/, informe/
 
 **Repo**
 
-- [ ] El dueño del repo en GitHub agrega a los otros integrantes como colaboradores con permiso de escritura. Es el único que puede cambiar la configuración del repo: ramas protegidas, variables de GitHub Actions y colaboradores
+- [x] Agregar colaboradores en GitHub: pasa a la incorporación de cada integrante (ver [Cómo usar este plan](#1-cómo-usar-este-plan))
 - [x] Crear `develop` desde `main`
-- [ ] El dueño del repo protege `main` y `develop`: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
+- [x] Decidir si se protegen `main` y `develop` en GitHub: no se protegen (D11)
 - [x] Quitar la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README, de `fog_gateway/config.py` y de `fog_gateway/test_local.py`
 - [x] Crear `.env.example`, sin valores reales, con las variables que el código lee hoy (`AWS_EVENTS_URL`, `MODEL_PATH`, `CONF_THRESHOLD`, `LOW_CONF_MAX`, `DEBOUNCE_SECONDS`, `HEARTBEAT_SECONDS`, `FOG_HOST`, `FOG_PORT`) y, comentadas, las que agrega la Fase 4 (`AWS_API_KEY`, `FOG_NODE_ID`, `FORWARD_ALL`)
 - [x] Crear `docs/api.md` a partir del Anexo A, junto con `docs/ejemplos/evento.json` y `docs/ejemplos/latido_nodo.json`. Desde ahí, `docs/api.md` es la fuente oficial y el Anexo A se reemplaza por un enlace
-- [ ] Confirmar o cambiar las decisiones D3–D8 en el mismo PR
+- [x] Confirmar o cambiar las decisiones D3–D8: confirmadas el 03/12/2026
 
 **Hecho cuando:**
-- los 5 usuarios tienen MFA;
-- los 5 pueden subir ramas al repo;
 - la solicitud de cuota está enviada;
-- `develop` está protegida;
+- `develop` existe y está subida a GitHub;
 - `git grep -nE "execute-api|/home/antony" -- ":!PLAN_DE_TRABAJO.md"` no devuelve nada;
-- `docs/api.md` está aprobado.
+- D3–D8 están confirmadas y `docs/api.md` está acordado.
 
 **Notas de entrega:**
 
@@ -306,14 +322,12 @@ docs/             api.md, ejemplos/, informe/
 - **`.env.example`:** se usó `AWS_EVENTS_URL`, que es el nombre que ya lee el código, en vez del `AWS_API_URL` que decía el plan. La Fase 4 decide si se renombra. Se agregó `!.env.example` al `.gitignore`, porque `.env.*` lo estaba ignorando.
 - **`docs/api.md`:** quedó como propuesta. Pasa a "acordado" cuando el grupo confirme D3–D8.
 
-*Pendiente para cerrar la fase:*
+*Cierre (03/12/2026):*
 
-| Tarea | Quién |
-|---|---|
-| Activar MFA en su usuario IAM | Cada uno de los 5 |
-| Configurar el perfil `fogcv` en su computadora (Yamil ya lo tiene) | Cada integrante |
-| Agregar colaboradores y proteger `main` y `develop` | Dueño del repo |
-| Confirmar D3–D8 y decidir si todos siguen siendo administradores | Grupo |
+- El grupo confirmó D3–D8, así que `docs/api.md` pasa a "acordado".
+- Decisiones nuevas: sin MFA (D9), los 5 siguen como administradores (D10) y las ramas no se protegen en GitHub (D11).
+- Los perfiles `fogcv` y los colaboradores de GitHub no bloquean: pasan a la incorporación de cada integrante (ver [Cómo usar este plan](#1-cómo-usar-este-plan)).
+- La cuota de Lambda seguía en `PENDING` al cerrar. Quien tome la Fase 1 revisa su estado con el comando de arriba.
 
 ---
 
@@ -659,6 +673,7 @@ Carpeta: `experiments/`
 | Riesgo | Efecto | Mitigación |
 |---|---|---|
 | Límite de 10 ejecuciones simultáneas de Lambda | Llamadas rechazadas en las ráfagas y eventos que caen a la DLQ | Pedir el aumento (Fase 0), concurrencia máxima 2 en la cola y 5 intentos |
+| Se filtra la contraseña de un administrador (sin MFA, D9) | Control total de la cuenta y gastos a la tarjeta del dueño | Contraseñas fuertes y no compartidas; alerta de presupuesto (Fase 1); quitar el acceso a la consola a quien no la use |
 | La laptop no tiene GPU | Menos FPS de los esperados | Modelo en ONNX y bajar la entrada a 320×320 |
 | La red de la universidad bloquea celular ↔ laptop o el mDNS | La app no llega al fog | Hotspot del celular o router propio; IP a mano en Ajustes |
 | Alguien cambia algo en la consola | GitHub y AWS dejan de coincidir | Todo por CloudFormation; detectar diferencias con `aws cloudformation detect-stack-drift` |
