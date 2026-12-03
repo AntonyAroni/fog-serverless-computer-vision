@@ -57,6 +57,7 @@ Ya está desplegado (03/12/2026). Solo se vuelve a correr si cambia `bootstrap.y
 
 - **Presupuesto** `fogcv-mensual`: USD 10 al mes, avisa por correo al 50 % y al 80 %. Cuenta el gasto real, sin descontar los créditos (si no, las alertas no saltarían mientras queden créditos).
 - **Rol `fogcv-github-despliegue`**: solo lo pueden asumir los workflows de este repo que corren en `develop` o `main`. Puede desplegar los stacks `fogcv-dev` y `fogcv-prod`, pero no puede modificarse a sí mismo, ni tocar el bootstrap, el presupuesto o los recursos del prototipo.
+- **Cómo reconoce al repo:** GitHub lo identifica con los IDs fijos de la cuenta y del repo (`repo:AntonyAroni@82418212/fog-serverless-computer-vision@1477328521`). Ese valor está en `parametros/bootstrap.json` como `SujetoGitHub`. Sigue valiendo aunque se renombre el repo o la cuenta; si el código pasa a **otro** repo, hay que cambiarlo y volver a desplegar el bootstrap. El valor correcto lo da `https://api.github.com/repos/<dueño>/<repo>/actions/oidc/customization/sub` (campo `sub_claim_prefix`). Si no coincide, el workflow falla con *"Not authorized to perform sts:AssumeRoleWithWebIdentity"*.
 
 ## GitHub Actions
 
