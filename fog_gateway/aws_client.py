@@ -1,5 +1,6 @@
 import json
 from collections import deque
+
 import httpx
 
 from config import AWS_EVENTS_URL

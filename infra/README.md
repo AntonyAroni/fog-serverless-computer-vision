@@ -1,0 +1,79 @@
+# Infraestructura (CloudFormation)
+
+Toda la nube del proyecto se crea desde aquí. Nada se crea a mano en la consola: ver las reglas en [`PLAN_DE_TRABAJO.md`](../PLAN_DE_TRABAJO.md#prohibido).
+
+| Archivo | Qué es |
+|---|---|
+| `bootstrap.yaml` | Stack `fogcv-bootstrap`: bucket de artefactos, ECR `fogcv-inferir-nube`, presupuesto mensual y rol de despliegue de GitHub (OIDC). Se crea **una sola vez** por cuenta. |
+| `template.yaml` | Stack de la aplicación, `fogcv-dev` o `fogcv-prod`: tablas, cola con DLQ, alertas SNS, alarma y buckets. Las fases siguientes le agregan la API y las Lambdas. |
+| `parametros/<ambiente>.json` | Parámetros que no son secretos, como lista de `"Clave=Valor"`. |
+| `desplegar.ps1` / `.sh` | Crea o actualiza un stack. |
+| `destruir.ps1` / `.sh` | Vacía los buckets y borra un stack. |
+
+## Antes de empezar
+
+1. AWS CLI v2 y el perfil `fogcv` configurado (ver la incorporación en el plan).
+2. Un `.env` en la raíz del repo, copiado de `.env.example`, con `CORREO_ALERTAS`. El correo nunca va al repo porque es público.
+
+Los scripts usan el perfil `fogcv` (o el de `AWS_PROFILE`) y la región `us-east-1` (o la de `AWS_REGION`). En Windows funcionan los dos: `.ps1` desde PowerShell y `.sh` desde Git Bash.
+
+## Desplegar
+
+```powershell
+.\infra\desplegar.ps1 dev          # PowerShell
+```
+```bash
+bash infra/desplegar.sh dev        # Git Bash, Linux o macOS
+```
+
+- **Crea** el stack si no existe y lo **actualiza** si ya existe. Si no hay cambios, termina sin error.
+- Normalmente no hace falta correrlo: al fusionar un PR en `develop` que toca `infra/` o `cloud_aws/`, GitHub Actions despliega `dev` solo (`.github/workflows/deploy-dev.yml`).
+- Al terminar imprime las **salidas** del stack: nombres de tablas, URL de la cola, buckets, etc. Para verlas otra vez:
+  ```bash
+  aws cloudformation describe-stacks --stack-name fogcv-dev --query "Stacks[0].Outputs" --output table --profile fogcv
+  ```
+- Cada vez que el stack se crea desde cero, AWS manda un correo para **confirmar la suscripción** a las alertas. Hay que aceptarlo; los correos de stacks anteriores ya no sirven.
+
+`prod` se despliega igual (`desplegar.ps1 prod`), pero solo en la Fase 10.
+
+## Destruir
+
+```powershell
+.\infra\destruir.ps1 dev           # pide escribir fogcv-dev para confirmar; -Si para no preguntar
+```
+```bash
+bash infra/destruir.sh dev         # --si para no preguntar
+```
+
+Borra **todos los datos** del ambiente: vacía los buckets y borra el stack. En `prod` las tablas tienen protección contra borrado, así que falla a propósito.
+
+## El bootstrap
+
+Ya está desplegado (03/12/2026). Solo se vuelve a correr si cambia `bootstrap.yaml` o `parametros/bootstrap.json`, y siempre con credenciales de administrador: el CI no puede tocarlo.
+
+```powershell
+.\infra\desplegar.ps1 bootstrap
+```
+
+- **Presupuesto** `fogcv-mensual`: USD 10 al mes, avisa por correo al 50 % y al 80 %. Cuenta el gasto real, sin descontar los créditos (si no, las alertas no saltarían mientras queden créditos).
+- **Rol `fogcv-github-despliegue`**: solo lo pueden asumir los workflows de este repo que corren en `develop` o `main`. Puede desplegar los stacks `fogcv-dev` y `fogcv-prod`, pero no puede modificarse a sí mismo, ni tocar el bootstrap, el presupuesto o los recursos del prototipo.
+
+## GitHub Actions
+
+El despliegue automático necesita dos **secrets** del repo (*Settings → Secrets and variables → Actions → New repository secret*). Los crea alguien con permiso de administrador en el repo:
+
+| Secret | Valor |
+|---|---|
+| `AWS_ROLE_ARN` | Salida `RolDespliegueArn` del stack `fogcv-bootstrap` |
+| `CORREO_ALERTAS` | El correo de las alertas |
+
+Son secrets y no variables porque los logs de Actions de un repo público son públicos, y GitHub solo oculta en los logs el valor de los secrets.
+
+## Reglas para agregar recursos (Fase 2 en adelante)
+
+El rol de GitHub solo puede crear recursos cuyo nombre empiece por `fogcv-dev-` o `fogcv-prod-`. Si no se cumple, el despliegue automático falla con `AccessDenied`. Para cumplirlo:
+
+- Nombra los recursos con `!Sub fogcv-${Env}-<nombre>`, **o** no les pongas nombre: CloudFormation genera `fogcv-<env>-<RecursoLogico>-<sufijo>`. Esto vale también para los roles de IAM.
+- Los log groups de las Lambdas: `/aws/lambda/fogcv-${Env}-<funcion>`.
+- El código de una Lambda se indica con una ruta relativa a la plantilla, por ejemplo `Code: ../cloud_aws/procesar_eventos/`. `desplegar` la empaqueta y la sube al bucket de artefactos.
+- Antes de abrir el PR, corre `cfn-lint infra/*.yaml` (está en `requirements-dev.txt`).

@@ -1,0 +1,46 @@
+# Al fusionar en develop, despliega el stack fogcv-dev con el rol OIDC del stack fogcv-bootstrap.
+# Necesita dos secrets del repo: AWS_ROLE_ARN y CORREO_ALERTAS (ver infra/README.md).
+name: Desplegar dev
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - infra/**
+      - cloud_aws/**
+      - .github/workflows/deploy-dev.yml
+  workflow_dispatch:
+
+permissions:
+  id-token: write # para pedir el token OIDC con el que se asume el rol
+  contents: read
+
+# Nunca dos despliegues a la vez sobre el mismo stack.
+concurrency:
+  group: desplegar-dev
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Desplegar fogcv-dev
+    # El rol solo acepta develop y main: lanzarlo a mano desde otra rama fallaría igual.
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          role-session-name: github-desplegar-dev
+          aws-region: us-east-1
+          # Los logs de un repo público son públicos: se oculta el número de cuenta.
+          mask-aws-account-id: true
+
+      - name: Desplegar
+        run: bash infra/desplegar.sh dev
+        env:
+          CORREO_ALERTAS: ${{ secrets.CORREO_ALERTAS }}

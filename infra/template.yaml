@@ -1,0 +1,239 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  fogcv - stack de la aplicacion (dev o prod): tablas de eventos y nodos, cola de eventos
+  con su DLQ, alertas por SNS y buckets de fotos y del panel.
+  Se despliega con infra/desplegar.ps1 <env> (o .sh), y en dev tambien desde GitHub Actions.
+
+Parameters:
+  Env:
+    Type: String
+    AllowedValues: [dev, prod]
+    Description: Ambiente. Va en el nombre de todos los recursos (fogcv-<env>-...)
+  CorreoAlertas:
+    Type: String
+    Default: ""
+    NoEcho: true
+    AllowedPattern: ^$|^[^@\s]+@[^@\s]+\.[^@\s]+$
+    ConstraintDescription: debe ser un correo valido o quedar vacio
+    Description: Correo suscrito a las alertas (no va al repo). Vacio = sin suscripcion
+  DiasSnapshots:
+    Type: Number
+    Default: 30
+    MinValue: 1
+    Description: Dias que se guardan las fotos antes de borrarse
+
+Conditions:
+  EsProd: !Equals [!Ref Env, prod]
+  HayCorreo: !Not [!Equals [!Ref CorreoAlertas, ""]]
+
+Resources:
+  # ---------- Datos ----------
+
+  EventosTabla:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub fogcv-${Env}-eventos
+      BillingMode: PAY_PER_REQUEST
+      # En prod, la tabla no se puede borrar sin quitar antes esta proteccion.
+      DeletionProtectionEnabled: !If [EsProd, true, false]
+      AttributeDefinitions:
+        - AttributeName: device_id
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+        - AttributeName: label
+          AttributeType: S
+        - AttributeName: fog_node_id
+          AttributeType: S
+        - AttributeName: alert
+          AttributeType: S
+        - AttributeName: dia
+          AttributeType: S
+      KeySchema:
+        - AttributeName: device_id
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: label-timestamp
+          KeySchema:
+            - AttributeName: label
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: fog_node_id-timestamp
+          KeySchema:
+            - AttributeName: fog_node_id
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        # Indice disperso: `alert` = "1" solo existe en los eventos que dispararon una regla.
+        - IndexName: alert-timestamp
+          KeySchema:
+            - AttributeName: alert
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        # `dia` = YYYY-MM-DD (UTC): "los ultimos eventos" sin filtro, sin hacer Scan.
+        - IndexName: dia-timestamp
+          KeySchema:
+            - AttributeName: dia
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      # `expires_at` en segundos epoch (Number); lo calcula procesar_eventos (Fase 2).
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  # Ultimo latido y metricas de cada laptop fog.
+  NodosTabla:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub fogcv-${Env}-nodos
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !If [EsProd, true, false]
+      AttributeDefinitions:
+        - AttributeName: fog_node_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: fog_node_id
+          KeyType: HASH
+
+  # ---------- Cola de eventos ----------
+
+  EventosDlq:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub fogcv-${Env}-eventos-dlq
+      MessageRetentionPeriod: 1209600 # 14 dias, el maximo, para revisar que fallo
+
+  EventosCola:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub fogcv-${Env}-eventos
+      MessageRetentionPeriod: 345600 # 4 dias
+      # Mayor que el timeout de procesar_eventos (10 s), con margen.
+      VisibilityTimeout: 60
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt EventosDlq.Arn
+        # 5 y no 3: con solo 10 ejecuciones simultaneas de Lambda en la cuenta, un mensaje
+        # puede volver a la cola por falta de capacidad sin que el evento tenga nada malo.
+        maxReceiveCount: 5
+
+  # ---------- Alertas ----------
+
+  AlertasTema:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub fogcv-${Env}-alertas
+      DisplayName: !Sub fogcv ${Env} alertas
+
+  # AWS manda un correo para confirmar la suscripcion: hay que aceptarlo.
+  AlertasSuscripcionCorreo:
+    Type: AWS::SNS::Subscription
+    Condition: HayCorreo
+    Properties:
+      TopicArn: !Ref AlertasTema
+      Protocol: email
+      Endpoint: !Ref CorreoAlertas
+
+  DlqConMensajesAlarma:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub fogcv-${Env}-dlq-con-mensajes
+      AlarmDescription: Hay eventos en la DLQ que procesar_eventos no pudo guardar
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt EventosDlq.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertasTema
+
+  # ---------- Buckets ----------
+  # Sin nombre fijo: CloudFormation genera fogcv-<env>-<recurso>-<sufijo>, unico en todo S3.
+
+  # Fotos de los eventos. Privado: se sube y se ve con URLs prefirmadas (Fase 3).
+  SnapshotsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: borrar-fotos-viejas
+            Status: Enabled
+            ExpirationInDays: !Ref DiasSnapshots
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  # Sitio estatico del panel (Fase 8). Es el unico bucket con lectura publica.
+  PanelBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+
+  PanelBucketPolitica:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PanelBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: LecturaPublicaDelPanel
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub ${PanelBucket.Arn}/*
+
+Outputs:
+  EventosTabla:
+    Value: !Ref EventosTabla
+  EventosTablaArn:
+    Value: !GetAtt EventosTabla.Arn
+  NodosTabla:
+    Value: !Ref NodosTabla
+  NodosTablaArn:
+    Value: !GetAtt NodosTabla.Arn
+  EventosColaUrl:
+    Value: !Ref EventosCola
+  EventosColaArn:
+    Value: !GetAtt EventosCola.Arn
+  EventosDlqUrl:
+    Value: !Ref EventosDlq
+  EventosDlqArn:
+    Value: !GetAtt EventosDlq.Arn
+  AlertasTemaArn:
+    Value: !Ref AlertasTema
+  SnapshotsBucket:
+    Value: !Ref SnapshotsBucket
+  PanelBucket:
+    Value: !Ref PanelBucket
+  PanelUrl:
+    Description: Direccion del panel (Fase 8)
+    Value: !GetAtt PanelBucket.WebsiteURL

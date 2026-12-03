@@ -3,6 +3,7 @@
 import os
 import time
 import urllib.request
+
 import httpx
 
 FOG_URL = os.environ.get("FOG_URL", "http://127.0.0.1:8000")

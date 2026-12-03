@@ -24,3 +24,6 @@ local.properties
 !.env.example
 .DS_Store
 Thumbs.db
+
+# Plantillas empaquetadas por infra/desplegar
+infra/.build/

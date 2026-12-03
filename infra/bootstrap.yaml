@@ -1,0 +1,233 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  fogcv - recursos compartidos que se crean una sola vez: bucket de artefactos,
+  repositorio ECR, presupuesto mensual y rol de despliegue para GitHub Actions.
+  Se despliega desde la CLI con credenciales de administrador (infra/desplegar.ps1 bootstrap).
+
+Parameters:
+  CorreoPresupuesto:
+    Type: String
+    NoEcho: true
+    AllowedPattern: ^[^@\s]+@[^@\s]+\.[^@\s]+$
+    ConstraintDescription: debe ser un correo valido
+    Description: Correo que recibe las alertas del presupuesto (no va al repo, sale del .env)
+  MontoPresupuesto:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Presupuesto mensual en USD. Avisa al 50 % y al 80 % del gasto real
+  RepoGitHub:
+    Type: String
+    AllowedPattern: ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$
+    Description: Repositorio (dueno/nombre) que puede asumir el rol de despliegue
+
+Resources:
+  # Donde `aws cloudformation package` sube el codigo de las Lambdas y las plantillas.
+  ArtefactosBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          # 90 dias: suficiente para que un rollback encuentre el codigo de la version anterior.
+          - Id: borrar-artefactos-viejos
+            Status: Enabled
+            ExpirationInDays: 90
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  # Imagen de la Lambda de inferencia en la nube (Fase 6).
+  InferirNubeRepositorio:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: fogcv-inferir-nube
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: >-
+          {"rules": [{"rulePriority": 1,
+          "description": "conservar solo las 3 imagenes mas recientes",
+          "selection": {"tagStatus": "any", "countType": "imageCountMoreThan", "countNumber": 3},
+          "action": {"type": "expire"}}]}
+
+  Presupuesto:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: fogcv-mensual
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MontoPresupuesto
+          Unit: USD
+        # Sin descontar creditos ni reembolsos: si no, mientras queden creditos
+        # el gasto se ve en 0 y las alertas nunca saltan.
+        CostTypes:
+          IncludeCredit: false
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref CorreoPresupuesto
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref CorreoPresupuesto
+
+  # Permite que GitHub Actions obtenga credenciales temporales sin guardar access keys.
+  GitHubOidc:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  # El nombre no empieza por fogcv-dev- ni fogcv-prod-, asi el rol no puede modificarse a si mismo.
+  RolDespliegue:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: fogcv-github-despliegue
+      Description: GitHub Actions despliega fogcv-dev y fogcv-prod con este rol
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Solo los workflows de este repo, corriendo en develop o main.
+          - Effect: Allow
+            Principal:
+              Federated: !Ref GitHubOidc
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${RepoGitHub}:ref:refs/heads/develop
+                  - !Sub repo:${RepoGitHub}:ref:refs/heads/main
+      Policies:
+        - PolicyName: desplegar-fogcv
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: StacksDeLaAplicacion
+                Effect: Allow
+                Action: cloudformation:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/fogcv-dev/*
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/fogcv-prod/*
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/*
+              - Sid: LeerSalidasDelBootstrap
+                Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/fogcv-bootstrap/*
+              - Sid: AccionesSinRecurso
+                Effect: Allow
+                Action:
+                  - cloudformation:ValidateTemplate
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ListStacks
+                  - cloudwatch:DescribeAlarms
+                  - dynamodb:ListTables
+                  - lambda:ListFunctions
+                  - lambda:CreateEventSourceMapping
+                  - lambda:GetEventSourceMapping
+                  - lambda:UpdateEventSourceMapping
+                  - lambda:DeleteEventSourceMapping
+                  - lambda:ListEventSourceMappings
+                  - logs:DescribeLogGroups
+                  - s3:ListAllMyBuckets
+                  - sns:ListTopics
+                  - sqs:ListQueues
+                Resource: "*"
+              - Sid: SubirArtefactos
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:ListBucket
+                  - s3:GetBucketLocation
+                Resource:
+                  - !GetAtt ArtefactosBucket.Arn
+                  - !Sub ${ArtefactosBucket.Arn}/*
+              - Sid: RecursosDeLaAplicacion
+                Effect: Allow
+                Action:
+                  - apigateway:*
+                  - cloudwatch:*
+                  - dynamodb:*
+                  - lambda:*
+                  - logs:*
+                  - s3:*
+                  - sns:*
+                  - sqs:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/*
+                  - !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:fogcv-*
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/fogcv-*
+                  - !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:fogcv-*
+                  - !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:event-source-mapping:*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fogcv-*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:fogcv-*
+                  - !Sub arn:${AWS::Partition}:s3:::fogcv-dev-*
+                  - !Sub arn:${AWS::Partition}:s3:::fogcv-prod-*
+                  - !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:fogcv-*
+                  - !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:fogcv-*
+              # Solo roles de los stacks de la aplicacion. CloudFormation les pone el nombre del stack delante.
+              - Sid: RolesDeLaAplicacion
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:UpdateRoleDescription
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:ListRoleTags
+                  - iam:PutRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:PassRole
+                Resource:
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/fogcv-dev-*
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/fogcv-prod-*
+              # Para crear la Lambda de la Fase 6 a partir de la imagen.
+              - Sid: LeerImagenInferirNube
+                Effect: Allow
+                Action:
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:GetRepositoryPolicy
+                  - ecr:SetRepositoryPolicy
+                  - ecr:DescribeImages
+                Resource: !GetAtt InferirNubeRepositorio.Arn
+
+Outputs:
+  ArtefactosBucket:
+    Description: Bucket donde `aws cloudformation package` sube los artefactos
+    Value: !Ref ArtefactosBucket
+  InferirNubeRepositorioUri:
+    Description: URI del repositorio ECR de la Lambda inferir_nube (Fase 6)
+    Value: !GetAtt InferirNubeRepositorio.RepositoryUri
+  RolDespliegueArn:
+    Description: Va en el secret AWS_ROLE_ARN de GitHub Actions
+    Value: !GetAtt RolDespliegue.Arn
