@@ -1,19 +1,40 @@
 # Módulo 1: Cloud Serverless (`us-east-1`)
 
-Backend **NoOps** desplegado en la cuenta `202373502962` (`us-east-1`).
+> **Estado:** prototipo creado a mano en la consola el 29/11/2026.
+> - Se reemplaza por la infraestructura de `infra/` (CloudFormation) en las Fases 1–3 del [plan de trabajo](../PLAN_DE_TRABAJO.md).
+> - Se borra en la Fase 5.
+> - El contrato nuevo de la API está en [`docs/api.md`](../docs/api.md).
 
-## Recursos Desplegados
-- **Amazon DynamoDB:** Tabla `fog_detections` (`On-demand`, PK: `device_id` String, SK: `timestamp` String).
-- **AWS Lambda:** `fog-events-handler` (`Python 3.12`, Timeout `10 s`, Memoria `128 MB`, Env `TABLE_NAME=fog_detections`).
-  - Rol IAM: `fog-events-handler-role-aqqftsie` con política inline `DynamoDBFogDetectionsAccess` (`PutItem`, `Query`, `Scan` sobre `fog_detections`).
-- **Amazon API Gateway (HTTP API v2):** `fog-serverless-api` (ID: `hmzr0nrpoh`, Stage `$default` con auto-deploy).
-  - **Invoke URL:** `https://hmzr0nrpoh.execute-api.us-east-1.amazonaws.com`
+## Recursos del prototipo
 
-## Contrato de API
+- **Amazon DynamoDB:** tabla `fog_detections`, en modo bajo demanda. PK `device_id` (String) y SK `timestamp` (String).
+- **AWS Lambda:** `fog-events-handler`.
+  - Python 3.12, timeout 10 s, 128 MB y variable `TABLE_NAME=fog_detections`.
+  - Su código es `lambda_function.py`.
+  - Rol IAM propio con `PutItem`, `Query` y `Scan` sobre `fog_detections`.
+- **Amazon API Gateway (HTTP API):** `fog-serverless-api`.
+  - Etapa `$default` con despliegue automático.
+  - Límite de 5 peticiones/s, con picos de 10.
+  - **Sin autenticación.**
+
+La URL de la API no se publica en el repo: va en el `.env` de cada uno, en `AWS_EVENTS_URL` (ver [`.env.example`](../.env.example)). Para obtenerla:
+
+```bash
+aws apigatewayv2 get-apis --profile fogcv --query "Items[?Name=='fog-serverless-api'].ApiEndpoint" --output text
+```
+
+`AWS_EVENTS_URL` es esa URL terminada en `/events`.
+
+## Contrato del prototipo
+
 - **`POST /events`**
-  - Requeridos: `device_id` (string), `label` (string).
-  - Opcionales: `timestamp` (string ISO-8601; si se omite se genera en UTC), `confidence` (number), `event_type` (string, default `"detection"`), `count`, `fog_latency_ms`, `edge_latency_ms`, `bbox`, `s3_key`, `metadata`.
+  - Requeridos: `device_id` (string) y `label` (string).
+  - Opcionales:
+    - `timestamp`: string ISO-8601. Si se omite, se genera en UTC.
+    - `confidence`: number.
+    - `event_type`: string, por defecto `"detection"`.
+    - `count`, `fog_latency_ms`, `edge_latency_ms`, `bbox`, `s3_key` y `metadata`.
   - Respuesta `201`: `{"message": "Event stored", "device_id": "...", "timestamp": "..."}`
 - **`GET /events`**
-  - Query params opcionales: `device_id`, `limit` (default `20`, máx `100`).
+  - Parámetros opcionales: `device_id` y `limit` (por defecto `20`, máximo `100`).
   - Respuesta `200`: `{"count": N, "items": [...]}`
