@@ -1,0 +1,5 @@
+# Herramientas de calidad que corre el CI (versiones fijas para que local y CI den lo mismo).
+# Instalar con: pip install -r requirements-dev.txt
+ruff==0.17.6
+pytest==9.2.0
+cfn-lint==1.61.0

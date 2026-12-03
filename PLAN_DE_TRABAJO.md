@@ -37,16 +37,16 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 1 — Cimientos en AWS y CI/CD (por empezar) |
-| **Responsable** | _(por asignar)_ |
+| **Fase en curso** | Fase 1 — Cimientos en AWS y CI/CD (en curso) |
+| **Responsable** | Yamil |
 | **Última actualización** | 2026-12-03 |
-| **Bloqueos** | Ninguno |
+| **Bloqueos** | Faltan los secrets `AWS_ROLE_ARN` y `CORREO_ALERTAS` en GitHub: los crea un administrador del repo |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
 |---|---|---|---|---|
 | 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
-| 1 — Cimientos en AWS y CI/CD | ⬜ | | | |
+| 1 — Cimientos en AWS y CI/CD | 🟨 | Yamil | | |
 | 2 — Recepción de eventos | ⬜ | | | |
 | 3 — Consultas y fotos | ⬜ | | | |
 | 4 — Nodo fog robusto | ⬜ | | | |
@@ -341,43 +341,59 @@ Carpetas: `infra/`, `.github/workflows/`
 
 **Stack `fogcv-bootstrap`** (`infra/bootstrap.yaml`, se despliega una sola vez desde la CLI)
 
-- [ ] Bucket de artefactos para `aws cloudformation package`
-- [ ] Repositorio ECR `fogcv-inferir-nube` (lo usa la Fase 6)
-- [ ] Presupuesto mensual con alerta por correo al 50 % y al 80 % (`AWS::Budgets::Budget`)
-- [ ] Proveedor OIDC de GitHub y un rol de despliegue que solo este repo puede asumir, desde `develop` y `main`
+- [x] Bucket de artefactos para `aws cloudformation package`
+- [x] Repositorio ECR `fogcv-inferir-nube` (lo usa la Fase 6)
+- [x] Presupuesto mensual con alerta por correo al 50 % y al 80 % (`AWS::Budgets::Budget`)
+- [x] Proveedor OIDC de GitHub y un rol de despliegue que solo este repo puede asumir, desde `develop` y `main`
 
 **Stack de la aplicación** (`infra/template.yaml`, parámetro `Env` = `dev` | `prod`)
 
-- [ ] Tabla de eventos `fogcv-<env>-eventos`: PK `device_id` (S), SK `timestamp` (S), modo bajo demanda, TTL en `expires_at`
-- [ ] Índices secundarios (GSI):
+- [x] Tabla de eventos `fogcv-<env>-eventos`: PK `device_id` (S), SK `timestamp` (S), modo bajo demanda, TTL en `expires_at`
+- [x] Índices secundarios (GSI):
   - `label-timestamp`
   - `fog_node_id-timestamp`
   - `alert-timestamp`: `alert` es texto y solo existe cuando hubo una alerta
   - `dia-timestamp`: `dia` = `YYYY-MM-DD`, para pedir "los últimos eventos" sin filtro
-- [ ] Tabla de nodos `fogcv-<env>-nodos`: PK `fog_node_id`, guarda el último latido y las métricas de cada laptop
-- [ ] Cola SQS `eventos` (visibilidad 60 s) + `eventos-dlq` con `maxReceiveCount` = 5. Con solo 10 ejecuciones simultáneas, 3 intentos mandarían a la DLQ eventos que Lambda rechazó por falta de capacidad
-- [ ] SNS `alertas` con suscripción por correo (parámetro `CorreoAlertas`)
-- [ ] Alarma de CloudWatch: si la DLQ tiene mensajes, avisa por SNS `alertas`
-- [ ] Bucket S3 `snapshots` (privado, borra los objetos a los 30 días) y bucket S3 `panel` (web estática, con lectura pública solo en ese bucket)
-- [ ] `Outputs` con los nombres y ARN que usarán las fases siguientes
-- [ ] Parámetros que no son secretos en `infra/parametros/dev.json` y `prod.json`, dentro del repo. Los correos (alertas y presupuesto) no van al repo, porque es público: van en el `.env` de cada uno y en una variable de GitHub Actions
-- [ ] Scripts `infra/desplegar.ps1` y `infra/desplegar.sh` (`package` + `deploy` con el perfil `fogcv` y los parámetros del ambiente) y `infra/destruir.ps1` / `.sh`
-- [ ] `infra/README.md`: cómo desplegar, actualizar y destruir
+- [x] Tabla de nodos `fogcv-<env>-nodos`: PK `fog_node_id`, guarda el último latido y las métricas de cada laptop
+- [x] Cola SQS `eventos` (visibilidad 60 s) + `eventos-dlq` con `maxReceiveCount` = 5. Con solo 10 ejecuciones simultáneas, 3 intentos mandarían a la DLQ eventos que Lambda rechazó por falta de capacidad
+- [x] SNS `alertas` con suscripción por correo (parámetro `CorreoAlertas`)
+- [x] Alarma de CloudWatch: si la DLQ tiene mensajes, avisa por SNS `alertas`
+- [x] Bucket S3 `snapshots` (privado, borra los objetos a los 30 días) y bucket S3 `panel` (web estática, con lectura pública solo en ese bucket)
+- [x] `Outputs` con los nombres y ARN que usarán las fases siguientes
+- [x] Parámetros que no son secretos en `infra/parametros/dev.json` y `prod.json`, dentro del repo. Los correos (alertas y presupuesto) no van al repo, porque es público: van en el `.env` de cada uno y en un secret de GitHub Actions
+- [x] Scripts `infra/desplegar.ps1` y `infra/desplegar.sh` (`package` + `deploy` con el perfil `fogcv` y los parámetros del ambiente) y `infra/destruir.ps1` / `.sh`
+- [x] `infra/README.md`: cómo desplegar, actualizar y destruir
 
 **CI/CD**
 
-- [ ] `.github/workflows/ci.yml`, en cada PR: `ruff check`, `pytest` y `cfn-lint infra/*.yaml`
+- [x] `.github/workflows/ci.yml`, en cada PR: `ruff check`, `pytest` y `cfn-lint infra/*.yaml`
   - Mientras no haya tests, `pytest` termina con código 5 ("no encontró tests"). Tratarlo como éxito: `pytest || [ $? -eq 5 ]`
   - Corregir en esta misma fase lo que `ruff` marque en el código existente
-- [ ] El dueño del repo crea las variables de GitHub Actions (*Settings → Secrets and variables → Actions*): `AWS_ROLE_ARN`, con el ARN del rol de despliegue (sale del stack `fogcv-bootstrap`), y `CORREO_ALERTAS`
-- [ ] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev` con `infra/parametros/dev.json`
+- [ ] Un administrador del repo crea los **secrets** de GitHub Actions (*Settings → Secrets and variables → Actions*): `AWS_ROLE_ARN`, con el ARN del rol de despliegue (salida `RolDespliegueArn` del stack `fogcv-bootstrap`), y `CORREO_ALERTAS`. Secrets y no variables: los logs de un repo público son públicos y GitHub solo oculta los secrets
+- [x] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev` con `infra/parametros/dev.json`
 
 **Hecho cuando:**
 - `infra/desplegar.ps1 dev` crea el stack desde cero sin errores;
 - `infra/destruir.ps1 dev` lo borra completo;
 - un PR de prueba tiene el CI en verde y, al fusionarse, despliega `dev` automáticamente.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Avance del 03/12/2026 (Yamil):*
+
+- **Stacks desplegados:** `fogcv-bootstrap` y `fogcv-dev`. `dev` se creó con `desplegar.sh`, se borró con `destruir.ps1` sin dejar recursos y se volvió a crear con `desplegar.ps1` (unos 2 minutos cada paso). Volver a desplegar sin cambios no falla.
+- **Comprobado en AWS:**
+  - la tabla de eventos tiene los 4 GSI y el TTL en `expires_at`;
+  - la cola tiene `maxReceiveCount` = 5 y visibilidad de 60 s;
+  - el bucket del panel responde `200` y el de fotos `403` sin URL firmada;
+  - con un mensaje en la DLQ, la alarma pasó a `ALARM` en unos 150 s y publicó en SNS.
+- **Presupuesto** `fogcv-mensual`: USD 10, sin descontar créditos (si no, el gasto se vería en 0 mientras queden créditos y las alertas no saltarían).
+- **Rol de GitHub** `fogcv-github-despliegue`: solo puede crear recursos `fogcv-dev-*` y `fogcv-prod-*`. Se comprobó con el simulador de IAM que no puede modificarse a sí mismo ni tocar el bootstrap, el presupuesto o el prototipo. Por eso, desde la Fase 2, todo recurso nuevo debe llamarse `fogcv-${Env}-...` o quedar sin nombre (ver `infra/README.md`).
+- **Parámetros:** los archivos de `infra/parametros/` son listas de `"Clave=Valor"`, que leen igual la CLI, PowerShell y Bash. `CORREO_ALERTAS` sale del `.env` o del secret de GitHub.
+- **Ruff:** la configuración está en `pyproject.toml` y las versiones de las herramientas en `requirements-dev.txt`. Se corrigió lo que marcaba en `fog_gateway/` (orden de imports y `datetime.UTC`). `cloud_aws/lambda_function.py` queda fuera porque es el código del prototipo y se borra en la Fase 5.
+- **Cuota de Lambda:** AWS abrió el caso `179632439100569`; el límite sigue en 10.
+
+*Falta para cerrar:* que un administrador del repo cree los dos secrets; que el CI pase en verde en el PR de esta fase y que, al fusionarlo, `deploy-dev.yml` despliegue `dev`.
 
 ---
 

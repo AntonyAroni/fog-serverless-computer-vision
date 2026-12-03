@@ -1,6 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 
 from aws_client import AwsEventsClient
@@ -79,7 +80,7 @@ async def infer(
         top = max(detections, key=lambda d: d["confidence"], default=None)
         payload = {
             "device_id": effective_device_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "label": top["label"] if top else "none",
             "confidence": top["confidence"] if top else 0.0,
             "event_type": event_type,

@@ -1,0 +1,43 @@
+# Revisa cada PR: un PR con el CI en rojo no se fusiona (reglas del plan).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: ruff, pytest y cfn-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instalar herramientas
+        run: pip install -r requirements-dev.txt
+
+      - name: ruff
+        run: ruff check --output-format github .
+
+      # El código 5 significa "no encontró tests": se acepta mientras no haya ninguno.
+      - name: pytest
+        run: pytest || [ $? -eq 5 ]
+
+      - name: cfn-lint
+        run: cfn-lint infra/*.yaml
