@@ -1,11 +1,13 @@
 """End-to-end local test for Fog Gateway -> AWS Serverless."""
 
+import os
 import time
 import urllib.request
 import httpx
 
-FOG_URL = "http://127.0.0.1:8000"
-AWS_URL = "https://hmzr0nrpoh.execute-api.us-east-1.amazonaws.com/events"
+FOG_URL = os.environ.get("FOG_URL", "http://127.0.0.1:8000")
+# La URL de la API viene del entorno (ver .env.example); si falta, se salta la verificación en AWS.
+AWS_URL = os.environ.get("AWS_EVENTS_URL", "")
 SAMPLE_IMAGE_URL = "https://ultralytics.com/images/bus.jpg"
 DEVICE_ID = "test-fog-local-01"
 
@@ -31,7 +33,8 @@ def main():
         r1.raise_for_status()
         d1 = r1.json()
         print(f"   latency={d1['fog_latency_ms']} ms | counts={d1['counts']} | forwarded={d1['forwarded_to_aws']} | event_type={d1['event_type']}")
-        assert d1["forwarded_to_aws"] is True, "First detection should forward to AWS"
+        if AWS_URL:
+            assert d1["forwarded_to_aws"] is True, "First detection should forward to AWS"
 
         print("4. Sending frame #2 immediately (should be debounced/filtered)...")
         r2 = client.post(
@@ -48,6 +51,11 @@ def main():
         m = client.get(f"{FOG_URL}/metrics").json()
         print("  ", m)
         assert m["invocations_avoided_pct"] == 50.0
+
+        if not AWS_URL:
+            print("6. AWS_EVENTS_URL is not set: skipping the DynamoDB check.")
+            print("\nFOG TESTS PASSED (AWS not checked).")
+            return
 
         print("6. Verifying event arrived in AWS DynamoDB via GET /events...")
         time.sleep(1.0)
