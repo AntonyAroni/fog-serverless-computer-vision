@@ -16,10 +16,13 @@ Parameters:
     Default: 10
     MinValue: 1
     Description: Presupuesto mensual en USD. Avisa al 50 % y al 80 % del gasto real
-  RepoGitHub:
+  # GitHub identifica al repo con sus IDs inmutables (repo:<dueno>@<id>/<repo>@<id>), asi el rol
+  # sigue funcionando si se renombra el repo o la cuenta, y nadie puede suplantarlo reusando el nombre.
+  # El prefijo exacto lo da: https://api.github.com/repos/<dueno>/<repo>/actions/oidc/customization/sub
+  SujetoGitHub:
     Type: String
-    AllowedPattern: ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$
-    Description: Repositorio (dueno/nombre) que puede asumir el rol de despliegue
+    AllowedPattern: ^repo:[^:]+$
+    Description: Prefijo del claim sub del token OIDC de GitHub del repo que puede asumir el rol de despliegue
 
 Resources:
   # Donde `aws cloudformation package` sube el codigo de las Lambdas y las plantillas.
@@ -115,8 +118,8 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
                 token.actions.githubusercontent.com:sub:
-                  - !Sub repo:${RepoGitHub}:ref:refs/heads/develop
-                  - !Sub repo:${RepoGitHub}:ref:refs/heads/main
+                  - !Sub ${SujetoGitHub}:ref:refs/heads/develop
+                  - !Sub ${SujetoGitHub}:ref:refs/heads/main
       Policies:
         - PolicyName: desplegar-fogcv
           PolicyDocument:
