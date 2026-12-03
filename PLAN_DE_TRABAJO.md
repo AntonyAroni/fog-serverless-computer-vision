@@ -37,25 +37,25 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 2 — Recepción de eventos (por empezar) |
+| **Fase en curso** | Fase 3 — Consultas y fotos (por empezar) |
 | **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
-|---|---|---|---|---|
-| 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
+|---|---|---|---|----|
+| 0 — Preparación de la cuenta y el repo | ✅ | Yamil | |    |
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
-| 2 — Recepción de eventos | ⬜ | | | |
-| 3 — Consultas y fotos | ⬜ | | | |
-| 4 — Nodo fog robusto | ⬜ | | | |
-| 5 — Migración y baja del prototipo | ⬜ | | | |
-| 6 — Línea base en la nube | ⬜ | | | |
-| 7 — App Android | ⬜ | | | |
-| 8 — Panel web | ⬜ | | | |
-| 9 — Experimentos | ⬜ | | | |
-| 10 — Cierre y demo | ⬜ | | | |
+| 2 — Recepción de eventos | ✅ | Diego | | #6 |
+| 3 — Consultas y fotos | ⬜ | | |    |
+| 4 — Nodo fog robusto | ⬜ | | |    |
+| 5 — Migración y baja del prototipo | ⬜ | | |    |
+| 6 — Línea base en la nube | ⬜ | | |    |
+| 7 — App Android | ⬜ | | |    |
+| 8 — Panel web | ⬜ | | |    |
+| 9 — Experimentos | ⬜ | | |    |
+| 10 — Cierre y demo | ⬜ | | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
 
@@ -81,7 +81,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`
    - Si en Windows `aws` abre una ventana para elegir un programa, tienes dos versiones instaladas. Usa la ruta completa de la versión 2: `& "C:\Program Files\Amazon\AWSCLIV2\aws.exe"`.
 4. Copiar `.env.example` a `.env` y completarlo.
 
-Ya incorporados: Yamil.
+Ya incorporados: Yamil, Diego.
 
 **Dependencias.** El orden de la tabla es el recomendado. Si hay gente libre, una fase puede empezar en paralelo cuando sus requisitos están listos:
 
@@ -413,25 +413,25 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 
 **API** (en `infra/template.yaml`)
 
-- [ ] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
-- [ ] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
-- [ ] Modelo JSON Schema del evento ([`docs/api.md`](docs/api.md)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
-- [ ] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
+- [x] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
+- [x] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
+- [x] Modelo JSON Schema del evento ([`docs/api.md`](docs/api.md)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
+- [x] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
   - `fog`: escritura y lectura
   - `lectura`: para la app y el panel
-- [ ] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
-- [ ] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
+- [x] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
+- [x] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
 
 **Lambda `procesar_eventos`**
 
-- [ ] Partir de `cloud_aws/lambda_function.py`. Su validación del `POST` y el manejo de `Decimal` pasan a `procesar_eventos`, y su `GET` sirve de base para `consultas` (Fase 3)
-- [ ] Python 3.12, 128 MB, timeout 10 s, rol propio (solo puede escribir en las dos tablas y publicar en SNS), log group con 7 días de retención
-- [ ] Mapeo SQS → Lambda: lotes de hasta 10 mensajes, `ReportBatchItemFailures` y concurrencia máxima 2
-- [ ] Validar cada mensaje y devolver en `batchItemFailures` solo los que fallan
-- [ ] Agregar `expires_at` (ahora + 30 días, en segundos epoch) y `dia`
-- [ ] Un `node_heartbeat` actualiza la tabla de nodos y no se guarda como evento
-- [ ] Reglas en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00, hora de Perú). Si un evento cumple una regla: `alert` = `"1"`, `alert_rule` = nombre de la regla, y se publica en SNS
-- [ ] Tests con `pytest` + `moto`, sin AWS real: evento guardado, TTL, regla que dispara, regla que no dispara, mensaje inválido y latido
+- [x] Partir de `cloud_aws/lambda_function.py`. Su validación del `POST` y el manejo de `Decimal` pasan a `procesar_eventos`, y su `GET` sirve de base para `consultas` (Fase 3)
+- [x] Python 3.12, 128 MB, timeout 10 s, rol propio (solo puede escribir en las dos tablas y publicar en SNS), log group con 7 días de retención
+- [x] Mapeo SQS → Lambda: lotes de hasta 10 mensajes, `ReportBatchItemFailures` y concurrencia máxima 2
+- [x] Validar cada mensaje y devolver en `batchItemFailures` solo los que fallan
+- [x] Agregar `expires_at` (ahora + 30 días, en segundos epoch) y `dia`
+- [x] Un `node_heartbeat` actualiza la tabla de nodos y no se guarda como evento
+- [x] Reglas en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00, hora de Perú). Si un evento cumple una regla: `alert` = `"1"`, `alert_rule` = nombre de la regla, y se publica en SNS
+- [x] Tests con `pytest` + `moto`, sin AWS real: evento guardado, TTL, regla que dispara, regla que no dispara, mensaje inválido y latido
 
 **Hecho cuando:** con `curl` y la key `fog`:
 - un evento válido recibe `202` y aparece en la tabla;
@@ -440,10 +440,27 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 - un evento que cumple una regla manda el correo;
 - la DLQ queda vacía.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Hecho el 03/12/2026 (Diego):*
+
+- **Despliegue:** `fogcv-dev` actualizado con `infra/desplegar.ps1 dev` desde la rama `feature/cloud-recepcion-eventos`, avisando al grupo. La URL de `POST /events` es la salida `ApiEventosUrl` del stack, y las keys se obtienen con `infra/obtener-api-key.ps1 dev fog|lectura`.
+- **Verificación** con `infra/probar-fase2.ps1 dev`, 8 de 8 en verde:
+  - `202` con la key `fog`, `403` sin key, `400` con JSON inválido y `429` al escribir con la key `lectura` (el límite 0 del plan de uso funciona);
+  - el evento llegó a la tabla, el de las 23:00 de Perú quedó con `alert` = `"1"` y la DLQ quedó vacía;
+  - llegó el correo "fogcv alerta: persona-de-noche".
+- **Tests:** 31, con `pytest` + `moto`, sin AWS real. `test_procesar_eventos.py` cubre la Lambda; `test_contrato.py` comprueba que el modelo JSON Schema de la plantilla y los ejemplos de `docs/ejemplos/` coinciden.
+- **Para las fases siguientes:**
+  - El modelo de `POST /events` tiene `additionalProperties: false`: el fog (Fase 4) debe mandar exactamente los campos de `docs/api.md`, o recibe `400`.
+  - `POST /events` responde `{"estado": "encolado"}`, sin el id del mensaje.
+  - CloudFormation no vuelve a desplegar la API cuando cambian sus métodos: al agregar rutas, subir `ApiDespliegueV1` → `V2` (ver `infra/README.md`).
+  - Cada ruta de escritura nueva (Fase 3: `POST /snapshots/url`) se agrega al `Throttle` del plan `lectura` con límite 0.
+  - `procesar_eventos` empaqueta toda la carpeta `cloud_aws/` porque lee `cloud_aws/reglas.json`. El handler es `procesar_eventos.app.handler`.
+  - `metrics` es palabra reservada de DynamoDB: se usa con alias en las expresiones.
+
+- **Datos de prueba:** quedan en la tabla dos eventos con `device_id` = `prueba-fase2` (se borran solos a los 30 días).
 
 ---
-
 ## Fase 3 — Consultas y fotos
 
 **Objetivo:** que la app y el panel puedan leer eventos, nodos y fotos.

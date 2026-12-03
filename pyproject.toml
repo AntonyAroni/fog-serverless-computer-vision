@@ -5,7 +5,7 @@
 target-version = "py312"
 line-length = 120
 # Carpetas cuyos módulos son "propios" (el fog importa config, detector, etc. sin paquete).
-src = [".", "fog_gateway"]
+src = [".", "fog_gateway", "cloud_aws"]
 extend-exclude = [
     "edge_android",
     # Código del prototipo desplegado a mano: se deja igual a lo que corre en AWS
@@ -24,3 +24,5 @@ extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Query"]
 [tool.pytest.ini_options]
 # test_local.py es una prueba manual contra el servidor en marcha, no un test unitario.
 addopts = "--ignore=fog_gateway/test_local.py"
+# Las Lambdas se importan como paquetes desde cloud_aws/ (ej. `from procesar_eventos import app`).
+pythonpath = ["cloud_aws"]

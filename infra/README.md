@@ -78,3 +78,29 @@ El rol de GitHub solo puede crear recursos cuyo nombre empiece por `fogcv-dev-` 
 - Los log groups de las Lambdas: `/aws/lambda/fogcv-${Env}-<funcion>`.
 - El código de una Lambda se indica con una ruta relativa a la plantilla, por ejemplo `Code: ../cloud_aws/procesar_eventos/`. `desplegar` la empaqueta y la sube al bucket de artefactos.
 - Antes de abrir el PR, corre `cfn-lint infra/*.yaml` (está en `requirements-dev.txt`).
+- **API Gateway no se vuelve a desplegar sola.** Si agregas o cambias rutas, métodos o respuestas, sube el número del recurso `ApiDespliegueV1` (→ `ApiDespliegueV2`) y su referencia en `ApiEtapa`. Si no, CloudFormation actualiza los métodos pero la etapa sigue sirviendo la versión anterior.
+- **Plan de uso `lectura`:** al crear una ruta de escritura nueva (por ejemplo `POST /snapshots/url` en la Fase 3), agrégala en su `Throttle` con límite 0.
+
+## API keys
+
+Las API keys viven en API Gateway (D6). Para copiar una al `.env`:
+
+```powershell
+.\infra\obtener-api-key.ps1 dev fog        # AWS_API_KEY del fog
+.\infra\obtener-api-key.ps1 dev lectura    # app y panel
+```
+```bash
+bash infra/obtener-api-key.sh dev fog
+```
+
+La URL de `POST /events` es la salida `ApiEventosUrl` del stack.
+
+## Probar la Fase 2
+
+Con el stack desplegado:
+
+```powershell
+.\infra\probar-fase2.ps1 dev
+```
+
+Revisa los códigos de `POST /events` (202, 403, 400 y 429), que los eventos lleguen a la tabla, que la alerta quede marcada y que la DLQ esté vacía. El correo de la alerta se revisa a mano.
