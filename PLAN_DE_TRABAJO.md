@@ -41,6 +41,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
+| **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
 |---|---|---|---|---|
@@ -262,11 +263,13 @@ docs/             api.md, ejemplos/, informe/
 - [ ] Limitar las peticiones de la API del prototipo mientras siga viva, porque es pública y no tiene autenticación. Su id se obtiene con `aws apigatewayv2 get-apis --profile fogcv`:
   `aws apigatewayv2 update-stage --api-id <id> --stage-name '$default' --default-route-settings DetailedMetricsEnabled=true,ThrottlingBurstLimit=10,ThrottlingRateLimit=5 --profile fogcv`
 - [ ] Exportar los eventos del prototipo para usarlos como "antes" en el Experimento 3:
-  `aws dynamodb scan --table-name fog_detections --profile fogcv > experiments/linea_base/eventos_prototipo.json`
+  `mkdir -p experiments/linea_base && aws dynamodb scan --table-name fog_detections --profile fogcv --output json > experiments/linea_base/eventos_prototipo.json`
+  Correrlo en Git Bash, Linux o macOS: en la PowerShell de Windows, `>` guarda el archivo en UTF-16
 
 **Repo**
 
-- [ ] Crear `develop` desde `main` y proteger ambas en GitHub: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
+- [ ] El dueño del repo en GitHub agrega a los otros integrantes como colaboradores con permiso de escritura. Es el único que puede cambiar la configuración del repo: ramas protegidas, variables de GitHub Actions y colaboradores
+- [ ] Crear `develop` desde `main`. El dueño del repo protege ambas ramas: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
 - [ ] Quitar la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README, de `fog_gateway/config.py` y de `fog_gateway/test_local.py`
 - [ ] Crear `.env.example`, sin valores reales, con `AWS_API_URL`, `AWS_API_KEY`, `FOG_NODE_ID`, `MODEL_PATH`, `CONF_THRESHOLD`, `LOW_CONF_MAX`, `DEBOUNCE_SECONDS`, `HEARTBEAT_SECONDS` y `FORWARD_ALL`
 - [ ] Crear `docs/api.md` a partir del [Anexo A](#anexo-a--contrato-de-la-api) y `docs/ejemplos/evento.json`. Desde ahí, `docs/api.md` es la fuente oficial y el Anexo A se reemplaza por un enlace
@@ -274,6 +277,7 @@ docs/             api.md, ejemplos/, informe/
 
 **Hecho cuando:**
 - los 5 usuarios tienen MFA;
+- los 5 pueden subir ramas al repo;
 - la solicitud de cuota está enviada;
 - `develop` está protegida;
 - `git grep -nE "execute-api|/home/antony" -- ":!PLAN_DE_TRABAJO.md"` no devuelve nada;
@@ -312,13 +316,17 @@ Carpetas: `infra/`, `.github/workflows/`
 - [ ] Alarma de CloudWatch: si la DLQ tiene mensajes, avisa por SNS `alertas`
 - [ ] Bucket S3 `snapshots` (privado, borra los objetos a los 30 días) y bucket S3 `panel` (web estática, con lectura pública solo en ese bucket)
 - [ ] `Outputs` con los nombres y ARN que usarán las fases siguientes
-- [ ] Scripts `infra/desplegar.ps1` y `infra/desplegar.sh` (`package` + `deploy` con el perfil `fogcv`) y `infra/destruir.ps1` / `.sh`
+- [ ] Parámetros que no son secretos en `infra/parametros/dev.json` y `prod.json`, dentro del repo. Los correos (alertas y presupuesto) no van al repo, porque es público: van en el `.env` de cada uno y en una variable de GitHub Actions
+- [ ] Scripts `infra/desplegar.ps1` y `infra/desplegar.sh` (`package` + `deploy` con el perfil `fogcv` y los parámetros del ambiente) y `infra/destruir.ps1` / `.sh`
 - [ ] `infra/README.md`: cómo desplegar, actualizar y destruir
 
 **CI/CD**
 
-- [ ] `.github/workflows/ci.yml`, en cada PR: `ruff`, `pytest` y `cfn-lint infra/*.yaml`
-- [ ] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev`
+- [ ] `.github/workflows/ci.yml`, en cada PR: `ruff check`, `pytest` y `cfn-lint infra/*.yaml`
+  - Mientras no haya tests, `pytest` termina con código 5 ("no encontró tests"). Tratarlo como éxito: `pytest || [ $? -eq 5 ]`
+  - Corregir en esta misma fase lo que `ruff` marque en el código existente
+- [ ] El dueño del repo crea las variables de GitHub Actions (*Settings → Secrets and variables → Actions*): `AWS_ROLE_ARN`, con el ARN del rol de despliegue (sale del stack `fogcv-bootstrap`), y `CORREO_ALERTAS`
+- [ ] `.github/workflows/deploy-dev.yml`, al fusionar en `develop`: asume el rol OIDC y despliega `fogcv-dev` con `infra/parametros/dev.json`
 
 **Hecho cuando:**
 - `infra/desplegar.ps1 dev` crea el stack desde cero sin errores;
@@ -471,8 +479,14 @@ Carpeta: `fog_gateway/`
 
 Carpeta: `cloud_aws/inferir_nube/`
 
-- [ ] Lambda con imagen de contenedor (`Dockerfile`): YOLOv8n en ONNX con `onnxruntime`, 2048 MB y timeout 30 s. Devuelve lo mismo que el `/infer` del fog
-- [ ] Script `infra/subir-imagen.ps1` / `.sh` que construye la imagen y la sube al ECR del bootstrap
+- [ ] `Dockerfile` con YOLOv8n en ONNX y `onnxruntime`. Devuelve lo mismo que el `/infer` del fog
+- [ ] Script `infra/subir-imagen.ps1` / `.sh`: construye la imagen, la etiqueta con el commit actual (`git rev-parse --short HEAD`) y la sube al ECR del bootstrap
+- [ ] En la plantilla, parámetro `EtiquetaInferirNube`, vacío por defecto. Si está vacío, la función no se crea (condición de CloudFormation), así `dev` se sigue desplegando aunque todavía no exista la imagen
+- [ ] La función: imagen de contenedor, 2048 MB y timeout 30 s
+- [ ] Orden al cambiar la imagen:
+  1. correr `subir-imagen`;
+  2. poner la etiqueta nueva en `infra/parametros/dev.json`;
+  3. abrir el PR; al fusionarse, el despliegue automático usa esa etiqueta.
 - [ ] Ruta `POST /infer` en la API: recibe el JPEG binario (`image/jpeg` registrado como tipo binario) y exige API key
 - [ ] Opcional: guardar cada frame como evento, para que el costo de "solo nube" del Experimento 1 incluya también la escritura
 - [ ] Medir y anotar el arranque en frío; el Experimento 2 lo reporta aparte
