@@ -1,7 +1,7 @@
 # Contrato de la API — v1
 
 > Fuente oficial del contrato entre el fog, la app, el panel y la nube. Reemplaza al Anexo A del [plan de trabajo](../PLAN_DE_TRABAJO.md).
-> - **Estado:** propuesta. Queda acordado cuando el grupo confirme las decisiones D3–D8 del plan.
+> - **Estado:** acordado el 03/12/2026 (decisiones D3–D8 del plan).
 > - Se implementa en las Fases 2, 3 y 6.
 > - El prototipo que funciona hoy usa otro contrato, descrito en [`cloud_aws/README.md`](../cloud_aws/README.md).
 > - **Cambios:** solo por pull request que edite este archivo, avisando al grupo. Si un cambio rompe a quien ya consume la API, se sube la versión (v2).
