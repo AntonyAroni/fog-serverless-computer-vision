@@ -37,25 +37,25 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 2 — Recepción de eventos |
-| **Responsable** | Diego |
+| **Fase en curso** | Fase 3 — Consultas y fotos (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
-|---|---|---|---|---|
-| 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
+|---|---|---|---|----|
+| 0 — Preparación de la cuenta y el repo | ✅ | Yamil | |    |
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
-| 2 — Recepción de eventos | 🟨 | Diego | | |
-| 3 — Consultas y fotos | ⬜ | | | |
-| 4 — Nodo fog robusto | ⬜ | | | |
-| 5 — Migración y baja del prototipo | ⬜ | | | |
-| 6 — Línea base en la nube | ⬜ | | | |
-| 7 — App Android | ⬜ | | | |
-| 8 — Panel web | ⬜ | | | |
-| 9 — Experimentos | ⬜ | | | |
-| 10 — Cierre y demo | ⬜ | | | |
+| 2 — Recepción de eventos | ✅ | Diego | | #6 |
+| 3 — Consultas y fotos | ⬜ | | |    |
+| 4 — Nodo fog robusto | ⬜ | | |    |
+| 5 — Migración y baja del prototipo | ⬜ | | |    |
+| 6 — Línea base en la nube | ⬜ | | |    |
+| 7 — App Android | ⬜ | | |    |
+| 8 — Panel web | ⬜ | | |    |
+| 9 — Experimentos | ⬜ | | |    |
+| 10 — Cierre y demo | ⬜ | | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
 
@@ -81,7 +81,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`
    - Si en Windows `aws` abre una ventana para elegir un programa, tienes dos versiones instaladas. Usa la ruta completa de la versión 2: `& "C:\Program Files\Amazon\AWSCLIV2\aws.exe"`.
 4. Copiar `.env.example` a `.env` y completarlo.
 
-Ya incorporados: Yamil.
+Ya incorporados: Yamil, Diego.
 
 **Dependencias.** El orden de la tabla es el recomendado. Si hay gente libre, una fase puede empezar en paralelo cuando sus requisitos están listos:
 
@@ -457,9 +457,10 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
   - Cada ruta de escritura nueva (Fase 3: `POST /snapshots/url`) se agrega al `Throttle` del plan `lectura` con límite 0.
   - `procesar_eventos` empaqueta toda la carpeta `cloud_aws/` porque lee `cloud_aws/reglas.json`. El handler es `procesar_eventos.app.handler`.
   - `metrics` es palabra reservada de DynamoDB: se usa con alias en las expresiones.
-- **Datos de prueba:** quedan en la tabla dos eventos con `device_id` = `prueba-fase2` (se borran solos a los 30 días).
----
 
+- **Datos de prueba:** quedan en la tabla dos eventos con `device_id` = `prueba-fase2` (se borran solos a los 30 días).
+
+---
 ## Fase 3 — Consultas y fotos
 
 **Objetivo:** que la app y el panel puedan leer eventos, nodos y fotos.
