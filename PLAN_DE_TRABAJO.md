@@ -419,7 +419,7 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 - [x] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
   - `fog`: escritura y lectura
   - `lectura`: para la app y el panel
-- [ ] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
+- [x] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
 - [x] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
 
 **Lambda `procesar_eventos`**
@@ -440,8 +440,24 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 - un evento que cumple una regla manda el correo;
 - la DLQ queda vacía.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
 
+*Hecho el 03/12/2026 (Diego):*
+
+- **Despliegue:** `fogcv-dev` actualizado con `infra/desplegar.ps1 dev` desde la rama `feature/cloud-recepcion-eventos`, avisando al grupo. La URL de `POST /events` es la salida `ApiEventosUrl` del stack, y las keys se obtienen con `infra/obtener-api-key.ps1 dev fog|lectura`.
+- **Verificación** con `infra/probar-fase2.ps1 dev`, 8 de 8 en verde:
+  - `202` con la key `fog`, `403` sin key, `400` con JSON inválido y `429` al escribir con la key `lectura` (el límite 0 del plan de uso funciona);
+  - el evento llegó a la tabla, el de las 23:00 de Perú quedó con `alert` = `"1"` y la DLQ quedó vacía;
+  - llegó el correo "fogcv alerta: persona-de-noche".
+- **Tests:** 31, con `pytest` + `moto`, sin AWS real. `test_procesar_eventos.py` cubre la Lambda; `test_contrato.py` comprueba que el modelo JSON Schema de la plantilla y los ejemplos de `docs/ejemplos/` coinciden.
+- **Para las fases siguientes:**
+  - El modelo de `POST /events` tiene `additionalProperties: false`: el fog (Fase 4) debe mandar exactamente los campos de `docs/api.md`, o recibe `400`.
+  - `POST /events` responde `{"estado": "encolado"}`, sin el id del mensaje.
+  - CloudFormation no vuelve a desplegar la API cuando cambian sus métodos: al agregar rutas, subir `ApiDespliegueV1` → `V2` (ver `infra/README.md`).
+  - Cada ruta de escritura nueva (Fase 3: `POST /snapshots/url`) se agrega al `Throttle` del plan `lectura` con límite 0.
+  - `procesar_eventos` empaqueta toda la carpeta `cloud_aws/` porque lee `cloud_aws/reglas.json`. El handler es `procesar_eventos.app.handler`.
+  - `metrics` es palabra reservada de DynamoDB: se usa con alias en las expresiones.
+- **Datos de prueba:** quedan en la tabla dos eventos con `device_id` = `prueba-fase2` (se borran solos a los 30 días).
 ---
 
 ## Fase 3 — Consultas y fotos
