@@ -3,3 +3,9 @@
 ruff==0.17.6
 pytest==9.2.0
 cfn-lint==1.61.0
+# Tests de las Lambdas (Fase 2): simulan AWS sin tocar la cuenta
+boto3==1.44.18
+moto[dynamodb,sns,sqs]==5.2.6
+# test_contrato.py lee la plantilla y valida el modelo JSON Schema (ya vienen con cfn-lint)
+jsonschema==4.26.0
+PyYAML==6.0.3

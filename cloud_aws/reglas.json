@@ -1,0 +1,14 @@
+{
+  "descripcion": "Reglas de alerta. Las horas son de Peru (UTC-5 fijo, D7). Si desde > hasta, la franja cruza la medianoche.",
+  "utc_offset_horas": -5,
+  "reglas": [
+    {
+      "nombre": "persona-de-noche",
+      "label": "person",
+      "desde": "22:00",
+      "hasta": "06:00",
+      "confianza_min": 0.5,
+      "event_types": ["new_detection", "state_change"]
+    }
+  ]
+}
