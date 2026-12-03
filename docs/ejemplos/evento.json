@@ -1,0 +1,14 @@
+{
+  "device_id": "cam-aqp-01",
+  "fog_node_id": "fog-01",
+  "timestamp": "2026-12-02T21:15:03.120Z",
+  "event_type": "new_detection",
+  "label": "person",
+  "confidence": 0.91,
+  "count": 1,
+  "bbox": [112.0, 40.5, 388.2, 470.0],
+  "counts": {"person": 1},
+  "fog_latency_ms": 38.4,
+  "edge_latency_ms": 12.1,
+  "s3_key": "snapshots/cam-aqp-01/2026-12-02T21-15-03-120Z.jpg"
+}

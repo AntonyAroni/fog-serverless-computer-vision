@@ -1,9 +1,7 @@
 import os
 
-AWS_EVENTS_URL = os.environ.get(
-    "AWS_EVENTS_URL",
-    "https://hmzr0nrpoh.execute-api.us-east-1.amazonaws.com/events",
-)
+# Sin valor por defecto: la URL de la API nunca va en el código (ver .env.example).
+AWS_EVENTS_URL = os.environ.get("AWS_EVENTS_URL", "")
 MODEL_PATH = os.environ.get("MODEL_PATH", "yolov8n.pt")
 CONF_THRESHOLD = float(os.environ.get("CONF_THRESHOLD", "0.25"))
 LOW_CONF_MAX = float(os.environ.get("LOW_CONF_MAX", "0.70"))

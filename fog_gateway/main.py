@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
@@ -15,6 +16,10 @@ aws_client = AwsEventsClient()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global detector
+    if not AWS_EVENTS_URL:
+        logging.getLogger("uvicorn.error").warning(
+            "AWS_EVENTS_URL no está definida: el fog detecta pero no enviará eventos a AWS (ver .env.example)"
+        )
     detector = YoloDetector(model_path=MODEL_PATH)
     yield
     await aws_client.close()

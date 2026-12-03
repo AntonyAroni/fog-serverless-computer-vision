@@ -38,14 +38,14 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | | |
 |---|---|
 | **Fase en curso** | Fase 0 — Preparación de la cuenta y el repo |
-| **Responsable** | _(por asignar)_ |
+| **Responsable** | Yamil |
 | **Última actualización** | 2026-12-03 |
-| **Bloqueos** | Ninguno |
+| **Bloqueos** | La Fase 0 espera tareas de otras personas: MFA de los 5, colaboradores y protección de ramas (dueño del repo), confirmar D3–D8 y revisar los permisos de administrador (grupo). Ver Notas de entrega de la Fase 0 |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
 | Fase | Estado | Responsable | Fecha objetivo | PR |
 |---|---|---|---|---|
-| 0 — Preparación de la cuenta y el repo | ⬜ | | | |
+| 0 — Preparación de la cuenta y el repo | 🟨 | Yamil | | |
 | 1 — Cimientos en AWS y CI/CD | ⬜ | | | |
 | 2 — Recepción de eventos | ⬜ | | | |
 | 3 — Consultas y fotos | ⬜ | | | |
@@ -255,24 +255,25 @@ docs/             api.md, ejemplos/, informe/
 **Cuenta AWS**
 
 - [ ] Cada integrante activa MFA en su usuario IAM (consola → IAM → tu usuario → *Security credentials*)
-- [ ] Política de contraseñas de la cuenta: mínimo 12 caracteres (`aws iam update-account-password-policy`)
+- [x] Política de contraseñas de la cuenta: mínimo 12 caracteres (`aws iam update-account-password-policy`)
 - [ ] Revisar si los 5 usuarios necesitan ser administradores
-- [ ] Pedir el aumento de ejecuciones simultáneas de Lambda a 1000 y anotar el número de caso en las Notas de entrega (puede tardar días):
+- [x] Pedir el aumento de ejecuciones simultáneas de Lambda a 1000 y anotar el número de caso en las Notas de entrega (puede tardar días):
   `aws service-quotas request-service-quota-increase --service-code lambda --quota-code L-B99A9384 --desired-value 1000 --profile fogcv`
 - [ ] Cada integrante configura su perfil (`aws configure --profile fogcv`, región `us-east-1`) y lo verifica con `aws sts get-caller-identity --profile fogcv`
-- [ ] Limitar las peticiones de la API del prototipo mientras siga viva, porque es pública y no tiene autenticación. Su id se obtiene con `aws apigatewayv2 get-apis --profile fogcv`:
+- [x] Limitar las peticiones de la API del prototipo mientras siga viva, porque es pública y no tiene autenticación. Su id se obtiene con `aws apigatewayv2 get-apis --profile fogcv`:
   `aws apigatewayv2 update-stage --api-id <id> --stage-name '$default' --default-route-settings DetailedMetricsEnabled=true,ThrottlingBurstLimit=10,ThrottlingRateLimit=5 --profile fogcv`
-- [ ] Exportar los eventos del prototipo para usarlos como "antes" en el Experimento 3:
+- [x] Exportar los eventos del prototipo para usarlos como "antes" en el Experimento 3:
   `mkdir -p experiments/linea_base && aws dynamodb scan --table-name fog_detections --profile fogcv --output json > experiments/linea_base/eventos_prototipo.json`
   Correrlo en Git Bash, Linux o macOS: en la PowerShell de Windows, `>` guarda el archivo en UTF-16
 
 **Repo**
 
 - [ ] El dueño del repo en GitHub agrega a los otros integrantes como colaboradores con permiso de escritura. Es el único que puede cambiar la configuración del repo: ramas protegidas, variables de GitHub Actions y colaboradores
-- [ ] Crear `develop` desde `main`. El dueño del repo protege ambas ramas: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
-- [ ] Quitar la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README, de `fog_gateway/config.py` y de `fog_gateway/test_local.py`
-- [ ] Crear `.env.example`, sin valores reales, con `AWS_API_URL`, `AWS_API_KEY`, `FOG_NODE_ID`, `MODEL_PATH`, `CONF_THRESHOLD`, `LOW_CONF_MAX`, `DEBOUNCE_SECONDS`, `HEARTBEAT_SECONDS` y `FORWARD_ALL`
-- [ ] Crear `docs/api.md` a partir del [Anexo A](#anexo-a--contrato-de-la-api) y `docs/ejemplos/evento.json`. Desde ahí, `docs/api.md` es la fuente oficial y el Anexo A se reemplaza por un enlace
+- [x] Crear `develop` desde `main`
+- [ ] El dueño del repo protege `main` y `develop`: sin push directo, PR con 1 aprobación y CI obligatorio cuando exista
+- [x] Quitar la URL de la API, el número de cuenta y las rutas `/home/antony/...` de los README, de `fog_gateway/config.py` y de `fog_gateway/test_local.py`
+- [x] Crear `.env.example`, sin valores reales, con las variables que el código lee hoy (`AWS_EVENTS_URL`, `MODEL_PATH`, `CONF_THRESHOLD`, `LOW_CONF_MAX`, `DEBOUNCE_SECONDS`, `HEARTBEAT_SECONDS`, `FOG_HOST`, `FOG_PORT`) y, comentadas, las que agrega la Fase 4 (`AWS_API_KEY`, `FOG_NODE_ID`, `FORWARD_ALL`)
+- [x] Crear `docs/api.md` a partir del Anexo A, junto con `docs/ejemplos/evento.json` y `docs/ejemplos/latido_nodo.json`. Desde ahí, `docs/api.md` es la fuente oficial y el Anexo A se reemplaza por un enlace
 - [ ] Confirmar o cambiar las decisiones D3–D8 en el mismo PR
 
 **Hecho cuando:**
@@ -283,7 +284,36 @@ docs/             api.md, ejemplos/, informe/
 - `git grep -nE "execute-api|/home/antony" -- ":!PLAN_DE_TRABAJO.md"` no devuelve nada;
 - `docs/api.md` está aprobado.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Hecho el 03/12/2026 (Yamil):*
+
+- **Límite a la API del prototipo** (`fog-serverless-api`, etapa `$default`): 5 peticiones/s con picos de 10. Se comprobó que sigue respondiendo `200`.
+- **Política de contraseñas:**
+  - mínimo 12 caracteres, con mayúsculas, minúsculas, números y símbolos;
+  - no se pueden repetir las últimas 3;
+  - cada usuario puede cambiar la suya;
+  - no expiran.
+
+  Aplica a cada usuario la próxima vez que cree o cambie su contraseña.
+- **Cuota de Lambda:** solicitud de 10 → 1000 ejecuciones simultáneas enviada (id de la solicitud `01b6126d78ed47a18e2e8e41c2a068c1yigXokp2`, estado `PENDING`). AWS asigna el número de caso después. Para ver el estado:
+  `aws service-quotas list-requested-service-quota-change-history --service-code lambda --profile fogcv`
+- **Eventos del prototipo exportados** en `experiments/linea_base/eventos_prototipo.json`: los 68 eventos, sin paginación pendiente. Qué contienen y cómo leerlos está en `experiments/linea_base/README.md`.
+- **Repo sin la URL, el número de cuenta ni las rutas personales:**
+  - `fog_gateway/config.py` ya no tiene una URL por defecto. Si falta `AWS_EVENTS_URL`, el fog avisa al arrancar y no envía eventos.
+  - `test_local.py` se salta la verificación en AWS si falta esa variable.
+  - El historial de git todavía tiene la URL. Por eso la API se da de baja en la Fase 5.
+- **`.env.example`:** se usó `AWS_EVENTS_URL`, que es el nombre que ya lee el código, en vez del `AWS_API_URL` que decía el plan. La Fase 4 decide si se renombra. Se agregó `!.env.example` al `.gitignore`, porque `.env.*` lo estaba ignorando.
+- **`docs/api.md`:** quedó como propuesta. Pasa a "acordado" cuando el grupo confirme D3–D8.
+
+*Pendiente para cerrar la fase:*
+
+| Tarea | Quién |
+|---|---|
+| Activar MFA en su usuario IAM | Cada uno de los 5 |
+| Configurar el perfil `fogcv` en su computadora (Yamil ya lo tiene) | Cada integrante |
+| Agregar colaboradores y proteger `main` y `develop` | Dueño del repo |
+| Confirmar D3–D8 y decidir si todos siguen siendo administradores | Grupo |
 
 ---
 
@@ -349,7 +379,7 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 
 - [ ] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
 - [ ] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
-- [ ] Modelo JSON Schema del evento ([Anexo A](#anexo-a--contrato-de-la-api)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
+- [ ] Modelo JSON Schema del evento ([`docs/api.md`](docs/api.md)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
 - [ ] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
   - `fog`: escritura y lectura
   - `lectura`: para la app y el panel
@@ -386,7 +416,7 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 
 Carpetas: `cloud_aws/consultas/`, `cloud_aws/snapshot_url/`, `infra/template.yaml`
 
-- [ ] Lambda `consultas`, `GET /events` con los filtros del [Anexo A](#anexo-a--contrato-de-la-api):
+- [ ] Lambda `consultas`, `GET /events` con los filtros de [`docs/api.md`](docs/api.md):
   - elige el índice según el filtro;
   - sin filtros usa `dia-timestamp` (hoy y ayer);
   - **nunca hace `Scan`** sobre la tabla de eventos;
@@ -422,7 +452,7 @@ Carpeta: `fog_gateway/`
 - [ ] Declarar `/infer` como `def` (FastAPI lo corre en otro hilo): la inferencia deja de bloquear el servidor
 - [ ] Cola persistente en SQLite (`cola.db`): `/infer` solo encola y responde. **Un único** proceso de fondo envía, con reintento y backoff exponencial. Si hubiera dos, se duplicarían y perderían eventos
 - [ ] Una respuesta `400` manda el evento a la tabla `descartados`. Con `403` o `429` se pausa y se reintenta, porque son errores de configuración o de límite, no del evento
-- [ ] Eventos con el formato del [Anexo A](#anexo-a--contrato-de-la-api): `fog_node_id`, `timestamp` en UTC con `Z`, `counts` en la raíz y header `x-api-key`
+- [ ] Eventos con el formato de [`docs/api.md`](docs/api.md): `fog_node_id`, `timestamp` en UTC con `Z`, `counts` en la raíz y header `x-api-key`
 - [ ] Latido del nodo (`node_heartbeat`) cada 30 s, haya o no objetos, con sus métricas: FPS, eventos pendientes en la cola y latencia media
 
 **Filtro**
@@ -640,93 +670,4 @@ Carpeta: `experiments/`
 
 ## Anexo A — Contrato de la API
 
-> Versión 1. Al terminar la Fase 0, la fuente oficial pasa a ser `docs/api.md`.
-
-Todas las rutas requieren el header `x-api-key`, salvo los `OPTIONS` de CORS.
-
-| Método y ruta | Quién la usa | Key | Destino | Respuestas |
-|---|---|---|---|---|
-| `POST /events` | Nodo fog | `fog` | SQS | `202` encolado · `400` inválido · `403` sin key · `429` límite |
-| `POST /snapshots/url` | Nodo fog | `fog` | Lambda `snapshot_url` | `200` `{url, s3_key}` |
-| `GET /events` | App, panel | `lectura` | Lambda `consultas` | `200` lista · `400` parámetros inválidos |
-| `GET /nodes` | Panel | `lectura` | Lambda `consultas` | `200` lista |
-| `POST /infer` | App en modo sin fog, experimentos | `fog` o `lectura` | Lambda `inferir_nube` | `200` detecciones |
-
-### Evento (`POST /events`)
-
-```json
-{
-  "device_id": "cam-aqp-01",
-  "fog_node_id": "fog-01",
-  "timestamp": "2026-12-02T21:15:03.120Z",
-  "event_type": "new_detection",
-  "label": "person",
-  "confidence": 0.91,
-  "count": 1,
-  "bbox": [112.0, 40.5, 388.2, 470.0],
-  "counts": {"person": 1},
-  "fog_latency_ms": 38.4,
-  "edge_latency_ms": 12.1,
-  "s3_key": "snapshots/cam-aqp-01/2026-12-02T21-15-03-120Z.jpg"
-}
-```
-
-- **Campos obligatorios:** `device_id`, `fog_node_id`, `timestamp`, `event_type` y `label`. Los demás son opcionales.
-- **`timestamp`:**
-  - lo pone el fog, en UTC, con formato `YYYY-MM-DDTHH:MM:SS.sssZ`;
-  - si el fog reintenta un envío, el mismo `timestamp` sobrescribe el mismo registro en vez de duplicarlo.
-- **`event_type`:**
-  - `new_detection`;
-  - `state_change`;
-  - `scene_cleared`: la escena quedó vacía, con `label` = `"none"`;
-  - `low_confidence`;
-  - `heartbeat`: la escena sigue con objetos y sin cambios;
-  - `node_heartbeat`: latido del nodo, ver abajo.
-- **La nube agrega:**
-  - `expires_at`: número, en segundos epoch, a 30 días;
-  - `dia`: `YYYY-MM-DD`;
-  - si el evento cumple una regla, `alert` = `"1"` y `alert_rule` = nombre de la regla.
-
-### Latido del nodo
-
-Va por la misma ruta `POST /events`. La nube lo guarda en la tabla de nodos, no en la de eventos.
-
-```json
-{
-  "device_id": "fog-01",
-  "fog_node_id": "fog-01",
-  "timestamp": "2026-12-02T21:15:30.000Z",
-  "event_type": "node_heartbeat",
-  "label": "none",
-  "metrics": {"fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2}
-}
-```
-
-### Consulta de eventos (`GET /events`)
-
-Parámetros opcionales:
-- `device_id`, `fog_node_id`, `label`;
-- `alert=1`;
-- `desde` y `hasta`, en ISO-8601 UTC;
-- `limit`: de 1 a 100, por defecto 20;
-- `next`: el token de paginación de la respuesta anterior.
-
-Índice que se usa según el filtro: `device_id` → la tabla; `fog_node_id`, `label` o `alert` → su GSI; sin filtro → `dia-timestamp` (hoy y ayer). Si llegan varios filtros, se consulta por el primero de esa lista y los demás se aplican como filtro.
-
-```json
-{ "count": 1, "items": [ { "device_id": "cam-aqp-01", "label": "person", "foto_url": "https://...", "...": "..." } ], "next": null }
-```
-
-### Nodos (`GET /nodes`)
-
-```json
-{ "items": [ { "fog_node_id": "fog-01", "en_linea": true, "ultimo_latido": "2026-12-02T21:15:30.000Z", "metrics": { "fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2 } } ] }
-```
-
-### Inferencia en la nube (`POST /infer`)
-
-Cuerpo: JPEG binario con `Content-Type: image/jpeg`. Parámetro: `device_id`. Responde lo mismo que el `/infer` del fog:
-
-```json
-{ "detections": [ { "label": "person", "confidence": 0.91, "bbox": [112.0, 40.5, 388.2, 470.0] } ], "counts": { "person": 1 }, "frame_width": 640, "frame_height": 480, "latency_ms": 180.5 }
-```
+Desde la Fase 0 el contrato vive en [`docs/api.md`](docs/api.md), que es la fuente oficial. Los cambios se hacen ahí, por pull request y avisando al grupo.

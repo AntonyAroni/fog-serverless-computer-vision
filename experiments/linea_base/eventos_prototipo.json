@@ -1,0 +1,4048 @@
+{
+    "Items": [
+        {
+            "fog_latency_ms": {
+                "N": "24.5"
+            },
+            "device_id": {
+                "S": "test-curl-01"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "confidence": {
+                "N": "0.92"
+            },
+            "label": {
+                "S": "person"
+            },
+            "timestamp": {
+                "S": "2026-11-30T02:39:40.455813+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "3212.52"
+            },
+            "edge_latency_ms": {
+                "N": "31.7"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "spoon": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "133"
+                    },
+                    {
+                        "N": "193.2"
+                    },
+                    {
+                        "N": "311.5"
+                    },
+                    {
+                        "N": "446.7"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9076"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:17.811436+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "13.72"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "35.5"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "119.8"
+                    },
+                    {
+                        "N": "183.3"
+                    },
+                    {
+                        "N": "300.2"
+                    },
+                    {
+                        "N": "438.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.911"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:20.447194+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "8.53"
+            },
+            "edge_latency_ms": {
+                "N": "44.7"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "123.1"
+                    },
+                    {
+                        "N": "197.7"
+                    },
+                    {
+                        "N": "301"
+                    },
+                    {
+                        "N": "450"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.8877"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:23.616116+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "12.24"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "43"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "137.2"
+                    },
+                    {
+                        "N": "221.3"
+                    },
+                    {
+                        "N": "309.5"
+                    },
+                    {
+                        "N": "473"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.8917"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:26.079961+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.2"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "33.6"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "knife": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "150.5"
+                    },
+                    {
+                        "N": "215.9"
+                    },
+                    {
+                        "N": "318.1"
+                    },
+                    {
+                        "N": "462.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.8885"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:31.730445+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "29.68"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "44"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "164.7"
+                    },
+                    {
+                        "N": "215.8"
+                    },
+                    {
+                        "N": "333.5"
+                    },
+                    {
+                        "N": "461.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.8807"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:15:34.184288+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "3398.42"
+            },
+            "edge_latency_ms": {
+                "N": "73.1"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "130.7"
+                    },
+                    {
+                        "N": "196.9"
+                    },
+                    {
+                        "N": "321.7"
+                    },
+                    {
+                        "N": "477.3"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8707"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:33:11.170464+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "8.22"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "33.9"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "130.2"
+                    },
+                    {
+                        "N": "233.7"
+                    },
+                    {
+                        "N": "306.7"
+                    },
+                    {
+                        "N": "500.1"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "confidence": {
+                "N": "0.8704"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:33:16.471599+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "14.24"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "cup": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "42.5"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "176.9"
+                    },
+                    {
+                        "N": "230.9"
+                    },
+                    {
+                        "N": "329.7"
+                    },
+                    {
+                        "N": "453.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "cup"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8981"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:33:20.520807+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.32"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "45"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "oven": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "1.1"
+                    },
+                    {
+                        "N": "152.4"
+                    },
+                    {
+                        "N": "480"
+                    },
+                    {
+                        "N": "630.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "oven"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.2508"
+            },
+            "timestamp": {
+                "S": "2026-11-30T03:33:24.823739+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "38.1"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "edge_latency_ms": {
+                "N": "40"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "3"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "3"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "11"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "378.7"
+                    },
+                    {
+                        "N": "244"
+                    },
+                    {
+                        "N": "479.7"
+                    },
+                    {
+                        "N": "571.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9295"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:13:41.985234+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "11.64"
+            },
+            "edge_latency_ms": {
+                "N": "41"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "3"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "9"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "8.5"
+                    },
+                    {
+                        "N": "296.5"
+                    },
+                    {
+                        "N": "149"
+                    },
+                    {
+                        "N": "511.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8872"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:13:46.075284+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "27.63"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "2"
+                            },
+                            "laptop": {
+                                "N": "4"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "43"
+            },
+            "count": {
+                "N": "11"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "363.4"
+                    },
+                    {
+                        "N": "303.7"
+                    },
+                    {
+                        "N": "479.5"
+                    },
+                    {
+                        "N": "637.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9052"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:13:50.176922+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.12"
+            },
+            "edge_latency_ms": {
+                "N": "44.1"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "keyboard": {
+                                "N": "2"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.3"
+                    },
+                    {
+                        "N": "393.8"
+                    },
+                    {
+                        "N": "330.5"
+                    },
+                    {
+                        "N": "639.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9468"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:13:54.267482+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "33.78"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "keyboard": {
+                                "N": "3"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "40.8"
+            },
+            "count": {
+                "N": "6"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "33.7"
+                    },
+                    {
+                        "N": "369.3"
+                    },
+                    {
+                        "N": "419.6"
+                    },
+                    {
+                        "N": "639.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9215"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:13:58.449266+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.64"
+            },
+            "edge_latency_ms": {
+                "N": "37.4"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "64.5"
+                    },
+                    {
+                        "N": "318.8"
+                    },
+                    {
+                        "N": "180.7"
+                    },
+                    {
+                        "N": "543"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9157"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:14:02.550019+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.13"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "43"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "8"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "362.6"
+                    },
+                    {
+                        "N": "277.1"
+                    },
+                    {
+                        "N": "479.4"
+                    },
+                    {
+                        "N": "520.4"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "confidence": {
+                "N": "0.8576"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:14:06.740500+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.17"
+            },
+            "edge_latency_ms": {
+                "N": "36.8"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "3"
+                            },
+                            "dining table": {
+                                "N": "2"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "4"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "12"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "181.5"
+                    },
+                    {
+                        "N": "335.2"
+                    },
+                    {
+                        "N": "301.9"
+                    },
+                    {
+                        "N": "565.3"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "confidence": {
+                "N": "0.8732"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:14:10.831173+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.34"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "39.4"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "4"
+                            },
+                            "dining table": {
+                                "N": "4"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "15"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "115"
+                    },
+                    {
+                        "N": "338.3"
+                    },
+                    {
+                        "N": "230.5"
+                    },
+                    {
+                        "N": "559"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9226"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:14:14.921056+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.7"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "4"
+                            },
+                            "handbag": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "32.6"
+            },
+            "count": {
+                "N": "10"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "219.8"
+                    },
+                    {
+                        "N": "246.5"
+                    },
+                    {
+                        "N": "338.2"
+                    },
+                    {
+                        "N": "461.1"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "confidence": {
+                "N": "0.8817"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:14:18.979255+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "35.27"
+            },
+            "event_type": {
+                "S": "scene_cleared"
+            },
+            "edge_latency_ms": {
+                "N": "10.8"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {}
+                    }
+                }
+            },
+            "count": {
+                "N": "0"
+            },
+            "label": {
+                "S": "none"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:22:57.873845+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.81"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "31.8"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "176.9"
+                    },
+                    {
+                        "N": "0.5"
+                    },
+                    {
+                        "N": "479.8"
+                    },
+                    {
+                        "N": "190.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8485"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:01.968182+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "43.84"
+            },
+            "edge_latency_ms": {
+                "N": "62.8"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "146.3"
+                    },
+                    {
+                        "N": "85.4"
+                    },
+                    {
+                        "N": "428.2"
+                    },
+                    {
+                        "N": "257.4"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8749"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:06.147649+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "33.01"
+            },
+            "edge_latency_ms": {
+                "N": "57.9"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "182.7"
+                    },
+                    {
+                        "N": "86.5"
+                    },
+                    {
+                        "N": "474.8"
+                    },
+                    {
+                        "N": "268"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8858"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:11.363568+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "34.94"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "48.3"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "3"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "6"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "136.4"
+                    },
+                    {
+                        "N": "51.5"
+                    },
+                    {
+                        "N": "432.7"
+                    },
+                    {
+                        "N": "236.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8703"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:16.484242+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "33.32"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "69.7"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "3"
+                            },
+                            "dining table": {
+                                "N": "2"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "suitcase": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "12"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.3"
+                    },
+                    {
+                        "N": "242.9"
+                    },
+                    {
+                        "N": "93.7"
+                    },
+                    {
+                        "N": "402.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8306"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:21.839782+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.1"
+            },
+            "edge_latency_ms": {
+                "N": "62.4"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "124.9"
+                    },
+                    {
+                        "N": "0.4"
+                    },
+                    {
+                        "N": "432.6"
+                    },
+                    {
+                        "N": "182.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8664"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:26.915170+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.54"
+            },
+            "edge_latency_ms": {
+                "N": "42"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "3"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "9"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.1"
+                    },
+                    {
+                        "N": "51.6"
+                    },
+                    {
+                        "N": "96.9"
+                    },
+                    {
+                        "N": "239.7"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8554"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:32.131882+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.82"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "45.1"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "100.9"
+                    },
+                    {
+                        "N": "0.1"
+                    },
+                    {
+                        "N": "418.1"
+                    },
+                    {
+                        "N": "112.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8272"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:37.164335+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.6"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "3"
+                            },
+                            "keyboard": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "29.8"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "6"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "104.7"
+                    },
+                    {
+                        "N": "44.5"
+                    },
+                    {
+                        "N": "398.3"
+                    },
+                    {
+                        "N": "231"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8984"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:42.275844+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "35.43"
+            },
+            "edge_latency_ms": {
+                "N": "53"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "bottle": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "mouse": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "9"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "280.6"
+                    },
+                    {
+                        "N": "163.8"
+                    },
+                    {
+                        "N": "479.6"
+                    },
+                    {
+                        "N": "484.7"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9184"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:23:58.351914+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "35.29"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "40.8"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "134.1"
+                    },
+                    {
+                        "N": "322.5"
+                    },
+                    {
+                        "N": "480"
+                    },
+                    {
+                        "N": "639.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9383"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:24:03.804889+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "33.2"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "39.6"
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "205.3"
+                    },
+                    {
+                        "N": "0.2"
+                    },
+                    {
+                        "N": "478.9"
+                    },
+                    {
+                        "N": "104.7"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.7801"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:28:33.028203+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "239.62"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "33.3"
+            },
+            "count": {
+                "N": "8"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "191.4"
+                    },
+                    {
+                        "N": "161.4"
+                    },
+                    {
+                        "N": "479"
+                    },
+                    {
+                        "N": "453.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8856"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:28:38.571272+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.11"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "45.4"
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "292"
+                    },
+                    {
+                        "N": "0.9"
+                    },
+                    {
+                        "N": "479.5"
+                    },
+                    {
+                        "N": "370.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8475"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:29:08.139593+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.61"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "38"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "bottle": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "3"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "11"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "257.5"
+                    },
+                    {
+                        "N": "228.3"
+                    },
+                    {
+                        "N": "479.4"
+                    },
+                    {
+                        "N": "529.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9055"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:29:12.298211+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "4058.76"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "edge_latency_ms": {
+                "N": "65.5"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0"
+                    },
+                    {
+                        "N": "95.6"
+                    },
+                    {
+                        "N": "480"
+                    },
+                    {
+                        "N": "522.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8634"
+            },
+            "timestamp": {
+                "S": "2026-11-30T14:59:59.546952+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "13.07"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "45.5"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "4.8"
+                    },
+                    {
+                        "N": "116.4"
+                    },
+                    {
+                        "N": "343"
+                    },
+                    {
+                        "N": "638.5"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.864"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:00:03.625637+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.48"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "34.2"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.3"
+                    },
+                    {
+                        "N": "0.2"
+                    },
+                    {
+                        "N": "269.1"
+                    },
+                    {
+                        "N": "169.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9425"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:15:07.080062+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.23"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "35.7"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "39.2"
+                    },
+                    {
+                        "N": "106.6"
+                    },
+                    {
+                        "N": "299.5"
+                    },
+                    {
+                        "N": "286"
+                    }
+                ]
+            },
+            "label": {
+                "S": "tv"
+            },
+            "confidence": {
+                "N": "0.8771"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:15:12.078372+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "34.26"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "12.1"
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "56.5"
+                    },
+                    {
+                        "N": "1"
+                    },
+                    {
+                        "N": "479.9"
+                    },
+                    {
+                        "N": "329.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9051"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:08.844529+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.22"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "32"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "40.4"
+                    },
+                    {
+                        "N": "60.7"
+                    },
+                    {
+                        "N": "153.7"
+                    },
+                    {
+                        "N": "215.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "chair"
+            },
+            "confidence": {
+                "N": "0.3687"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:12.917468+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.22"
+            },
+            "edge_latency_ms": {
+                "N": "31"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "55"
+                    },
+                    {
+                        "N": "44.3"
+                    },
+                    {
+                        "N": "193.1"
+                    },
+                    {
+                        "N": "217.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "backpack"
+            },
+            "confidence": {
+                "N": "0.6479"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:18.212517+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.66"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "37.9"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "40.2"
+                    },
+                    {
+                        "N": "96.9"
+                    },
+                    {
+                        "N": "173.7"
+                    },
+                    {
+                        "N": "255.7"
+                    }
+                ]
+            },
+            "label": {
+                "S": "backpack"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.4953"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:22.358186+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.85"
+            },
+            "edge_latency_ms": {
+                "N": "37.8"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {}
+                    }
+                }
+            },
+            "event_type": {
+                "S": "scene_cleared"
+            },
+            "count": {
+                "N": "0"
+            },
+            "label": {
+                "S": "none"
+            },
+            "confidence": {
+                "N": "0"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:26.486502+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.35"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "2"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "35.6"
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "count": {
+                "N": "10"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "223.1"
+                    },
+                    {
+                        "N": "254.6"
+                    },
+                    {
+                        "N": "480"
+                    },
+                    {
+                        "N": "640"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.894"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:30.707999+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.46"
+            },
+            "edge_latency_ms": {
+                "N": "36.5"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "229.9"
+                    },
+                    {
+                        "N": "76.5"
+                    },
+                    {
+                        "N": "479.6"
+                    },
+                    {
+                        "N": "460.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8846"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:34.896709+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.82"
+            },
+            "edge_latency_ms": {
+                "N": "41.9"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "71.1"
+                    },
+                    {
+                        "N": "216.6"
+                    },
+                    {
+                        "N": "428.4"
+                    },
+                    {
+                        "N": "473.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9464"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:39.202843+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.29"
+            },
+            "edge_latency_ms": {
+                "N": "42.2"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "114.2"
+                    },
+                    {
+                        "N": "205"
+                    },
+                    {
+                        "N": "476.1"
+                    },
+                    {
+                        "N": "467.3"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9221"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:18:43.363604+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "34.43"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            },
+                            "umbrella": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "34.2"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.2"
+                    },
+                    {
+                        "N": "60.8"
+                    },
+                    {
+                        "N": "309.1"
+                    },
+                    {
+                        "N": "420.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8355"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:19:56.968508+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.57"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "39.5"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "59.4"
+                    },
+                    {
+                        "N": "169.6"
+                    },
+                    {
+                        "N": "411.4"
+                    },
+                    {
+                        "N": "437.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9548"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:20:01.599991+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "32.35"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "39.7"
+            },
+            "count": {
+                "N": "8"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "178.9"
+                    },
+                    {
+                        "N": "128.6"
+                    },
+                    {
+                        "N": "479.8"
+                    },
+                    {
+                        "N": "444.3"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9029"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:20:09.214019+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.51"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "bed": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "2"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "44.1"
+            },
+            "count": {
+                "N": "6"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "127.2"
+                    },
+                    {
+                        "N": "141"
+                    },
+                    {
+                        "N": "475.9"
+                    },
+                    {
+                        "N": "407.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9114"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:20:13.219687+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "34.66"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "15.4"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "3"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "2.2"
+                    },
+                    {
+                        "N": "0.1"
+                    },
+                    {
+                        "N": "432.5"
+                    },
+                    {
+                        "N": "182.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9091"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:20:53.366139+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.95"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "40.6"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0"
+                    },
+                    {
+                        "N": "277.5"
+                    },
+                    {
+                        "N": "480"
+                    },
+                    {
+                        "N": "639.1"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "confidence": {
+                "N": "0.8911"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:22:29.112558+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.69"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "32.7"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "52.8"
+                    },
+                    {
+                        "N": "122"
+                    },
+                    {
+                        "N": "439.8"
+                    },
+                    {
+                        "N": "397.2"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8743"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:22:33.178914+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.1"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "38.4"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "chair": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "7"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.3"
+                    },
+                    {
+                        "N": "241.6"
+                    },
+                    {
+                        "N": "158"
+                    },
+                    {
+                        "N": "510.4"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9265"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:22:37.271510+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.9"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "37.3"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "snowboard": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "2"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "25.1"
+                    },
+                    {
+                        "N": "0"
+                    },
+                    {
+                        "N": "423.3"
+                    },
+                    {
+                        "N": "219.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.9629"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:25:37.897741+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31"
+            },
+            "edge_latency_ms": {
+                "N": "43.2"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.1"
+                    },
+                    {
+                        "N": "236.6"
+                    },
+                    {
+                        "N": "300.1"
+                    },
+                    {
+                        "N": "486.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8941"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:25:42.120153+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "44.9"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "1"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "4"
+                            },
+                            "person": {
+                                "N": "2"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "10"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.3"
+                    },
+                    {
+                        "N": "277.3"
+                    },
+                    {
+                        "N": "134.9"
+                    },
+                    {
+                        "N": "537.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.8881"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:25:46.186515+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.7"
+            },
+            "edge_latency_ms": {
+                "N": "43.9"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "3"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0"
+                    },
+                    {
+                        "N": "73.3"
+                    },
+                    {
+                        "N": "420.3"
+                    },
+                    {
+                        "N": "562.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8079"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:26:39.521341+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.82"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "39.2"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "person": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "1"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "2.3"
+                    },
+                    {
+                        "N": "0.6"
+                    },
+                    {
+                        "N": "243.3"
+                    },
+                    {
+                        "N": "191.6"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "confidence": {
+                "N": "0.2753"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:26:43.806590+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "31.01"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "2"
+                            },
+                            "chair": {
+                                "N": "6"
+                            },
+                            "dining table": {
+                                "N": "3"
+                            },
+                            "laptop": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "7"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "37.9"
+            },
+            "count": {
+                "N": "19"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "333.1"
+                    },
+                    {
+                        "N": "277.4"
+                    },
+                    {
+                        "N": "479.7"
+                    },
+                    {
+                        "N": "483.3"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "confidence": {
+                "N": "0.8332"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:26:47.956890+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.8"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "36.3"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "2"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "4"
+                            },
+                            "person": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "count": {
+                "N": "11"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "257.2"
+                    },
+                    {
+                        "N": "211.2"
+                    },
+                    {
+                        "N": "333"
+                    },
+                    {
+                        "N": "270"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "confidence": {
+                "N": "0.9029"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:26:52.254634+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.72"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "2"
+                            },
+                            "keyboard": {
+                                "N": "1"
+                            },
+                            "laptop": {
+                                "N": "3"
+                            },
+                            "person": {
+                                "N": "3"
+                            },
+                            "suitcase": {
+                                "N": "1"
+                            },
+                            "tv": {
+                                "N": "1"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "edge_latency_ms": {
+                "N": "40.5"
+            },
+            "count": {
+                "N": "11"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0"
+                    },
+                    {
+                        "N": "33.2"
+                    },
+                    {
+                        "N": "136.4"
+                    },
+                    {
+                        "N": "272.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "person"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.7499"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:26:56.477817+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "30.46"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "backpack": {
+                                "N": "1"
+                            },
+                            "cell phone": {
+                                "N": "1"
+                            },
+                            "chair": {
+                                "N": "1"
+                            },
+                            "dining table": {
+                                "N": "1"
+                            },
+                            "keyboard": {
+                                "N": "2"
+                            },
+                            "laptop": {
+                                "N": "5"
+                            },
+                            "person": {
+                                "N": "2"
+                            }
+                        }
+                    }
+                }
+            },
+            "edge_latency_ms": {
+                "N": "42.6"
+            },
+            "event_type": {
+                "S": "state_change"
+            },
+            "count": {
+                "N": "13"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "0.5"
+                    },
+                    {
+                        "N": "226.2"
+                    },
+                    {
+                        "N": "155.9"
+                    },
+                    {
+                        "N": "518.8"
+                    }
+                ]
+            },
+            "label": {
+                "S": "laptop"
+            },
+            "device_id": {
+                "S": "edge-android-01"
+            },
+            "confidence": {
+                "N": "0.8482"
+            },
+            "timestamp": {
+                "S": "2026-11-30T15:27:00.794411+00:00"
+            }
+        },
+        {
+            "fog_latency_ms": {
+                "N": "8211.41"
+            },
+            "metadata": {
+                "M": {
+                    "counts": {
+                        "M": {
+                            "bus": {
+                                "N": "1"
+                            },
+                            "person": {
+                                "N": "3"
+                            }
+                        }
+                    }
+                }
+            },
+            "event_type": {
+                "S": "new_detection"
+            },
+            "count": {
+                "N": "4"
+            },
+            "bbox": {
+                "L": [
+                    {
+                        "N": "22.9"
+                    },
+                    {
+                        "N": "231.3"
+                    },
+                    {
+                        "N": "805"
+                    },
+                    {
+                        "N": "756.9"
+                    }
+                ]
+            },
+            "label": {
+                "S": "bus"
+            },
+            "confidence": {
+                "N": "0.8732"
+            },
+            "device_id": {
+                "S": "test-fog-local-01"
+            },
+            "timestamp": {
+                "S": "2026-11-30T02:45:37.739310+00:00"
+            }
+        }
+    ],
+    "Count": 68,
+    "ScannedCount": 68,
+    "ConsumedCapacity": null
+}
