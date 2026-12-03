@@ -1,7 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   fogcv - stack de la aplicacion (dev o prod): tablas de eventos y nodos, cola de eventos
-  con su DLQ, alertas por SNS y buckets de fotos y del panel.
+  con su DLQ, alertas por SNS, buckets de fotos y del panel, REST API con API keys
+  y la Lambda procesar_eventos.
   Se despliega con infra/desplegar.ps1 <env> (o .sh), y en dev tambien desde GitHub Actions.
 
 Parameters:
@@ -211,6 +212,312 @@ Resources:
             Action: s3:GetObject
             Resource: !Sub ${PanelBucket.Arn}/*
 
+  # ---------- API (Fase 2) ----------
+  # REST API y no HTTP API (D3): trae API keys, planes de uso con limites y validacion del JSON.
+
+  Api:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Sub fogcv-${Env}-api
+      Description: API de fogcv (contrato en docs/api.md)
+      ApiKeySourceType: HEADER
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  EventosRecurso:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: events
+
+  # Copia en JSON Schema (draft-04) del evento de docs/api.md. Si cambia el contrato, cambia aqui.
+  EventoModelo:
+    Type: AWS::ApiGateway::Model
+    Properties:
+      RestApiId: !Ref Api
+      Name: EventoV1
+      ContentType: application/json
+      Schema:
+        $schema: http://json-schema.org/draft-04/schema#
+        title: EventoV1
+        type: object
+        additionalProperties: false
+        required: [device_id, fog_node_id, timestamp, event_type, label]
+        properties:
+          device_id: {type: string, minLength: 1, maxLength: 64}
+          fog_node_id: {type: string, minLength: 1, maxLength: 64}
+          timestamp:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$
+          event_type:
+            type: string
+            enum: [new_detection, state_change, scene_cleared, low_confidence, heartbeat, node_heartbeat]
+          label: {type: string, minLength: 1, maxLength: 64}
+          confidence: {type: number, minimum: 0, maximum: 1}
+          count: {type: integer, minimum: 0}
+          bbox:
+            type: array
+            minItems: 4
+            maxItems: 4
+            items: {type: number}
+          counts:
+            type: object
+            additionalProperties: {type: integer, minimum: 0}
+          fog_latency_ms: {type: number, minimum: 0}
+          edge_latency_ms: {type: number, minimum: 0}
+          s3_key: {type: string, maxLength: 256}
+          metrics:
+            type: object
+            additionalProperties: {type: number}
+
+  ValidadorCuerpo:
+    Type: AWS::ApiGateway::RequestValidator
+    Properties:
+      RestApiId: !Ref Api
+      Name: cuerpo
+      ValidateRequestBody: true
+      ValidateRequestParameters: false
+
+  # Un JSON invalido recibe 400 con el motivo, y no llega a la cola.
+  CuerpoInvalidoRespuesta:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref Api
+      ResponseType: BAD_REQUEST_BODY
+      StatusCode: "400"
+      ResponseTemplates:
+        application/json: '{"error": "evento invalido", "detalle": "$context.error.validationErrorString"}'
+
+  # API Gateway escribe directo en SQS con este rol: solo puede mandar mensajes a la cola de eventos.
+  ApiSqsRol:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: API Gateway encola los eventos de POST /events
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: encolar-eventos
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt EventosCola.Arn
+
+  PostEventosMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref EventosRecurso
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref ValidadorCuerpo
+      RequestModels:
+        application/json: !Ref EventoModelo
+      Integration:
+        Type: AWS
+        IntegrationHttpMethod: POST
+        Credentials: !GetAtt ApiSqsRol.Arn
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:sqs:path/${AWS::AccountId}/${EventosCola.QueueName}
+        # Solo application/json: cualquier otro tipo recibe 415.
+        PassthroughBehavior: NEVER
+        RequestParameters:
+          integration.request.header.Content-Type: "'application/x-www-form-urlencoded'"
+        RequestTemplates:
+          application/json: Action=SendMessage&MessageBody=$util.urlEncode($input.body)
+        IntegrationResponses:
+          - StatusCode: "202"
+            SelectionPattern: 2\d{2}
+            ResponseTemplates:
+              application/json: '{"estado": "encolado"}'
+          - StatusCode: "502"
+            ResponseTemplates:
+              application/json: '{"error": "no se pudo encolar el evento"}'
+      MethodResponses:
+        - StatusCode: "202"
+        - StatusCode: "502"
+
+  # IMPORTANTE: CloudFormation no vuelve a desplegar la API cuando cambian sus metodos.
+  # Al agregar o cambiar rutas (Fase 3 en adelante), sube el numero del nombre logico
+  # (ApiDespliegueV1 -> ApiDespliegueV2) y su referencia en ApiEtapa.
+  ApiDespliegueV1:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - PostEventosMetodo
+      - CuerpoInvalidoRespuesta
+    Properties:
+      RestApiId: !Ref Api
+      Description: Fase 2 - POST /events
+
+  ApiEtapa:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref Api
+      StageName: !Ref Env
+      DeploymentId: !Ref ApiDespliegueV1
+      MethodSettings:
+        # Techo para toda la etapa; cada plan de uso tiene ademas su propio limite.
+        - ResourcePath: /*
+          HttpMethod: "*"
+          ThrottlingRateLimit: 50
+          ThrottlingBurstLimit: 100
+
+  # Dos keys (Fase 2): `fog` escribe y lee; `lectura` es para la app y el panel.
+  ApiKeyFog:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: ApiEtapa
+    Properties:
+      Name: !Sub fogcv-${Env}-key-fog
+      Description: Nodos fog (escritura y lectura)
+      Enabled: true
+
+  ApiKeyLectura:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: ApiEtapa
+    Properties:
+      Name: !Sub fogcv-${Env}-key-lectura
+      Description: App y panel (solo lectura)
+      Enabled: true
+
+  PlanFog:
+    Type: AWS::ApiGateway::UsagePlan
+    Properties:
+      UsagePlanName: !Sub fogcv-${Env}-plan-fog
+      Description: Nodos fog
+      ApiStages:
+        - ApiId: !Ref Api
+          Stage: !Ref ApiEtapa
+      Throttle:
+        RateLimit: 20
+        BurstLimit: 40
+      Quota:
+        Limit: 100000
+        Period: DAY
+
+  # La key `lectura` queda visible en el panel y en el APK: limites bajos y sin escritura.
+  PlanLectura:
+    Type: AWS::ApiGateway::UsagePlan
+    Properties:
+      UsagePlanName: !Sub fogcv-${Env}-plan-lectura
+      Description: App y panel
+      ApiStages:
+        - ApiId: !Ref Api
+          Stage: !Ref ApiEtapa
+          # Limite 0 en las rutas de escritura. POST /snapshots/url se agrega aqui en la Fase 3.
+          Throttle:
+            /events/POST:
+              RateLimit: 0
+              BurstLimit: 0
+      Throttle:
+        RateLimit: 10
+        BurstLimit: 20
+      Quota:
+        Limit: 20000
+        Period: DAY
+
+  PlanFogKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref ApiKeyFog
+      KeyType: API_KEY
+      UsagePlanId: !Ref PlanFog
+
+  PlanLecturaKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref ApiKeyLectura
+      KeyType: API_KEY
+      UsagePlanId: !Ref PlanLectura
+
+  # ---------- Lambda procesar_eventos (Fase 2) ----------
+
+  ProcesarEventosLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/fogcv-${Env}-procesar-eventos
+      RetentionInDays: 7
+
+  ProcesarEventosRol:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: procesar_eventos lee la cola, escribe en las tablas y publica alertas
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: procesar-eventos
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:ChangeMessageVisibility
+                  - sqs:GetQueueAttributes
+                Resource: !GetAtt EventosCola.Arn
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt EventosTabla.Arn
+              - Effect: Allow
+                Action: dynamodb:UpdateItem
+                Resource: !GetAtt NodosTabla.Arn
+              - Effect: Allow
+                Action: sns:Publish
+                Resource: !Ref AlertasTema
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ProcesarEventosLogs.Arn
+
+  ProcesarEventosFuncion:
+    Type: AWS::Lambda::Function
+    DependsOn: ProcesarEventosLogs
+    Metadata:
+      cfn-lint:
+        config:
+          # Code es una ruta local a proposito: la empaqueta `aws cloudformation package` (infra/desplegar).
+          ignore_checks: [W3002]
+    Properties:
+      FunctionName: !Sub fogcv-${Env}-procesar-eventos
+      Description: Guarda los eventos de la cola, actualiza los nodos y publica alertas
+      Runtime: python3.12
+      # Se empaqueta toda la carpeta cloud_aws/ porque la funcion lee cloud_aws/reglas.json.
+      Code: ../cloud_aws/
+      Handler: procesar_eventos.app.handler
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt ProcesarEventosRol.Arn
+      Environment:
+        Variables:
+          TABLA_EVENTOS: !Ref EventosTabla
+          TABLA_NODOS: !Ref NodosTabla
+          TEMA_ALERTAS: !Ref AlertasTema
+          DIAS_RETENCION: "30"
+
+  ProcesarEventosMapeo:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt EventosCola.Arn
+      FunctionName: !Ref ProcesarEventosFuncion
+      BatchSize: 10
+      FunctionResponseTypes: [ReportBatchItemFailures]
+      # La cuenta admite solo 10 ejecuciones simultaneas de Lambda: la cola usa como maximo 2.
+      ScalingConfig:
+        MaximumConcurrency: 2
+
 Outputs:
   EventosTabla:
     Value: !Ref EventosTabla
@@ -237,3 +544,17 @@ Outputs:
   PanelUrl:
     Description: Direccion del panel (Fase 8)
     Value: !GetAtt PanelBucket.WebsiteURL
+  ApiUrl:
+    Description: URL base de la API (sin la ruta)
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${ApiEtapa}
+  ApiEventosUrl:
+    Description: POST /events (va en AWS_EVENTS_URL del .env del fog)
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${ApiEtapa}/events
+  ApiKeyFogId:
+    Description: Id de la key fog (el valor se obtiene con infra/obtener-api-key)
+    Value: !Ref ApiKeyFog
+  ApiKeyLecturaId:
+    Description: Id de la key lectura (el valor se obtiene con infra/obtener-api-key)
+    Value: !Ref ApiKeyLectura
+  ProcesarEventosFuncion:
+    Value: !Ref ProcesarEventosFuncion

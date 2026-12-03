@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 2 — Recepción de eventos (por empezar) |
-| **Responsable** | _(por asignar)_ |
+| **Fase en curso** | Fase 2 — Recepción de eventos |
+| **Responsable** | Diego |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -47,7 +47,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 |---|---|---|---|---|
 | 0 — Preparación de la cuenta y el repo | ✅ | Yamil | | |
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
-| 2 — Recepción de eventos | ⬜ | | | |
+| 2 — Recepción de eventos | 🟨 | Diego | | |
 | 3 — Consultas y fotos | ⬜ | | | |
 | 4 — Nodo fog robusto | ⬜ | | | |
 | 5 — Migración y baja del prototipo | ⬜ | | | |
@@ -413,25 +413,25 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 
 **API** (en `infra/template.yaml`)
 
-- [ ] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
-- [ ] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
-- [ ] Modelo JSON Schema del evento ([`docs/api.md`](docs/api.md)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
-- [ ] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
+- [x] REST API `fogcv-<env>-api`, con una etapa llamada `<env>`
+- [x] `POST /events` integrado directo con SQS: integración `AWS` con `Action=SendMessage` y un rol propio para API Gateway. Responde `202`
+- [x] Modelo JSON Schema del evento ([`docs/api.md`](docs/api.md)) y validador de cuerpo: un evento inválido recibe `400` y no llega a la cola
+- [x] API key obligatoria. Dos keys en dos planes de uso, cada uno con su límite de peticiones y su cuota diaria:
   - `fog`: escritura y lectura
   - `lectura`: para la app y el panel
 - [ ] En el plan de uso de `lectura`, límite 0 para `POST /events` y `POST /snapshots/url`. Verificar que responde `429`; si no funciona, anotarlo como riesgo aceptado
-- [ ] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
+- [x] Script `infra/obtener-api-key.ps1` / `.sh` que imprime una key para copiarla al `.env` (nunca al repo)
 
 **Lambda `procesar_eventos`**
 
-- [ ] Partir de `cloud_aws/lambda_function.py`. Su validación del `POST` y el manejo de `Decimal` pasan a `procesar_eventos`, y su `GET` sirve de base para `consultas` (Fase 3)
-- [ ] Python 3.12, 128 MB, timeout 10 s, rol propio (solo puede escribir en las dos tablas y publicar en SNS), log group con 7 días de retención
-- [ ] Mapeo SQS → Lambda: lotes de hasta 10 mensajes, `ReportBatchItemFailures` y concurrencia máxima 2
-- [ ] Validar cada mensaje y devolver en `batchItemFailures` solo los que fallan
-- [ ] Agregar `expires_at` (ahora + 30 días, en segundos epoch) y `dia`
-- [ ] Un `node_heartbeat` actualiza la tabla de nodos y no se guarda como evento
-- [ ] Reglas en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00, hora de Perú). Si un evento cumple una regla: `alert` = `"1"`, `alert_rule` = nombre de la regla, y se publica en SNS
-- [ ] Tests con `pytest` + `moto`, sin AWS real: evento guardado, TTL, regla que dispara, regla que no dispara, mensaje inválido y latido
+- [x] Partir de `cloud_aws/lambda_function.py`. Su validación del `POST` y el manejo de `Decimal` pasan a `procesar_eventos`, y su `GET` sirve de base para `consultas` (Fase 3)
+- [x] Python 3.12, 128 MB, timeout 10 s, rol propio (solo puede escribir en las dos tablas y publicar en SNS), log group con 7 días de retención
+- [x] Mapeo SQS → Lambda: lotes de hasta 10 mensajes, `ReportBatchItemFailures` y concurrencia máxima 2
+- [x] Validar cada mensaje y devolver en `batchItemFailures` solo los que fallan
+- [x] Agregar `expires_at` (ahora + 30 días, en segundos epoch) y `dia`
+- [x] Un `node_heartbeat` actualiza la tabla de nodos y no se guarda como evento
+- [x] Reglas en `cloud_aws/reglas.json` (ej. `person` entre 22:00 y 06:00, hora de Perú). Si un evento cumple una regla: `alert` = `"1"`, `alert_rule` = nombre de la regla, y se publica en SNS
+- [x] Tests con `pytest` + `moto`, sin AWS real: evento guardado, TTL, regla que dispara, regla que no dispara, mensaje inválido y latido
 
 **Hecho cuando:** con `curl` y la key `fog`:
 - un evento válido recibe `202` y aparece en la tabla;
