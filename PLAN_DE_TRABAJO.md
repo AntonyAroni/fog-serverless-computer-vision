@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 5 — Migración y baja del prototipo (en curso) |
-| **Responsable** | Sergio |
+| **Fase en curso** | Fase 6 — Línea base en la nube (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -50,7 +50,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 2 — Recepción de eventos | ✅ | Diego | | #6 |
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
-| 5 — Migración y baja del prototipo | 🔄 | Sergio | |    |
+| 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
 | 6 — Línea base en la nube | ⬜ | | |    |
 | 7 — App Android | ⬜ | | |    |
 | 8 — Panel web | ⬜ | | |    |
@@ -584,7 +584,7 @@ Carpeta: `fog_gateway/`
 
 - [x] Prueba de punta a punta celular → fog → API nueva → DynamoDB
 - [x] Confirmar que los eventos del prototipo ya están exportados (Fase 0)
-- [ ] Borrar los recursos creados a mano:
+- [x] Borrar los recursos creados a mano:
   - la API `fog-serverless-api`
   - la Lambda `fog-events-handler`
   - el rol `fog-events-handler-role-*` y su política
@@ -594,7 +594,23 @@ Carpeta: `fog_gateway/`
 
 **Hecho cuando:** la URL antigua ya no responde y no queda en la cuenta ningún recurso del prototipo.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Cierre del 04/12/2026 (Sergio):*
+
+- **Prueba de punta a punta** con un Samsung A56 (app `edge_android`, `device_id` `edge-android-01`) → fog `fog-sergio-01` (RTX 4060, CUDA) → `fogcv-dev`:
+  - 292 frames recibidos (7,4 MB) y 30 KB enviados a la nube: 99,6 % menos ancho de banda; inferencia media de 56 ms en el fog;
+  - eventos con `person` al 76-90 %, `low_confidence` (silla, mesa) y `scene_cleared`, todos con foto en S3 (`foto_url` responde 200);
+  - `fog-sergio-01` en línea en `GET /nodes`, 0 descartados y DLQ en 0.
+- **Respaldo** antes de borrar: `fog_detections` tenía 68 filas, igual que `experiments/linea_base/eventos_prototipo.json`. Respaldo de DynamoDB `fog-detections-final-20261204` (AVAILABLE); se borra en la Fase 10.
+- **Recursos borrados** el 04/12/2026 por el usuario IAM `Sergio`: API HTTP `fog-serverless-api` (`hmzr0nrpoh`), Lambda `fog-events-handler`, log group `/aws/lambda/fog-events-handler`, rol `fog-events-handler-role-aqqftsie` con su política inline `DynamoDBFogDetectionsAccess` y la política `AWSLambdaBasicExecutionRole-6e193c09-...`, y la tabla `fog_detections`. La URL vieja tuvo 1 petición en las 24 h previas (03/12).
+- **Hecho cuando:** la URL vieja ya no resuelve (DNS) y `get-apis`, `get-function`, `describe-table`, `list-roles` y `describe-log-groups` no devuelven nada del prototipo. `fogcv-dev` sigue en `UPDATE_COMPLETE`.
+- **Repo:** se borró `cloud_aws/lambda_function.py` y se reescribió `cloud_aws/README.md` con las tres Lambdas (PR #14).
+- **Para las fases siguientes (visto en la prueba real):**
+  - `CONF_THRESHOLD` = 0,25 deja pasar falsos positivos (un "cell phone" por unos lentes, silla al 25 %). Probar 0,40. COCO no tiene la clase "lentes".
+  - El filtro exige la misma cuenta 3 frames seguidos: en un pasillo con gente en movimiento no genera eventos. Revisar en la Fase 9.
+  - `invocations_avoided_pct` cuenta los latidos del nodo: reiniciar el fog antes de medir (Fase 9).
+  - La app usa `device_id` fijo y una URL de ejemplo; con señal Wi-Fi débil el celular se pasa a datos móviles y pierde el fog (Fase 7).
 
 ---
 
