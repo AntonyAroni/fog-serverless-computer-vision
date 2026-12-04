@@ -6,6 +6,8 @@
 aws dynamodb scan --table-name fog_detections --profile fogcv --output json
 ```
 
+> La tabla `fog_detections` se retira en la Fase 5. Este JSON y el respaldo de DynamoDB `fog-detections-final-20261204` son las únicas copias de esos eventos.
+
 ## Qué contiene
 
 - **68 eventos, todos del 30/11/2026:**

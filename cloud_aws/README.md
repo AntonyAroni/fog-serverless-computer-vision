@@ -1,40 +1,27 @@
 # Módulo 1: Cloud Serverless (`us-east-1`)
 
-> **Estado:** prototipo creado a mano en la consola el 29/11/2026.
-> - Se reemplaza por la infraestructura de `infra/` (CloudFormation) en las Fases 1–3 del [plan de trabajo](../PLAN_DE_TRABAJO.md).
-> - Se borra en la Fase 5.
-> - El contrato nuevo de la API está en [`docs/api.md`](../docs/api.md).
+La nube del proyecto se define en [`infra/template.yaml`](../infra/template.yaml) (CloudFormation) y se despliega con GitHub Actions al fusionar en `develop` (stack `fogcv-dev`). El contrato de la API está en [`docs/api.md`](../docs/api.md).
 
-## Recursos del prototipo
+## Flujo
 
-- **Amazon DynamoDB:** tabla `fog_detections`, en modo bajo demanda. PK `device_id` (String) y SK `timestamp` (String).
-- **AWS Lambda:** `fog-events-handler`.
-  - Python 3.12, timeout 10 s, 128 MB y variable `TABLE_NAME=fog_detections`.
-  - Su código es `lambda_function.py`.
-  - Rol IAM propio con `PutItem`, `Query` y `Scan` sobre `fog_detections`.
-- **Amazon API Gateway (HTTP API):** `fog-serverless-api`.
-  - Etapa `$default` con despliegue automático.
-  - Límite de 5 peticiones/s, con picos de 10.
-  - **Sin autenticación.**
+1. El fog manda `POST /events` con la key `fog`. API Gateway valida el cuerpo con el JSON Schema y lo encola en SQS (responde `202`).
+2. `procesar_eventos` lee la cola en lotes, guarda el evento en DynamoDB y aplica las reglas de [`reglas.json`](reglas.json). Si una regla se cumple, publica en SNS (correo).
+3. Antes de cada evento con objetos, el fog pide `POST /snapshots/url` y sube la miniatura a S3 con esa URL firmada.
+4. La app y el panel leen con la key `lectura`: `GET /events` y `GET /nodes`.
 
-La URL de la API no se publica en el repo: va en el `.env` de cada uno, en `AWS_EVENTS_URL` (ver [`.env.example`](../.env.example)). Para obtenerla:
+## Lambdas
 
-```bash
-aws apigatewayv2 get-apis --profile fogcv --query "Items[?Name=='fog-serverless-api'].ApiEndpoint" --output text
-```
+| Carpeta | Disparador | Qué hace |
+|---|---|---|
+| [`procesar_eventos/`](procesar_eventos/) | Cola SQS `fogcv-<env>-eventos` | Valida cada mensaje, agrega `expires_at` (30 días) y `dia`, guarda en la tabla de eventos y aplica las reglas. Un `node_heartbeat` actualiza la tabla de nodos. Devuelve en `batchItemFailures` solo los mensajes que fallan; tras 5 intentos van a la DLQ |
+| [`consultas/`](consultas/) | `GET /events` y `GET /nodes` | Lista eventos por `device_id`, `fog_node_id`, día o alertas, con `foto_url` firmada. Lista los nodos y marca `en_linea` si su último latido tiene menos de 90 s |
+| [`snapshot_url/`](snapshot_url/) | `POST /snapshots/url` | Devuelve una URL firmada para subir una miniatura JPEG a S3 y la `s3_key` que el fog pone en el evento |
 
-`AWS_EVENTS_URL` es esa URL terminada en `/events`.
+## Cómo se prueba
 
-## Contrato del prototipo
+- **Sin AWS:** `pytest cloud_aws/tests` (usa `moto`). El CI lo corre en cada pull request, junto con `ruff check .` y `cfn-lint`.
+- **Contra `fogcv-dev`:** URL en la salida `ApiEventosUrl` del stack y keys con `infra/obtener-api-key.ps1 dev fog|lectura`. Ver los scripts `infra/probar-fase*.ps1`.
 
-- **`POST /events`**
-  - Requeridos: `device_id` (string) y `label` (string).
-  - Opcionales:
-    - `timestamp`: string ISO-8601. Si se omite, se genera en UTC.
-    - `confidence`: number.
-    - `event_type`: string, por defecto `"detection"`.
-    - `count`, `fog_latency_ms`, `edge_latency_ms`, `bbox`, `s3_key` y `metadata`.
-  - Respuesta `201`: `{"message": "Event stored", "device_id": "...", "timestamp": "..."}`
-- **`GET /events`**
-  - Parámetros opcionales: `device_id` y `limit` (por defecto `20`, máximo `100`).
-  - Respuesta `200`: `{"count": N, "items": [...]}`
+## Prototipo (se retira en la Fase 5)
+
+El prototipo creado a mano el 29/11/2026 (API HTTP `fog-serverless-api` sin autenticación, Lambda `fog-events-handler` y tabla `fog_detections`) se retira en la Fase 5. Sus 68 eventos quedan en [`experiments/linea_base/eventos_prototipo.json`](../experiments/linea_base/eventos_prototipo.json) y en el respaldo de DynamoDB `fog-detections-final-20261204` (se borra en la Fase 10).
