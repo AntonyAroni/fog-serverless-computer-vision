@@ -38,7 +38,7 @@ class MdnsAnnouncer:
             self._zeroconf.register_service(self._info)
             logger.info("mDNS registrado: %s (%s:%s)", self._info.name, ip, self.port)
         except Exception as exc:
-            logger.warning("No se pudo registrar mDNS: %s", exc)
+            logger.warning("No se pudo registrar mDNS: %r", exc)
 
     def stop(self) -> None:
         if self._zeroconf is not None:
