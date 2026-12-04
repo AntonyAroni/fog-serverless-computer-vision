@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   fogcv - stack de la aplicacion (dev o prod): tablas de eventos y nodos, cola de eventos
   con su DLQ, alertas por SNS, buckets de fotos y del panel, REST API con API keys
-  y la Lambda procesar_eventos.
+  y las Lambdas procesar_eventos (Fase 2), consultas y snapshot_url (Fase 3).
   Se despliega con infra/desplegar.ps1 <env> (o .sh), y en dev tambien desde GitHub Actions.
 
 Parameters:
@@ -286,6 +286,9 @@ Resources:
       RestApiId: !Ref Api
       ResponseType: BAD_REQUEST_BODY
       StatusCode: "400"
+      ResponseParameters:
+        gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+        gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
       ResponseTemplates:
         application/json: '{"error": "evento invalido", "detalle": "$context.error.validationErrorString"}'
 
@@ -344,24 +347,190 @@ Resources:
         - StatusCode: "202"
         - StatusCode: "502"
 
+  # ---------- Consultas y fotos (Fase 3) ----------
+
+  # CORS en los errores que responde API Gateway sin llegar a la Lambda (403 sin key, 429 por limite...).
+  # Sin estas cabeceras, el navegador del panel no deja leer la respuesta y solo muestra "CORS error".
+  Errores4xxRespuesta:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref Api
+      ResponseType: DEFAULT_4XX
+      ResponseParameters:
+        gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+        gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+
+  Errores5xxRespuesta:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref Api
+      ResponseType: DEFAULT_5XX
+      ResponseParameters:
+        gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+        gatewayresponse.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+
+  NodosRecurso:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: nodes
+
+  SnapshotsRecurso:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: snapshots
+
+  SnapshotsUrlRecurso:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !Ref SnapshotsRecurso
+      PathPart: url
+
+  # GET /events y GET /nodes: la Lambda consultas responde con las cabeceras CORS.
+  GetEventosMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref EventosRecurso
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ConsultasFuncion.Arn}/invocations
+
+  GetNodosMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref NodosRecurso
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ConsultasFuncion.Arn}/invocations
+
+  # Preflight de CORS: lo manda el navegador sin la API key, asi que el OPTIONS no la pide.
+  # Integracion MOCK: lo responde API Gateway sin invocar ninguna Lambda.
+  OpcionesEventosMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref EventosRecurso
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: "200"
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+      MethodResponses:
+        - StatusCode: "200"
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Origin: true
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+
+  OpcionesNodosMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref NodosRecurso
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: "200"
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,x-api-key'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+      MethodResponses:
+        - StatusCode: "200"
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Origin: true
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+
+  # Cuerpo de POST /snapshots/url (docs/api.md). La Lambda vuelve a validarlo.
+  SnapshotUrlModelo:
+    Type: AWS::ApiGateway::Model
+    Properties:
+      RestApiId: !Ref Api
+      Name: SnapshotUrlV1
+      ContentType: application/json
+      Schema:
+        $schema: http://json-schema.org/draft-04/schema#
+        title: SnapshotUrlV1
+        type: object
+        additionalProperties: false
+        required: [device_id, timestamp]
+        properties:
+          device_id:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{1,64}$
+          timestamp:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$
+
+  PostSnapshotUrlMetodo:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref SnapshotsUrlRecurso
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      RequestValidatorId: !Ref ValidadorCuerpo
+      RequestModels:
+        application/json: !Ref SnapshotUrlModelo
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SnapshotUrlFuncion.Arn}/invocations
+
   # IMPORTANTE: CloudFormation no vuelve a desplegar la API cuando cambian sus metodos.
   # Al agregar o cambiar rutas (Fase 3 en adelante), sube el numero del nombre logico
   # (ApiDespliegueV1 -> ApiDespliegueV2) y su referencia en ApiEtapa.
-  ApiDespliegueV1:
+  ApiDespliegueV2:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - PostEventosMetodo
       - CuerpoInvalidoRespuesta
+      - GetEventosMetodo
+      - OpcionesEventosMetodo
+      - GetNodosMetodo
+      - OpcionesNodosMetodo
+      - PostSnapshotUrlMetodo
+      - Errores4xxRespuesta
+      - Errores5xxRespuesta
     Properties:
       RestApiId: !Ref Api
-      Description: Fase 2 - POST /events
+      Description: Fase 3 - GET /events, GET /nodes y POST /snapshots/url
 
   ApiEtapa:
     Type: AWS::ApiGateway::Stage
     Properties:
       RestApiId: !Ref Api
       StageName: !Ref Env
-      DeploymentId: !Ref ApiDespliegueV1
+      DeploymentId: !Ref ApiDespliegueV2
       MethodSettings:
         # Techo para toda la etapa; cada plan de uso tiene ademas su propio limite.
         - ResourcePath: /*
@@ -410,9 +579,12 @@ Resources:
       ApiStages:
         - ApiId: !Ref Api
           Stage: !Ref ApiEtapa
-          # Limite 0 en las rutas de escritura. POST /snapshots/url se agrega aqui en la Fase 3.
+          # Limite 0 en las rutas de escritura: con la key `lectura` responden 429.
           Throttle:
             /events/POST:
+              RateLimit: 0
+              BurstLimit: 0
+            /snapshots/url/POST:
               RateLimit: 0
               BurstLimit: 0
       Throttle:
@@ -518,6 +690,142 @@ Resources:
       ScalingConfig:
         MaximumConcurrency: 2
 
+  # ---------- Lambda consultas (Fase 3) ----------
+
+  ConsultasLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/fogcv-${Env}-consultas
+      RetentionInDays: 7
+
+  ConsultasRol:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: consultas lee las tablas y firma URLs para ver las fotos
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: consultas
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Solo Query en la tabla de eventos y sus indices: nunca Scan.
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource:
+                  - !GetAtt EventosTabla.Arn
+                  - !Sub ${EventosTabla.Arn}/index/*
+              - Effect: Allow
+                Action: dynamodb:Scan
+                Resource: !GetAtt NodosTabla.Arn
+              # La URL prefirmada usa los permisos de este rol: sin GetObject, la foto da 403.
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${SnapshotsBucket.Arn}/snapshots/*
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ConsultasLogs.Arn
+
+  ConsultasFuncion:
+    Type: AWS::Lambda::Function
+    DependsOn: ConsultasLogs
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [W3002]
+    Properties:
+      FunctionName: !Sub fogcv-${Env}-consultas
+      Description: GET /events y GET /nodes
+      Runtime: python3.12
+      Code: ../cloud_aws/consultas/
+      Handler: app.handler
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt ConsultasRol.Arn
+      Environment:
+        Variables:
+          TABLA_EVENTOS: !Ref EventosTabla
+          TABLA_NODOS: !Ref NodosTabla
+          BUCKET_SNAPSHOTS: !Ref SnapshotsBucket
+
+  # Solo esta API puede invocarla, y solo por GET (/events y /nodes).
+  ConsultasPermiso:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ConsultasFuncion
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/GET/*
+
+  # ---------- Lambda snapshot_url (Fase 3) ----------
+
+  SnapshotUrlLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/fogcv-${Env}-snapshot-url
+      RetentionInDays: 7
+
+  SnapshotUrlRol:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: snapshot_url firma URLs para subir fotos al bucket de snapshots
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: snapshot-url
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # La URL prefirmada usa los permisos de este rol: solo puede escribir en snapshots/.
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub ${SnapshotsBucket.Arn}/snapshots/*
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt SnapshotUrlLogs.Arn
+
+  SnapshotUrlFuncion:
+    Type: AWS::Lambda::Function
+    DependsOn: SnapshotUrlLogs
+    Metadata:
+      cfn-lint:
+        config:
+          ignore_checks: [W3002]
+    Properties:
+      FunctionName: !Sub fogcv-${Env}-snapshot-url
+      Description: POST /snapshots/url (URL prefirmada para subir la foto de un evento)
+      Runtime: python3.12
+      Code: ../cloud_aws/snapshot_url/
+      Handler: app.handler
+      MemorySize: 128
+      Timeout: 10
+      Role: !GetAtt SnapshotUrlRol.Arn
+      Environment:
+        Variables:
+          BUCKET_SNAPSHOTS: !Ref SnapshotsBucket
+
+  SnapshotUrlPermiso:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SnapshotUrlFuncion
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/snapshots/url
+
 Outputs:
   EventosTabla:
     Value: !Ref EventosTabla
@@ -558,3 +866,7 @@ Outputs:
     Value: !Ref ApiKeyLectura
   ProcesarEventosFuncion:
     Value: !Ref ProcesarEventosFuncion
+  ConsultasFuncion:
+    Value: !Ref ConsultasFuncion
+  SnapshotUrlFuncion:
+    Value: !Ref SnapshotUrlFuncion

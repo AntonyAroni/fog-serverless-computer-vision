@@ -37,7 +37,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 3 — Consultas y fotos (por empezar) |
+| **Fase en curso** | Fase 4 — Nodo fog robusto (por empezar) |
 | **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
@@ -48,7 +48,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 0 — Preparación de la cuenta y el repo | ✅ | Yamil | |    |
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
 | 2 — Recepción de eventos | ✅ | Diego | | #6 |
-| 3 — Consultas y fotos | ⬜ | | |    |
+| 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ⬜ | | |    |
 | 5 — Migración y baja del prototipo | ⬜ | | |    |
 | 6 — Línea base en la nube | ⬜ | | |    |
@@ -81,7 +81,7 @@ Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`
    - Si en Windows `aws` abre una ventana para elegir un programa, tienes dos versiones instaladas. Usa la ruta completa de la versión 2: `& "C:\Program Files\Amazon\AWSCLIV2\aws.exe"`.
 4. Copiar `.env.example` a `.env` y completarlo.
 
-Ya incorporados: Yamil, Diego.
+Ya incorporados: Yamil, Diego, Jhonatan.
 
 **Dependencias.** El orden de la tabla es el recomendado. Si hay gente libre, una fase puede empezar en paralelo cuando sus requisitos están listos:
 
@@ -469,25 +469,57 @@ Carpetas: `cloud_aws/procesar_eventos/`, `cloud_aws/reglas.json`, `infra/templat
 
 Carpetas: `cloud_aws/consultas/`, `cloud_aws/snapshot_url/`, `infra/template.yaml`
 
-- [ ] Lambda `consultas`, `GET /events` con los filtros de [`docs/api.md`](docs/api.md):
+- [x] Lambda `consultas`, `GET /events` con los filtros de [`docs/api.md`](docs/api.md):
   - elige el índice según el filtro;
   - sin filtros usa `dia-timestamp` (hoy y ayer);
   - **nunca hace `Scan`** sobre la tabla de eventos;
   - pagina con `next`.
-- [ ] Parámetros inválidos responden `400`: `limit` no numérico o fuera de 1–100, fechas mal formadas
-- [ ] Cada evento que tiene `s3_key` se devuelve con `foto_url`, una URL prefirmada GET de 5 minutos
-- [ ] `GET /nodes`: lee la tabla de nodos (es pequeña, aquí sí se permite `Scan`) y marca `en_linea` si el último latido tiene menos de 90 s
-- [ ] Lambda `snapshot_url`, `POST /snapshots/url`: devuelve `{url, s3_key}`, con una URL prefirmada PUT de 5 minutos y `s3_key` = `snapshots/<device_id>/<timestamp>.jpg`
-- [ ] CORS en `GET /events` y `GET /nodes`: método `OPTIONS` sin API key, y cabeceras CORS también en las respuestas de error de API Gateway
-- [ ] Rol propio con los permisos mínimos y log group de 7 días para cada Lambda
-- [ ] Tests con `pytest` + `moto` para las dos funciones
+- [x] Parámetros inválidos responden `400`: `limit` no numérico o fuera de 1–100, fechas mal formadas
+- [x] Cada evento que tiene `s3_key` se devuelve con `foto_url`, una URL prefirmada GET de 5 minutos
+- [x] `GET /nodes`: lee la tabla de nodos (es pequeña, aquí sí se permite `Scan`) y marca `en_linea` si el último latido tiene menos de 90 s
+- [x] Lambda `snapshot_url`, `POST /snapshots/url`: devuelve `{url, s3_key}`, con una URL prefirmada PUT de 5 minutos y `s3_key` = `snapshots/<device_id>/<timestamp>.jpg`
+- [x] CORS en `GET /events` y `GET /nodes`: método `OPTIONS` sin API key, y cabeceras CORS también en las respuestas de error de API Gateway
+- [x] Rol propio con los permisos mínimos y log group de 7 días para cada Lambda
+- [x] Tests con `pytest` + `moto` para las dos funciones
 
 **Hecho cuando:** con la key `lectura`:
 - `GET /events?label=person` devuelve los eventos de la Fase 2, del más nuevo al más viejo;
 - `limit=abc` recibe `400`;
 - una foto subida con la URL de `snapshot_url` se ve en el navegador al abrir su `foto_url`.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Avance del 03/12/2026 (Jhonatan), rama `feature/cloud-consultas-fotos`:*
+
+- **Código:**
+  - `cloud_aws/consultas/app.py`: `GET /events` y `GET /nodes`, integración proxy. Se empaqueta solo su carpeta; el handler es `app.handler`.
+  - `cloud_aws/snapshot_url/app.py`: `POST /snapshots/url`. Igual: solo su carpeta y `app.handler`.
+  - En `infra/template.yaml`: las rutas `GET /events`, `GET /nodes`, `POST /snapshots/url` y los `OPTIONS` de CORS (integración `MOCK`, sin key); las respuestas `DEFAULT_4XX` y `DEFAULT_5XX` con cabeceras CORS; el modelo `SnapshotUrlV1`; las dos Lambdas con su rol y log group de 7 días. `ApiDespliegueV1` pasó a `ApiDespliegueV2`, y `/snapshots/url/POST` quedó con límite 0 en el plan `lectura`.
+- **Permisos:**
+  - `consultas` solo puede hacer `Query` en la tabla de eventos y sus índices (nunca `Scan`), `Scan` en la tabla de nodos y `GetObject` en `snapshots/*`.
+  - `snapshot_url` solo puede hacer `PutObject` en `snapshots/*`.
+  - Cada Lambda solo la puede invocar esta API, y solo con su método.
+- **Decisiones sobre el contrato** (ya están en [`docs/api.md`](docs/api.md)):
+  - El cuerpo de `POST /snapshots/url` es `{device_id, timestamp}`; `s3_key` cambia los `:` y el `.` del `timestamp` por `-`, como en el ejemplo de `docs/api.md`.
+  - **El `PUT` a S3 debe llevar `Content-Type: image/jpeg`**, porque va en la firma. Lo necesita el fog en la Fase 4.
+  - `desde` y `hasta` aceptan `YYYY-MM-DD` (día completo), `...THH:MM:SSZ` y `...THH:MM:SS.sssZ`.
+  - Sin filtros se consultan los días de `desde` a `hasta` (máximo 31); sin `desde`, hoy y ayer.
+  - Con filtros secundarios, una página puede traer menos de `limit` eventos y aun así tener `next`. Cada petición hace como máximo 10 consultas a DynamoDB.
+- **Tests:** 86 en total (55 nuevos), con `pytest` + `moto`, sin AWS real. `test_consultas.py`, `test_snapshot_url.py` y dos casos nuevos en `test_contrato.py` (el modelo de `POST /snapshots/url`). Incluyen una prueba que falla si `consultas` hace `Scan` sobre la tabla de eventos, y suben y descargan una foto de verdad con las URLs prefirmadas. `requirements-dev.txt` agrega `s3` a `moto`.
+- **Verificación:** `infra/probar-fase3.sh dev` revisa todo el "Hecho cuando" (21 pruebas). Antes de desplegar pasó 21 de 21 contra una API simulada con moto.
+- **Límite conocido:** una URL prefirmada `PUT` no puede limitar el tamaño del archivo. Si hiciera falta, se cambia a un `POST` prefirmado con política.
+
+*Cierre (03/12/2026):*
+
+- **Despliegue:** `fogcv-dev` actualizado con `bash infra/desplegar.sh dev` desde la rama `feature/cloud-consultas-fotos` (commit `0df4410`), con el usuario IAM `Jonathan` desde AWS CloudShell. Terminó sin errores y conservó la suscripción de correo a las alertas.
+- **Verificación** con `bash infra/probar-fase3.sh dev`, **21 de 21 en verde** contra AWS:
+  - `GET /events?label=person` con la key `lectura` devuelve los eventos de la Fase 2 (`prueba-fase2`), del más nuevo al más viejo y solo con `label` = `person`;
+  - `400` con `limit=abc` y con una fecha mal escrita; `403` sin key; `200` sin filtros, con `alert=1` y en `GET /nodes`;
+  - CORS: los `OPTIONS` de `/events` y `/nodes` responden `200` sin key, y el `403` trae `Access-Control-Allow-Origin: *`;
+  - `POST /snapshots/url`: `429` con la key `lectura`, `400` con un cuerpo inválido y `200` con la key `fog`, con el `s3_key` esperado;
+  - la foto subida con la URL de `snapshot_url` (`PUT` `200`) vuelve en `foto_url` del evento; el `GET` de esa URL da `200` y descarga exactamente la misma foto.
+- **Datos de prueba:** quedan en la tabla un evento con `device_id` = `prueba-fase3` y su foto en `snapshots/prueba-fase3/` (se borran solos a los 30 días).
+- **Para CloudShell:** los scripts usan el perfil `fogcv`. En CloudShell se crea con `printf '[profile fogcv]\ncredential_source = EcsContainer\nregion = us-east-1\n' >> ~/.aws/config`.
 
 ---
 
