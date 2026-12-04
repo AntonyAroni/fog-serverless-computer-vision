@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -26,11 +27,12 @@ async def lifespan(app: FastAPI):
         )
     detector = YoloDetector(model_path=MODEL_PATH)
     aws_worker.start()
+    # zeroconf es sincrono y no se puede llamar dentro del bucle de asyncio: va en un hilo.
     if mdns_announcer is not None:
-        mdns_announcer.start()
+        await asyncio.to_thread(mdns_announcer.start)
     yield
     if mdns_announcer is not None:
-        mdns_announcer.stop()
+        await asyncio.to_thread(mdns_announcer.stop)
     aws_worker.stop()
     event_queue.close()
 

@@ -26,6 +26,8 @@ class SqliteEventQueue:
         self.db_path = db_path
         self._lock = threading.Lock()
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        # WAL: si el fog se cae a mitad de una escritura, la cola no se corrompe.
+        self._conn.execute("PRAGMA journal_mode=WAL")
         self._init_tables()
 
     def _init_tables(self) -> None:
@@ -65,6 +67,20 @@ class SqliteEventQueue:
             cur = self._conn.execute(
                 "INSERT INTO cola (payload, thumbnail, attempts, next_retry_ts, created_at) VALUES (?, ?, 0, 0, ?)",
                 (raw, thumbnail, utc_now_iso()),
+            )
+            self._conn.commit()
+            return int(cur.lastrowid)
+
+    def replace_heartbeat(self, payload: dict) -> int:
+        """Encola un latido del nodo y borra el que siguiera pendiente."""
+        raw = json.dumps(payload)
+        with self._lock:
+            self._conn.execute(
+                "DELETE FROM cola WHERE json_extract(payload, '$.event_type') = 'node_heartbeat'"
+            )
+            cur = self._conn.execute(
+                "INSERT INTO cola (payload, thumbnail, attempts, next_retry_ts, created_at) VALUES (?, NULL, 0, 0, ?)",
+                (raw, utc_now_iso()),
             )
             self._conn.commit()
             return int(cur.lastrowid)

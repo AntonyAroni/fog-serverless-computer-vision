@@ -28,3 +28,8 @@ Thumbs.db
 
 # Plantillas empaquetadas por infra/desplegar
 infra/.build/
+
+# SQLite en modo WAL (cola del fog)
+*.db-shm
+*.db-wal
+*.db-journal

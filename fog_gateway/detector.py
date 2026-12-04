@@ -38,6 +38,9 @@ class YoloDetector:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.model_path = self._resolve_model_path(model_path)
         self.model = YOLO(self.model_path, task="detect")
+        # Precalentamiento: el primer frame inicializa CUDA/ONNX (varios segundos) y no debe
+        # contar en la latencia del celular ni en la media que viaja en el latido.
+        self.model.predict(np.zeros((480, 640, 3), dtype=np.uint8), conf=self.conf, device=self.device, verbose=False)
 
     def _resolve_model_path(self, model_path: str) -> str:
         if self.device == "cuda":
