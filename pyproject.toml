@@ -23,6 +23,6 @@ extend-immutable-calls = ["fastapi.File", "fastapi.Form", "fastapi.Query"]
 
 [tool.pytest.ini_options]
 # test_local.py es una prueba manual contra el servidor en marcha, no un test unitario.
-addopts = "--ignore=fog_gateway/test_local.py"
+addopts = "--ignore=fog_gateway/tests/test_local.py"
 # Las Lambdas se importan como paquetes desde cloud_aws/ (ej. `from procesar_eventos import app`).
 pythonpath = ["cloud_aws"]

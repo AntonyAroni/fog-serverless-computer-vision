@@ -1,44 +1,168 @@
 import json
-from collections import deque
+import logging
+import threading
+import time
 
 import httpx
 
-from config import AWS_EVENTS_URL
+from config import AWS_API_KEY, AWS_EVENTS_URL, AWS_SNAPSHOTS_URL, FOG_NODE_ID, NODE_HEARTBEAT_SECONDS
+from event_filter import FogEventFilter
+from queue_store import QueuedEvent, SqliteEventQueue, utc_now_iso
+
+logger = logging.getLogger("fog.aws_worker")
 
 
-class AwsEventsClient:
-    """Async HTTP client with an in-memory retry queue for offline resilience."""
+class AwsQueueWorker:
+    """Single background worker that drains SqliteEventQueue with exponential backoff."""
 
-    def __init__(self, endpoint_url: str = AWS_EVENTS_URL, max_buffer: int = 200):
-        self.endpoint_url = endpoint_url
-        self.buffer: deque[dict] = deque(maxlen=max_buffer)
-        self._client = httpx.AsyncClient(timeout=5.0)
+    def __init__(
+        self,
+        queue: SqliteEventQueue,
+        event_filter: FogEventFilter,
+        events_url: str = AWS_EVENTS_URL,
+        snapshots_url: str = AWS_SNAPSHOTS_URL,
+        api_key: str = AWS_API_KEY,
+        fog_node_id: str = FOG_NODE_ID,
+        node_heartbeat_seconds: float = NODE_HEARTBEAT_SECONDS,
+        client: httpx.Client | None = None,
+    ):
+        self.queue = queue
+        self.event_filter = event_filter
+        self.events_url = events_url
+        self.snapshots_url = snapshots_url
+        self.api_key = api_key
+        self.fog_node_id = fog_node_id
+        self.node_heartbeat_seconds = node_heartbeat_seconds
 
-    async def close(self) -> None:
-        await self._client.aclose()
+        self._client = client or httpx.Client(timeout=8.0)
+        self._owns_client = client is None
+        self._stop_event = threading.Event()
+        self._wake_event = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._last_heartbeat_ts = 0.0
 
-    async def send_event(self, payload: dict) -> tuple[bool, int]:
-        """Send event (and flush any buffered ones). Returns (sent_ok, payload_bytes)."""
-        raw_bytes = len(json.dumps(payload).encode("utf-8"))
+    def start(self) -> None:
+        if self._thread is not None and self._thread.is_alive():
+            return
+        self._stop_event.clear()
+        self._last_heartbeat_ts = time.monotonic()
+        self._thread = threading.Thread(target=self._run_loop, name="aws-queue-worker", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        self._wake_event.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5.0)
+        if self._owns_client:
+            self._client.close()
+
+    def notify(self) -> None:
+        self._wake_event.set()
+
+    def _headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["x-api-key"] = self.api_key
+        return headers
+
+    def _maybe_enqueue_node_heartbeat(self, now: float) -> None:
+        if not self.events_url:
+            return
+        if now - self._last_heartbeat_ts < self.node_heartbeat_seconds:
+            return
+        self._last_heartbeat_ts = now
+        snap = self.event_filter.snapshot_metrics(pendientes=self.queue.pending_count())
+        hb_payload = {
+            "device_id": self.fog_node_id,
+            "fog_node_id": self.fog_node_id,
+            "timestamp": utc_now_iso(),
+            "event_type": "node_heartbeat",
+            "label": "none",
+            "metrics": {
+                "fps": snap["fps"],
+                "pendientes": snap["pendientes"],
+                "latencia_media_ms": snap["avg_fog_latency_ms"],
+            },
+        }
+        self.queue.enqueue(hb_payload, thumbnail=None)
+
+    def _upload_snapshot(self, event: QueuedEvent) -> str | None:
+        if not event.thumbnail or not self.snapshots_url:
+            return None
+        req_body = {
+            "device_id": event.payload["device_id"],
+            "timestamp": event.payload["timestamp"],
+        }
+        resp = self._client.post(self.snapshots_url, json=req_body, headers=self._headers())
+        if resp.status_code == 400:
+            logger.warning("Snapshot URL rejected (400): %s", resp.text)
+            return None
+        resp.raise_for_status()
+        data = resp.json()
+        put_url = data["url"]
+        s3_key = data["s3_key"]
+
+        put_resp = self._client.put(
+            put_url,
+            content=event.thumbnail,
+            headers={"Content-Type": "image/jpeg"},
+        )
+        put_resp.raise_for_status()
+        return s3_key
+
+    def process_once(self, now: float | None = None) -> bool:
+        """Process at most one ready event from SQLite. Returns True if an item was handled."""
+        if not self.events_url:
+            return False
+
+        ts = time.monotonic() if now is None else now
+        item = self.queue.peek_ready(ts)
+        if item is None:
+            return False
+
+        payload = dict(item.payload)
         try:
-            resp = await self._client.post(self.endpoint_url, json=payload)
+            if item.thumbnail and "s3_key" not in payload:
+                s3_key = self._upload_snapshot(item)
+                if s3_key:
+                    payload["s3_key"] = s3_key
+
+            raw_bytes = len(json.dumps(payload).encode("utf-8"))
+            resp = self._client.post(self.events_url, json=payload, headers=self._headers())
+
             if 200 <= resp.status_code < 300:
-                await self._flush_buffer()
-                return True, raw_bytes
-        except httpx.HTTPError:
-            pass
+                self.queue.mark_sent(item.row_id)
+                self.event_filter.record_sent(raw_bytes)
+                return True
 
-        self.buffer.append(payload)
-        return False, 0
+            if resp.status_code == 400:
+                self.queue.discard(item.row_id, payload, resp.status_code, resp.text[:500])
+                self.event_filter.record_discarded()
+                logger.warning("Evento %s descartado (400): %s", item.row_id, resp.text)
+                return True
 
-    async def _flush_buffer(self) -> None:
-        while self.buffer:
-            item = self.buffer[0]
-            try:
-                resp = await self._client.post(self.endpoint_url, json=item)
-                if 200 <= resp.status_code < 300:
-                    self.buffer.popleft()
-                else:
-                    break
-            except httpx.HTTPError:
-                break
+            # 403, 429, 5xx -> pause and retry with exponential backoff
+            attempts = item.attempts + 1
+            delay = min(float(2 ** min(attempts, 6)), 60.0)
+            self.queue.reschedule(item.row_id, attempts, ts + delay)
+            self.event_filter.record_failed()
+            logger.warning("HTTP %s al enviar evento %s; reintento en %.1fs", resp.status_code, item.row_id, delay)
+            return True
+
+        except httpx.HTTPError as exc:
+            attempts = item.attempts + 1
+            delay = min(float(2 ** min(attempts, 6)), 60.0)
+            self.queue.reschedule(item.row_id, attempts, ts + delay)
+            self.event_filter.record_failed()
+            logger.warning("Error de red al enviar evento %s (%s); reintento en %.1fs", item.row_id, exc, delay)
+            return True
+
+    def _run_loop(self) -> None:
+        while not self._stop_event.is_set():
+            now = time.monotonic()
+            self._maybe_enqueue_node_heartbeat(now)
+            handled = self.process_once(now)
+            if not handled:
+                self._wake_event.wait(timeout=0.5)
+                self._wake_event.clear()
