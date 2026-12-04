@@ -37,9 +37,9 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 5 — Migración y baja del prototipo (por empezar) |
-| **Responsable** | _(por asignar)_ |
-| **Última actualización** | 2026-12-03 |
+| **Fase en curso** | Fase 5 — Migración y baja del prototipo (en curso) |
+| **Responsable** | Sergio |
+| **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
@@ -49,8 +49,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
 | 2 — Recepción de eventos | ✅ | Diego | | #6 |
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
-| 4 — Nodo fog robusto | ✅ | Antony | |    |
-| 5 — Migración y baja del prototipo | ⬜ | | |    |
+| 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
+| 5 — Migración y baja del prototipo | 🔄 | Sergio | |    |
 | 6 — Línea base en la nube | ⬜ | | |    |
 | 7 — App Android | ⬜ | | |    |
 | 8 — Panel web | ⬜ | | |    |
@@ -564,6 +564,15 @@ Carpeta: `fog_gateway/`
 - Implementado en `fog_gateway/` (`config.py`, `detector.py`, `event_filter.py`, `queue_store.py`, `aws_client.py`, `mdns.py`, `main.py`, `Dockerfile`, `docker-compose.yml`, `requirements.txt`).
 - Verificación unitaria: `ruff check .` y `pytest fog_gateway/tests/` (`8/8` passing) con `test_filter.py` y `test_queue.py`.
 - Verificación end-to-end contra `fogcv-dev` (`us-east-1`): estabilidad 3 frames, miniatura JPEG (`<=320 px`) subida vía `POST /snapshots/url` + `PUT` a S3, evento encolado en `cola.db` y persistido en `fogcv-dev-eventos` (`s3_key` + `foto_url` verificados en `GET /events`).
+- Cierre del 04/12/2026 (Sergio), tras probar el fog contra `fogcv-dev` con dos nodos (`fog-sergio-01` y `fog-sergio-02`, GPU CUDA):
+  - **Corrección al fog** (PR #12): pausa global de 60 s ante 403/429 sin gastar intentos y espera exponencial con jitter; si la foto falla 3 veces, el evento se manda sin `s3_key`; un solo `node_heartbeat` pendiente en la cola; SQLite en modo WAL; FPS real en una ventana de 10 s; `FOG_NODE_ID` por defecto según el equipo; mDNS registrado en un hilo; modelo precalentado al arrancar (el primer frame tardaba 4,3 s); `onnx` fijado en `requirements.txt`; README y `.env.example` actualizados.
+  - **Hecho cuando, comprobado el 04/12:**
+    - corte de red de 60 s: 10 eventos generados, 10 en DynamoDB, 0 descartados, cola de 11 a 0 y DLQ en 0;
+    - escena quieta: 2 eventos en 75 s (uno inicial y el latido a los 62 s);
+    - dos nodos, `fog-sergio-01` y `fog-sergio-02`, en línea en `GET /nodes`;
+    - foto subida y visible desde `foto_url` (HTTP 200).
+  - **Tests:** 14 en `fog_gateway/tests/` y 100 en total, todos en verde.
+  - **Integración:** el PR #10 entró directo a `main`; `develop` y `main` se alinearon con los PR #12 y #13.
 
 ---
 
