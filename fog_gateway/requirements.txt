@@ -7,3 +7,4 @@ httpx==0.29.0
 python-multipart==0.0.34
 python-dotenv==1.2.4
 zeroconf==0.154.0
+onnx==1.23.2
