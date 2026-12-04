@@ -1,36 +1,27 @@
 # Módulo 3: Edge Android (`Kotlin + CameraX`)
 
-App mínima en Kotlin. Hace lo siguiente:
+App Android de 4 pantallas para la capa Edge del sistema **Fog + Serverless**:
 
-- Captura frames a `640x480`.
-- Los comprime en JPEG (`quality=75`, ~30–60 KB).
-- Limita la frecuencia de envío (*throttling*, `~1.25 FPS`) con una política *drop-frame* no bloqueante.
-- Los envía por Wi-Fi local al **Fog Gateway** (`POST /infer`).
+1. **Cámara:** Vista en vivo (`640x480`), recuadros y etiquetas sobre el video, estado del nodo (mDNS / manual / modo sin Fog), medición de **RTT** (`ms`) y botón de captura manual.
+2. **Historial:** Consulta `GET /events?device_id=` con miniaturas (`foto_url`) y filtros por fecha (`YYYY-MM-DD`) y clase.
+3. **Alertas:** Consulta `GET /events?alert=1` automáticamente cada `5 s` mientras la app está abierta.
+4. **Ajustes:** Configuración persistida con DataStore (`device_id`, URL manual de respaldo, FPS `1–5` — por defecto `3 FPS` — y calidad JPEG `40–95`) + re-escaneo mDNS (`_fogcv._tcp`).
 
-## Cómo ejecutar la demo completa (Edge → Fog → AWS)
+## Configuración (sin secretos en el repo)
 
-1. **Obtén la IP local de tu laptop**, que debe estar en la misma red Wi-Fi que tu celular:
-   ```bash
-   hostname -I      # Linux
-   ipconfig         # Windows (dirección IPv4 del adaptador Wi-Fi)
-   ```
-   Por ejemplo: `192.168.1.45`.
+1. Copia [`local.properties.example`](local.properties.example) a `local.properties` (ignorado por git) y completa:
+   - `sdk.dir`: ruta de tu Android SDK
+   - `AWS_API_URL`: salida `ApiUrl` del stack `fogcv-dev` (sin `/events`)
+   - `AWS_API_KEY_LECTURA`: valor de `ApiKeyLecturaId` (`bash infra/obtener-api-key.sh dev lectura`)
 
-2. **Inicia el Fog Gateway** en tu laptop. La configuración (`AWS_EVENTS_URL`) se explica en [`fog_gateway/README.md`](../fog_gateway/README.md):
-   ```bash
-   cd fog_gateway
-   .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
-   ```
+## Compilar desde terminal (Gradle Wrapper)
 
-3. **Abre `edge_android/` en Android Studio**:
-   - Espera a que Gradle sincronice, y compila e instala la app en tu celular Android (con USB Debugging).
-   - En el campo de texto de la app, escribe `http://<IP_DE_TU_LAPTOP>:8000/infer` y presiona **Iniciar Fog**.
+```bash
+cd edge_android
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
-4. **Verifica el flujo completo y las métricas**:
-   - En el celular verás en vivo:
-     - la latencia del fog (`ms`);
-     - los objetos detectados;
-     - si el evento se reenvió a AWS (`AWS: true/false`).
-   - En tu laptop puedes consultar:
-     - las métricas Fog vs Cloud en `http://127.0.0.1:8000/metrics`;
-     - los eventos guardados en DynamoDB con `GET <AWS_EVENTS_URL>?device_id=edge-android-01`, donde la URL es la de tu `.env`.
+## Cómo funciona la conexión
+- **mDNS automático:** Al abrir la app, busca el servicio `_fogcv._tcp.` anunciado por `fog_gateway/`.
+- **Modo sin Fog:** Si el nodo Fog no responde (o no hay ninguno en la red), la app cambia automáticamente a `POST <AWS_API_URL>/infer` (Fase 6) usando `x-api-key` de lectura y sigue dibujando las detecciones.
