@@ -1,7 +1,11 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*_args, **_kwargs) -> bool:
+        return False
 
 # Load .env from fog_gateway/ or Project/ root if present
 _THIS_DIR = Path(__file__).resolve().parent
