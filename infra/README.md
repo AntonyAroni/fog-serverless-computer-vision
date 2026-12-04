@@ -12,6 +12,8 @@ Toda la nube del proyecto se crea desde aquí. Nada se crea a mano en la consola
 | `obtener-api-key.ps1` / `.sh` | Imprime el valor de una API key para copiarla al `.env`. |
 | `probar-fase2.ps1` | Verifica la Fase 2 contra un stack desplegado. |
 | `probar-fase3.sh` | Verifica la Fase 3 contra un stack desplegado. |
+| `subir-imagen.ps1` / `.sh` | Construye la imagen de la Lambda `inferir_nube` y la sube al ECR (Fase 6). |
+| `probar-fase6.sh` | Verifica la Fase 6 contra un stack desplegado. |
 
 ## Antes de empezar
 
@@ -82,7 +84,7 @@ El rol de GitHub solo puede crear recursos cuyo nombre empiece por `fogcv-dev-` 
 - El código de una Lambda se indica con una ruta relativa a la plantilla, por ejemplo `Code: ../cloud_aws/procesar_eventos/`. `desplegar` la empaqueta y la sube al bucket de artefactos.
 - Antes de abrir el PR, corre `cfn-lint infra/*.yaml` (está en `requirements-dev.txt`).
 - **API Gateway no se vuelve a desplegar sola.** Si agregas o cambias rutas, métodos o respuestas, sube el número del recurso `ApiDespliegueV1` (→ `ApiDespliegueV2`) y su referencia en `ApiEtapa`. Si no, CloudFormation actualiza los métodos pero la etapa sigue sirviendo la versión anterior.
-- **Plan de uso `lectura`:** al crear una ruta de escritura nueva (por ejemplo `POST /snapshots/url` en la Fase 3), agrégala en su `Throttle` con límite 0.
+- **Plan de uso `lectura`:** al crear una ruta de escritura nueva (por ejemplo `POST /snapshots/url` en la Fase 3), agrégala en su `Throttle` con límite 0. Ojo: ese `Throttle` tiene dos ramas (con y sin `POST /infer`), y la ruta nueva va en las dos.
 
 ## API keys
 
@@ -119,3 +121,35 @@ bash infra/probar-fase3.sh dev
 Revisa `GET /events` (orden, filtro por `label`, `400` con `limit=abc`, `403` sin key), los `OPTIONS` de CORS, `GET /nodes` y el `429` de `POST /snapshots/url` con la key `lectura`. Luego pide una URL a `snapshot_url`, sube una foto de prueba, manda un evento con su `s3_key` y comprueba que `GET /events` lo devuelve con una `foto_url` que descarga la misma foto. Al final imprime esa `foto_url` para abrirla en el navegador (vale 5 minutos). Para probar con otra foto: `FOTO=ruta/foto.jpg bash infra/probar-fase3.sh dev`.
 
 Deja en la tabla un evento con `device_id` = `prueba-fase3` y su foto en el bucket (se borran solos a los 30 días).
+
+## Imagen de `inferir_nube` (Fase 6)
+
+La Lambda `inferir_nube` es una imagen de contenedor en el ECR `fogcv-inferir-nube` del bootstrap. Se crea solo si el parámetro `EtiquetaInferirNube` tiene valor; vacío, el stack se despliega sin ella ni `POST /infer`.
+
+Para cambiar la imagen, en este orden:
+
+1. Haz commit de los cambios de `cloud_aws/inferir_nube/` y corre el script (necesita Docker; funciona en AWS CloudShell):
+   ```bash
+   bash infra/subir-imagen.sh        # Git Bash, Linux, macOS o CloudShell
+   ```
+   ```powershell
+   .\infra\subir-imagen.ps1           # PowerShell con Docker Desktop
+   ```
+   Construye la imagen, la etiqueta con el commit actual (`git rev-parse --short HEAD`), la sube y al final imprime la línea para el paso 2. Si esa etiqueta ya está en ECR, no la vuelve a subir.
+2. Pon esa línea (`"EtiquetaInferirNube=<commit>"`) en `infra/parametros/dev.json`.
+3. Abre el PR. Al fusionarse, el despliegue automático de `dev` usa esa etiqueta.
+
+Notas:
+
+- El ECR conserva solo las **3 imágenes más recientes**. La etiqueta de `dev.json` debe ser una de ellas: si se borra, el siguiente despliegue falla al no encontrar la imagen.
+- Si en un stack ya creado `EtiquetaInferirNube` pasa de vacía a tener valor, sube también `ApiDespliegueV<n>` (ver arriba): `POST /infer` aparece en ese momento y la etapa no la sirve hasta que se vuelve a desplegar la API. Cambiar solo la etiqueta, con la función ya creada, no lo necesita.
+- `prod.json` no tiene la etiqueta: se agrega en la Fase 10.
+
+## Probar la Fase 6
+
+```bash
+bash infra/probar-fase6.sh dev              # usa bus.jpg (lo descarga de los assets de ultralytics)
+bash infra/probar-fase6.sh dev foto.jpg     # con otra imagen
+```
+
+Manda la imagen a `POST /infer` y comprueba que devuelve las mismas clases que el fog (4 `person` y 1 `bus` con `bus.jpg`), `200` con las keys `fog` y `lectura`, `403` sin key y `400` con un cuerpo que no es un JPEG. Luego mide 10 peticiones en caliente y muestra los arranques en frío de la última hora según CloudWatch (`Init Duration`).
