@@ -51,7 +51,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
-| 6 — Línea base en la nube | ✅ | Jhonatan | |    |
+| 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
 | 7 — App Android | ⬜ | | |    |
 | 8 — Panel web | ⬜ | | |    |
 | 9 — Experimentos | ⬜ | | |    |
