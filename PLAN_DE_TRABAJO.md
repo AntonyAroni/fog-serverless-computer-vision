@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 7 — App Android (por empezar) |
-| **Responsable** | _(por asignar)_ |
+| **Fase en curso** | Fase 7 — App Android (implementada; pendiente prueba en 2 celulares) |
+| **Responsable** | Antony |
 | **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -52,7 +52,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
-| 7 — App Android | ⬜ | | |    |
+| 7 — App Android | 🟨 | Antony | |    |
 | 8 — Panel web | ⬜ | | |    |
 | 9 — Experimentos | ⬜ | | |    |
 | 10 — Cierre y demo | ⬜ | | |    |
@@ -674,26 +674,26 @@ Carpeta: `edge_android/`
 
 **Base**
 
-- [ ] Agregar el Gradle wrapper al repo, para compilar desde la terminal y en el CI
-- [ ] Sacar del código la URL de la API y la key `lectura`: `local.properties` → `BuildConfig` (con `buildFeatures { buildConfig = true }`)
-- [ ] Corregir:
+- [x] Agregar el Gradle wrapper al repo, para compilar desde la terminal y en el CI
+- [x] Sacar del código la URL de la API y la key `lectura`: `local.properties` → `BuildConfig` (con `buildFeatures { buildConfig = true }`)
+- [x] Corregir:
   - `deviceId` configurable;
   - que el FPS del README coincida con el código;
   - leer la URL y actualizar las cajas solo en el hilo principal.
-- [ ] Medir el tiempo de ida y vuelta celular → fog → celular y mostrarlo (lo usa el Experimento 2)
+- [x] Medir el tiempo de ida y vuelta celular → fog → celular y mostrarlo (lo usa el Experimento 2)
 
 **Pantallas**
 
-- [ ] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas y Ajustes
-- [ ] **Cámara:** lo actual + estado del nodo (conectado, latencia) + botón de captura manual
-- [ ] **Historial:** `GET /events?device_id=` con la foto (`foto_url`) y filtros por fecha y clase
-- [ ] **Alertas:** `GET /events?alert=1`, consultado cada pocos segundos mientras la app está abierta
-- [ ] **Ajustes:** `device_id`, nodo fog, FPS y calidad JPEG, guardados con DataStore
+- [x] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas y Ajustes
+- [x] **Cámara:** lo actual + estado del nodo (conectado, latencia) + botón de captura manual
+- [x] **Historial:** `GET /events?device_id=` con la foto (`foto_url`) y filtros por fecha y clase
+- [x] **Alertas:** `GET /events?alert=1`, consultado cada pocos segundos mientras la app está abierta
+- [x] **Ajustes:** `device_id`, nodo fog, FPS y calidad JPEG, guardados con DataStore
 
 **Conexión**
 
-- [ ] Descubrir el nodo por mDNS (`NsdManager`); escribir la IP a mano solo si falla
-- [ ] **Modo sin fog:** si el nodo no responde, avisar y enviar los frames a `POST /infer` de la nube (Fase 6)
+- [x] Descubrir el nodo por mDNS (`NsdManager`); escribir la IP a mano solo si falla
+- [x] **Modo sin fog:** si el nodo no responde, avisar y enviar los frames a `POST /infer` de la nube (Fase 6)
 - [ ] Probar en al menos 2 celulares distintos
 
 **Hecho cuando:**
