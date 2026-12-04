@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 3 — Consultas y fotos |
-| **Responsable** | Jhonatan |
+| **Fase en curso** | Fase 4 — Nodo fog robusto (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -48,7 +48,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 0 — Preparación de la cuenta y el repo | ✅ | Yamil | |    |
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
 | 2 — Recepción de eventos | ✅ | Diego | | #6 |
-| 3 — Consultas y fotos | 🟨 | Jhonatan | |    |
+| 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ⬜ | | |    |
 | 5 — Migración y baja del prototipo | ⬜ | | |    |
 | 6 — Línea base en la nube | ⬜ | | |    |
