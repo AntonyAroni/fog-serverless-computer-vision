@@ -8,9 +8,6 @@ line-length = 120
 src = [".", "fog_gateway", "cloud_aws"]
 extend-exclude = [
     "edge_android",
-    # Código del prototipo desplegado a mano: se deja igual a lo que corre en AWS
-    # y se borra en la Fase 5 del plan.
-    "cloud_aws/lambda_function.py",
 ]
 
 [tool.ruff.lint]

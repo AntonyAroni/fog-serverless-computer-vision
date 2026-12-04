@@ -582,15 +582,15 @@ Carpeta: `fog_gateway/`
 
 **Requisitos:** Fase 4 (el fog ya envía a la API nueva).
 
-- [ ] Prueba de punta a punta celular → fog → API nueva → DynamoDB
-- [ ] Confirmar que los eventos del prototipo ya están exportados (Fase 0)
+- [x] Prueba de punta a punta celular → fog → API nueva → DynamoDB
+- [x] Confirmar que los eventos del prototipo ya están exportados (Fase 0)
 - [ ] Borrar los recursos creados a mano:
   - la API `fog-serverless-api`
   - la Lambda `fog-events-handler`
   - el rol `fog-events-handler-role-*` y su política
   - la tabla `fog_detections`
   - el log group `/aws/lambda/fog-events-handler`
-- [ ] Borrar `cloud_aws/lambda_function.py` y actualizar `cloud_aws/README.md`
+- [x] Borrar `cloud_aws/lambda_function.py` y actualizar `cloud_aws/README.md`
 
 **Hecho cuando:** la URL antigua ya no responde y no queda en la cuenta ningún recurso del prototipo.
 
