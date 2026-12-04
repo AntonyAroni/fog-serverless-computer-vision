@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 6 — Línea base en la nube (en curso) |
-| **Responsable** | Jhonatan |
+| **Fase en curso** | Fase 7 — App Android (por empezar) |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -51,7 +51,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
-| 6 — Línea base en la nube | 🟨 | Jhonatan | |    |
+| 6 — Línea base en la nube | ✅ | Jhonatan | |    |
 | 7 — App Android | ⬜ | | |    |
 | 8 — Panel web | ⬜ | | |    |
 | 9 — Experimentos | ⬜ | | |    |
@@ -622,21 +622,45 @@ Carpeta: `fog_gateway/`
 
 Carpeta: `cloud_aws/inferir_nube/`
 
-- [ ] `Dockerfile` con YOLOv8n en ONNX y `onnxruntime`. Devuelve lo mismo que el `/infer` del fog
-- [ ] Script `infra/subir-imagen.ps1` / `.sh`: construye la imagen, la etiqueta con el commit actual (`git rev-parse --short HEAD`) y la sube al ECR del bootstrap
-- [ ] En la plantilla, parámetro `EtiquetaInferirNube`, vacío por defecto. Si está vacío, la función no se crea (condición de CloudFormation), así `dev` se sigue desplegando aunque todavía no exista la imagen
-- [ ] La función: imagen de contenedor, 2048 MB y timeout 30 s
-- [ ] Orden al cambiar la imagen:
+- [x] `Dockerfile` con YOLOv8n en ONNX y `onnxruntime`. Devuelve lo mismo que el `/infer` del fog
+- [x] Script `infra/subir-imagen.ps1` / `.sh`: construye la imagen, la etiqueta con el commit actual (`git rev-parse --short HEAD`) y la sube al ECR del bootstrap
+- [x] En la plantilla, parámetro `EtiquetaInferirNube`, vacío por defecto. Si está vacío, la función no se crea (condición de CloudFormation), así `dev` se sigue desplegando aunque todavía no exista la imagen
+- [x] La función: imagen de contenedor, 2048 MB y timeout 30 s
+- [x] Orden al cambiar la imagen:
   1. correr `subir-imagen`;
   2. poner la etiqueta nueva en `infra/parametros/dev.json`;
   3. abrir el PR; al fusionarse, el despliegue automático usa esa etiqueta.
-- [ ] Ruta `POST /infer` en la API: recibe el JPEG binario (`image/jpeg` registrado como tipo binario) y exige API key
+- [x] Ruta `POST /infer` en la API: recibe el JPEG binario (`image/jpeg` registrado como tipo binario) y exige API key
 - [ ] Opcional: guardar cada frame como evento, para que el costo de "solo nube" del Experimento 1 incluya también la escritura
-- [ ] Medir y anotar el arranque en frío; el Experimento 2 lo reporta aparte
+- [x] Medir y anotar el arranque en frío; el Experimento 2 lo reporta aparte
 
 **Hecho cuando:** un `curl` con un JPEG a `POST /infer` devuelve las mismas clases que el fog para la misma imagen (por ejemplo, `bus.jpg`), y el tiempo de respuesta en caliente queda anotado.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Cierre del 04/12/2026 (Jhonatan), rama `feature/cloud-inferir-nube`:*
+
+- **Código:**
+  - `cloud_aws/inferir_nube/`: `app.py` (handler, `inferir_nube.app.handler`), `yolo_onnx.py` y `Dockerfile`. La imagen solo lleva `onnxruntime`, OpenCV y numpy (861 MB). Torch y ultralytics se usan en la primera etapa del `Dockerfile` para exportar el modelo, como hace el fog, y no quedan en la imagen.
+  - `yolo_onnx.py` replica el pre y posproceso de ultralytics: letterbox 640, umbral 0,25, NMS por clase con IoU 0,7. Con `bus.jpg` y `zidane.jpg` da las mismas clases, confianzas y cajas que `YOLO("yolov8n.onnx").predict()`.
+  - En `infra/template.yaml`: el parámetro `EtiquetaInferirNube` (vacío por defecto) y la condición `HayInferirNube`, de la que dependen la Lambda, su rol, su log group de 7 días, `POST /infer` y su permiso. `image/jpeg` queda como tipo binario de la API y `ApiDespliegueV2` pasó a `ApiDespliegueV3`.
+  - La key `lectura` puede usar `POST /infer` con un límite de 5 peticiones/s (picos de 10), porque la app la necesita en modo sin fog. El resto de sus límites sigue igual.
+  - `infra/subir-imagen.sh` / `.ps1`, `infra/probar-fase6.sh`, el contrato en [`docs/api.md`](docs/api.md) y la explicación en `infra/README.md` y `cloud_aws/README.md`.
+- **Respuesta de `POST /infer`:** los campos de `docs/api.md` (`detections`, `counts`, `frame_width`, `frame_height`, `latency_ms`) más `device_id` y `arranque_en_frio`. La primera respuesta de cada contenedor trae además `carga_modelo_ms`.
+- **Tests:** 119 en total (19 nuevos en `test_inferir_nube.py`): pre y posproceso con salidas sintéticas, el handler con un detector falso y que la plantilla deje todo lo de esta fase bajo la condición. `requirements-dev.txt` agrega `numpy` y `opencv-python-headless`.
+- **Imagen:** `8a9a293`, subida con `bash infra/subir-imagen.sh` desde AWS CloudShell. La etiqueta está en `infra/parametros/dev.json`.
+- **Despliegue:** `fogcv-dev` actualizado con `bash infra/desplegar.sh dev` desde la rama, con el usuario IAM `Jonathan` desde CloudShell (`UPDATE_COMPLETE`, se conservó la suscripción de correo).
+- **Verificación** con `bash infra/probar-fase6.sh dev`, **8 de 8 en verde**: `bus.jpg` devuelve `{"bus": 1, "person": 4}`, igual que el fog; `200` con las keys `fog` y `lectura`; `403` sin key; `400` con un cuerpo que no es una imagen y con `Content-Type: application/json`. `bash infra/probar-fase3.sh dev` siguió en verde después del despliegue y la DLQ quedó en 0.
+- **Tiempos** (desde CloudShell, misma región, con `bus.jpg` de 810×1080):
+  - **En caliente:** respuesta completa con mediana de 215–240 ms (de 204 a 270 ms). La inferencia dentro de la Lambda (`latency_ms`) tiene una mediana de 163–183 ms: en el fog con GPU es de 56 ms (Fase 5) y en una CPU local, de unos 85 ms.
+  - **Arranque en frío** (contenedor nuevo): fase de inicio de 0,9 a 1,2 s, de los que 0,40–0,45 s son la carga del modelo. La primera respuesta completa tarda de 1,75 a 1,95 s. Memoria usada: 207 MB de 2048.
+  - **Primer arranque tras subir una imagen nueva:** la fase de inicio superó el límite de 10 s de Lambda (AWS todavía no tenía la imagen en caché) y la petición tardó 8,6 s más. Para el Experimento 2: después de cada despliegue, mandar una petición de calentamiento antes de medir y no contarla.
+- **Problemas conocidos:**
+  - Justo después de desplegar, la primera petición con la key `fog` recibió `403`: el plan de uso tarda unos segundos en aplicarse a la etapa nueva. A los pocos segundos responde `200`.
+  - Construir la imagen necesita unos 6 GB libres de disco (torch, solo para exportar el modelo). En CloudShell, si falla con *no space left on device*, liberar espacio con `docker system prune -af` y volver a correr el script.
+- **Cuota de Lambda:** el aumento pedido en la Fase 0 ya está aprobado: la cuenta admite 1000 ejecuciones simultáneas (visto en Service Quotas el 04/12/2026).
+- **No se hizo el paso opcional** de guardar cada frame como evento. Si el Experimento 1 lo necesita, se agrega en la Fase 9.
+- **Datos de prueba:** ninguno nuevo en la tabla: `POST /infer` no escribe. `probar-fase3.sh` dejó otro evento `prueba-fase3` (se borra solo a los 30 días).
 
 ---
 
