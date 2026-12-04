@@ -2,7 +2,8 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   fogcv - stack de la aplicacion (dev o prod): tablas de eventos y nodos, cola de eventos
   con su DLQ, alertas por SNS, buckets de fotos y del panel, REST API con API keys
-  y las Lambdas procesar_eventos (Fase 2), consultas y snapshot_url (Fase 3).
+  y las Lambdas procesar_eventos (Fase 2), consultas y snapshot_url (Fase 3), e inferir_nube
+  (Fase 6, solo si EtiquetaInferirNube tiene valor).
   Se despliega con infra/desplegar.ps1 <env> (o .sh), y en dev tambien desde GitHub Actions.
 
 Parameters:
@@ -22,10 +23,19 @@ Parameters:
     Default: 30
     MinValue: 1
     Description: Dias que se guardan las fotos antes de borrarse
+  EtiquetaInferirNube:
+    Type: String
+    Default: ""
+    AllowedPattern: ^$|^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$
+    ConstraintDescription: etiqueta de imagen de ECR (el commit corto que imprime infra/subir-imagen) o vacio
+    Description: >-
+      Etiqueta de la imagen de fogcv-inferir-nube en ECR (Fase 6). Vacio = no se crean la Lambda
+      inferir_nube ni POST /infer, asi el stack se despliega aunque todavia no exista la imagen
 
 Conditions:
   EsProd: !Equals [!Ref Env, prod]
   HayCorreo: !Not [!Equals [!Ref CorreoAlertas, ""]]
+  HayInferirNube: !Not [!Equals [!Ref EtiquetaInferirNube, ""]]
 
 Resources:
   # ---------- Datos ----------
@@ -221,6 +231,8 @@ Resources:
       Name: !Sub fogcv-${Env}-api
       Description: API de fogcv (contrato en docs/api.md)
       ApiKeySourceType: HEADER
+      # POST /infer (Fase 6) recibe el JPEG binario: API Gateway se lo pasa a la Lambda en base64.
+      BinaryMediaTypes: [image/jpeg]
       EndpointConfiguration:
         Types: [REGIONAL]
 
@@ -506,10 +518,38 @@ Resources:
         IntegrationHttpMethod: POST
         Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SnapshotUrlFuncion.Arn}/invocations
 
+  # ---------- Inferencia en la nube (Fase 6) ----------
+
+  InferirRecurso:
+    Type: AWS::ApiGateway::Resource
+    Condition: HayInferirNube
+    Properties:
+      RestApiId: !Ref Api
+      ParentId: !GetAtt Api.RootResourceId
+      PathPart: infer
+
+  # Cuerpo: JPEG binario (Content-Type: image/jpeg). Sin validador: el modelo JSON no aplica a una imagen,
+  # la Lambda responde 400 si no puede decodificarla.
+  PostInferirMetodo:
+    Type: AWS::ApiGateway::Method
+    Condition: HayInferirNube
+    Properties:
+      RestApiId: !Ref Api
+      ResourceId: !Ref InferirRecurso
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${InferirNubeFuncion.Arn}/invocations
+
   # IMPORTANTE: CloudFormation no vuelve a desplegar la API cuando cambian sus metodos.
   # Al agregar o cambiar rutas (Fase 3 en adelante), sube el numero del nombre logico
   # (ApiDespliegueV1 -> ApiDespliegueV2) y su referencia en ApiEtapa.
-  ApiDespliegueV2:
+  # Tambien hay que subirlo si EtiquetaInferirNube pasa de vacia a tener valor en un stack ya creado:
+  # POST /infer aparece en ese momento y el despliegue viejo no la incluye.
+  ApiDespliegueV3:
     Type: AWS::ApiGateway::Deployment
     DependsOn:
       - PostEventosMetodo
@@ -521,16 +561,20 @@ Resources:
       - PostSnapshotUrlMetodo
       - Errores4xxRespuesta
       - Errores5xxRespuesta
+    # DependsOn no admite recursos con condicion: la referencia aqui crea la dependencia con POST /infer
+    # solo cuando existe.
+    Metadata:
+      DependeDe: !If [HayInferirNube, !Ref PostInferirMetodo, !Ref AWS::NoValue]
     Properties:
       RestApiId: !Ref Api
-      Description: Fase 3 - GET /events, GET /nodes y POST /snapshots/url
+      Description: Fase 6 - POST /infer (si hay imagen), con image/jpeg como tipo binario
 
   ApiEtapa:
     Type: AWS::ApiGateway::Stage
     Properties:
       RestApiId: !Ref Api
       StageName: !Ref Env
-      DeploymentId: !Ref ApiDespliegueV2
+      DeploymentId: !Ref ApiDespliegueV3
       MethodSettings:
         # Techo para toda la etapa; cada plan de uso tiene ademas su propio limite.
         - ResourcePath: /*
@@ -580,13 +624,25 @@ Resources:
         - ApiId: !Ref Api
           Stage: !Ref ApiEtapa
           # Limite 0 en las rutas de escritura: con la key `lectura` responden 429.
-          Throttle:
-            /events/POST:
-              RateLimit: 0
-              BurstLimit: 0
-            /snapshots/url/POST:
-              RateLimit: 0
-              BurstLimit: 0
+          # POST /infer no escribe y la usa la app en modo sin fog, pero cada llamada es una Lambda
+          # de 2 GB: con esta key se permite con un limite bajo (Fase 6).
+          Throttle: !If
+            - HayInferirNube
+            - /events/POST:
+                RateLimit: 0
+                BurstLimit: 0
+              /snapshots/url/POST:
+                RateLimit: 0
+                BurstLimit: 0
+              /infer/POST:
+                RateLimit: 5
+                BurstLimit: 10
+            - /events/POST:
+                RateLimit: 0
+                BurstLimit: 0
+              /snapshots/url/POST:
+                RateLimit: 0
+                BurstLimit: 0
       Throttle:
         RateLimit: 10
         BurstLimit: 20
@@ -826,6 +882,68 @@ Resources:
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/snapshots/url
 
+  # ---------- Lambda inferir_nube (Fase 6) ----------
+  # Solo linea base (D5): para los experimentos "fog vs nube" y el modo sin fog de la app.
+  # La imagen se construye y se sube con infra/subir-imagen; su etiqueta va en EtiquetaInferirNube.
+
+  InferirNubeLogs:
+    Type: AWS::Logs::LogGroup
+    Condition: HayInferirNube
+    Properties:
+      LogGroupName: !Sub /aws/lambda/fogcv-${Env}-inferir-nube
+      RetentionInDays: 7
+
+  InferirNubeRol:
+    Type: AWS::IAM::Role
+    Condition: HayInferirNube
+    Properties:
+      Description: inferir_nube solo escribe sus logs (el modelo va dentro de la imagen)
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: inferir-nube
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt InferirNubeLogs.Arn
+
+  InferirNubeFuncion:
+    Type: AWS::Lambda::Function
+    Condition: HayInferirNube
+    DependsOn: InferirNubeLogs
+    Properties:
+      FunctionName: !Sub fogcv-${Env}-inferir-nube
+      Description: POST /infer (YOLOv8n en ONNX, linea base en la nube)
+      PackageType: Image
+      Code:
+        ImageUri: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.${AWS::URLSuffix}/fogcv-inferir-nube:${EtiquetaInferirNube}
+      Architectures: [x86_64]
+      MemorySize: 2048
+      Timeout: 30
+      Role: !GetAtt InferirNubeRol.Arn
+      Environment:
+        Variables:
+          # El mismo umbral que el fog (fog_gateway/config.py), para que den las mismas detecciones.
+          CONF_THRESHOLD: "0.25"
+
+  InferirNubePermiso:
+    Type: AWS::Lambda::Permission
+    Condition: HayInferirNube
+    Properties:
+      FunctionName: !Ref InferirNubeFuncion
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/infer
+
 Outputs:
   EventosTabla:
     Value: !Ref EventosTabla
@@ -870,3 +988,10 @@ Outputs:
     Value: !Ref ConsultasFuncion
   SnapshotUrlFuncion:
     Value: !Ref SnapshotUrlFuncion
+  InferirNubeFuncion:
+    Condition: HayInferirNube
+    Value: !Ref InferirNubeFuncion
+  ApiInferirUrl:
+    Condition: HayInferirNube
+    Description: POST /infer (Fase 6). Recibe un JPEG con Content-Type image/jpeg
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${ApiEtapa}/infer

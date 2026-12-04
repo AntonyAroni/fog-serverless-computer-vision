@@ -1,0 +1,5 @@
+# Dependencias de la imagen de la Lambda inferir_nube (sin torch ni ultralytics: ver yolo_onnx.py).
+# Mismas versiones que fog_gateway/requirements.txt, para que la nube y el fog den lo mismo.
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+numpy==2.5.5

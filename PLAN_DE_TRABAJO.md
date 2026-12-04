@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 6 — Línea base en la nube (por empezar) |
-| **Responsable** | _(por asignar)_ |
+| **Fase en curso** | Fase 6 — Línea base en la nube (en curso) |
+| **Responsable** | Jhonatan |
 | **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -51,7 +51,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
-| 6 — Línea base en la nube | ⬜ | | |    |
+| 6 — Línea base en la nube | 🟨 | Jhonatan | |    |
 | 7 — App Android | ⬜ | | |    |
 | 8 — Panel web | ⬜ | | |    |
 | 9 — Experimentos | ⬜ | | |    |
