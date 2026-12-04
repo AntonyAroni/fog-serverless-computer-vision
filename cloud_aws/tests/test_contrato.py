@@ -25,12 +25,16 @@ def _ignorar_etiqueta(loader, _sufijo, nodo):
 _CargadorCfn.add_multi_constructor("!", _ignorar_etiqueta)
 
 
-@pytest.fixture(scope="module")
-def validador():
+def _modelo(recurso):
     plantilla = yaml.load((RAIZ / "infra" / "template.yaml").read_text(encoding="utf-8"), Loader=_CargadorCfn)
-    esquema = plantilla["Resources"]["EventoModelo"]["Properties"]["Schema"]
+    esquema = plantilla["Resources"][recurso]["Properties"]["Schema"]
     Draft4Validator.check_schema(esquema)
     return Draft4Validator(esquema)
+
+
+@pytest.fixture(scope="module")
+def validador():
+    return _modelo("EventoModelo")
 
 
 def _ejemplo(nombre):
@@ -63,3 +67,30 @@ def test_modelo_exige_campos_obligatorios(validador, campo):
     evento = _ejemplo("evento.json")
     del evento[campo]
     assert list(validador.iter_errors(evento)) != []
+
+
+# ---------- POST /snapshots/url (Fase 3) ----------
+
+
+@pytest.fixture(scope="module")
+def validador_snapshot():
+    return _modelo("SnapshotUrlModelo")
+
+
+def test_modelo_snapshot_acepta_lo_que_acepta_la_lambda(validador_snapshot):
+    cuerpo = {"device_id": "cam-aqp-01", "timestamp": "2026-12-02T21:15:03.120Z"}
+    assert list(validador_snapshot.iter_errors(cuerpo)) == []
+
+
+@pytest.mark.parametrize(
+    "cuerpo",
+    [
+        {"device_id": "../otra", "timestamp": "2026-12-02T21:15:03.120Z"},
+        {"device_id": "cam/01", "timestamp": "2026-12-02T21:15:03.120Z"},
+        {"device_id": "cam-01", "timestamp": "2026-12-02 21:15:03"},
+        {"device_id": "cam-01"},
+        {"device_id": "cam-01", "timestamp": "2026-12-02T21:15:03.120Z", "extra": 1},
+    ],
+)
+def test_modelo_snapshot_rechaza_cuerpos_invalidos(validador_snapshot, cuerpo):
+    assert list(validador_snapshot.iter_errors(cuerpo)) != []

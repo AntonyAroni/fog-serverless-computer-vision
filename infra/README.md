@@ -9,6 +9,9 @@ Toda la nube del proyecto se crea desde aquí. Nada se crea a mano en la consola
 | `parametros/<ambiente>.json` | Parámetros que no son secretos, como lista de `"Clave=Valor"`. |
 | `desplegar.ps1` / `.sh` | Crea o actualiza un stack. |
 | `destruir.ps1` / `.sh` | Vacía los buckets y borra un stack. |
+| `obtener-api-key.ps1` / `.sh` | Imprime el valor de una API key para copiarla al `.env`. |
+| `probar-fase2.ps1` | Verifica la Fase 2 contra un stack desplegado. |
+| `probar-fase3.sh` | Verifica la Fase 3 contra un stack desplegado. |
 
 ## Antes de empezar
 
@@ -104,3 +107,15 @@ Con el stack desplegado:
 ```
 
 Revisa los códigos de `POST /events` (202, 403, 400 y 429), que los eventos lleguen a la tabla, que la alerta quede marcada y que la DLQ esté vacía. El correo de la alerta se revisa a mano.
+
+## Probar la Fase 3
+
+Con el stack desplegado (necesita `curl` y `python3`; en Windows, desde Git Bash):
+
+```bash
+bash infra/probar-fase3.sh dev
+```
+
+Revisa `GET /events` (orden, filtro por `label`, `400` con `limit=abc`, `403` sin key), los `OPTIONS` de CORS, `GET /nodes` y el `429` de `POST /snapshots/url` con la key `lectura`. Luego pide una URL a `snapshot_url`, sube una foto de prueba, manda un evento con su `s3_key` y comprueba que `GET /events` lo devuelve con una `foto_url` que descarga la misma foto. Al final imprime esa `foto_url` para abrirla en el navegador (vale 5 minutos). Para probar con otra foto: `FOTO=ruta/foto.jpg bash infra/probar-fase3.sh dev`.
+
+Deja en la tabla un evento con `device_id` = `prueba-fase3` y su foto en el bucket (se borran solos a los 30 días).
