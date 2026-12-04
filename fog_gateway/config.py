@@ -1,4 +1,6 @@
 import os
+import re
+import socket
 from pathlib import Path
 
 try:
@@ -22,7 +24,9 @@ _default_snapshots = (
 AWS_SNAPSHOTS_URL = os.environ.get("AWS_SNAPSHOTS_URL", _default_snapshots).strip()
 AWS_API_KEY = os.environ.get("AWS_API_KEY", "").strip()
 
-FOG_NODE_ID = os.environ.get("FOG_NODE_ID", "fog-01").strip() or "fog-01"
+# Sin FOG_NODE_ID, el nombre sale del equipo: dos laptops sin configurar no se confunden en GET /nodes.
+_HOST_ID = re.sub(r"[^A-Za-z0-9_-]", "-", socket.gethostname().lower())[:58] or "nodo"
+FOG_NODE_ID = os.environ.get("FOG_NODE_ID", "").strip() or f"fog-{_HOST_ID}"
 MODEL_PATH = os.environ.get("MODEL_PATH", "yolov8n.pt").strip()
 CONF_THRESHOLD = float(os.environ.get("CONF_THRESHOLD", "0.25"))
 LOW_CONF_MAX = float(os.environ.get("LOW_CONF_MAX", "0.70"))

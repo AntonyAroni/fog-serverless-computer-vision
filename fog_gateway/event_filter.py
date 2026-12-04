@@ -1,6 +1,6 @@
 import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from dataclasses import dataclass, field
 
 from config import DEBOUNCE_SECONDS, FORWARD_ALL, HEARTBEAT_SECONDS, LOW_CONF_MAX, STABILITY_FRAMES
@@ -12,6 +12,9 @@ class DeviceState:
     last_sent_ts: float = 0.0
     candidate_counts: dict[str, int] | None = None
     candidate_streak: int = 0
+
+
+FPS_WINDOW_SECONDS = 10.0
 
 
 class FogEventFilter:
@@ -34,6 +37,8 @@ class FogEventFilter:
         self._lock = threading.Lock()
         self._states: dict[str, DeviceState] = {}
         self._start_ts = time.monotonic()
+        # Momentos de los frames de los ultimos FPS_WINDOW_SECONDS, para el fps actual del latido.
+        self._frame_times: deque[float] = deque()
 
         self.recibidos = 0
         self.enviados = 0
@@ -43,11 +48,26 @@ class FogEventFilter:
         self.bytes_to_cloud = 0
         self.total_fog_latency_ms = 0.0
 
-    def record_frame(self, frame_bytes: int, fog_latency_ms: float) -> None:
+    def record_frame(self, frame_bytes: int, fog_latency_ms: float, now: float | None = None) -> None:
+        ts = time.monotonic() if now is None else now
         with self._lock:
+            self._frame_times.append(ts)
+            self._trim_frames(ts)
             self.recibidos += 1
             self.bytes_from_edge += frame_bytes
             self.total_fog_latency_ms += fog_latency_ms
+
+    def _trim_frames(self, ts: float) -> None:
+        while self._frame_times and ts - self._frame_times[0] > FPS_WINDOW_SECONDS:
+            self._frame_times.popleft()
+
+    def current_fps(self, now: float | None = None) -> float:
+        """Frames por segundo de los ultimos FPS_WINDOW_SECONDS (0 si la camara esta parada)."""
+        ts = time.monotonic() if now is None else now
+        with self._lock:
+            self._trim_frames(ts)
+            window = min(FPS_WINDOW_SECONDS, max(ts - self._start_ts, 0.001))
+            return round(len(self._frame_times) / window, 2)
 
     def record_sent(self, payload_bytes: int) -> None:
         with self._lock:
@@ -116,6 +136,7 @@ class FogEventFilter:
             return False, None, counts
 
     def snapshot_metrics(self, pendientes: int = 0, descartados_db: int | None = None) -> dict:
+        fps = self.current_fps()
         with self._lock:
             descartados = self.descartados if descartados_db is None else max(self.descartados, descartados_db)
             # Failed and discarded events do NOT count as avoided invocations
@@ -123,8 +144,6 @@ class FogEventFilter:
             avoided = max(self.recibidos - non_avoided, 0)
             avoided_pct = round((avoided / self.recibidos) * 100.0, 2) if self.recibidos else 0.0
             avg_latency = round(self.total_fog_latency_ms / self.recibidos, 2) if self.recibidos else 0.0
-            uptime_s = max(time.monotonic() - self._start_ts, 0.001)
-            fps = round(self.recibidos / uptime_s, 2)
             bw_reduction = (
                 round((1.0 - (self.bytes_to_cloud / self.bytes_from_edge)) * 100.0, 2)
                 if self.bytes_from_edge

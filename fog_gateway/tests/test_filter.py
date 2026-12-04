@@ -73,3 +73,13 @@ def test_failed_and_discarded_not_counted_as_avoided():
     assert m["descartados"] == 1
     assert m["pendientes"] == 1
     assert m["invocations_avoided_pct"] == 70.0
+
+
+def test_fps_is_current_window_not_lifetime_average():
+    flt = FogEventFilter()
+    flt._start_ts = 0.0
+    for i in range(30):  # 3 fps durante 10 s
+        flt.record_frame(1000, 10.0, now=i / 3)
+    assert 2.5 <= flt.current_fps(now=10.0) <= 3.1
+    # camara parada 30 s: el fps cae a 0, no se queda en un promedio historico
+    assert flt.current_fps(now=40.0) == 0.0

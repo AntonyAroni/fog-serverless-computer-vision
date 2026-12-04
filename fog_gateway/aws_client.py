@@ -1,5 +1,6 @@
 import json
 import logging
+import random
 import threading
 import time
 
@@ -10,6 +11,27 @@ from event_filter import FogEventFilter
 from queue_store import QueuedEvent, SqliteEventQueue, utc_now_iso
 
 logger = logging.getLogger("fog.aws_worker")
+
+# 403 (key mala o ausente) y 429 (limite del plan de uso) no son culpa del evento:
+# se pausa todo el envio y el evento no gasta un intento.
+PAUSE_ON_AUTH_OR_LIMIT_SECONDS = 60.0
+# Tras este numero de intentos fallidos, el evento se manda sin foto antes que perderlo.
+MAX_SNAPSHOT_ATTEMPTS = 3
+PAUSE_CODES = (403, 429)
+
+
+class _PauseSending(Exception):
+    """La API respondio 403 o 429: hay que pausar todo el envio."""
+
+    def __init__(self, status_code: int, where: str):
+        super().__init__(f"HTTP {status_code} en {where}")
+        self.status_code = status_code
+
+
+def _backoff(attempts: int) -> float:
+    """Backoff exponencial 2, 4, 8... hasta 60 s, con +-20 % de azar."""
+    base = min(float(2 ** min(attempts, 6)), 60.0)
+    return base * random.uniform(0.8, 1.2)
 
 
 class AwsQueueWorker:
@@ -40,6 +62,7 @@ class AwsQueueWorker:
         self._wake_event = threading.Event()
         self._thread: threading.Thread | None = None
         self._last_heartbeat_ts = 0.0
+        self.paused_until = 0.0
 
     def start(self) -> None:
         if self._thread is not None and self._thread.is_alive():
@@ -85,7 +108,8 @@ class AwsQueueWorker:
                 "latencia_media_ms": snap["avg_fog_latency_ms"],
             },
         }
-        self.queue.enqueue(hb_payload, thumbnail=None)
+        # Un solo latido pendiente: en un corte largo no se acumulan cientos.
+        self.queue.replace_heartbeat(hb_payload)
 
     def _upload_snapshot(self, event: QueuedEvent) -> str | None:
         if not event.thumbnail or not self.snapshots_url:
@@ -95,6 +119,8 @@ class AwsQueueWorker:
             "timestamp": event.payload["timestamp"],
         }
         resp = self._client.post(self.snapshots_url, json=req_body, headers=self._headers())
+        if resp.status_code in PAUSE_CODES:
+            raise _PauseSending(resp.status_code, "snapshots/url")
         if resp.status_code == 400:
             logger.warning("Snapshot URL rejected (400): %s", resp.text)
             return None
@@ -117,6 +143,8 @@ class AwsQueueWorker:
             return False
 
         ts = time.monotonic() if now is None else now
+        if ts < self.paused_until:
+            return False
         item = self.queue.peek_ready(ts)
         if item is None:
             return False
@@ -124,7 +152,14 @@ class AwsQueueWorker:
         payload = dict(item.payload)
         try:
             if item.thumbnail and "s3_key" not in payload:
-                s3_key = self._upload_snapshot(item)
+                try:
+                    s3_key = self._upload_snapshot(item)
+                except httpx.HTTPError as exc:
+                    if item.attempts + 1 < MAX_SNAPSHOT_ATTEMPTS:
+                        raise
+                    logger.warning("Foto del evento %s fallo %s veces (%s): se envia sin foto",
+                                   item.row_id, item.attempts + 1, exc)
+                    s3_key = None
                 if s3_key:
                     payload["s3_key"] = s3_key
 
@@ -142,21 +177,30 @@ class AwsQueueWorker:
                 logger.warning("Evento %s descartado (400): %s", item.row_id, resp.text)
                 return True
 
-            # 403, 429, 5xx -> pause and retry with exponential backoff
-            attempts = item.attempts + 1
-            delay = min(float(2 ** min(attempts, 6)), 60.0)
-            self.queue.reschedule(item.row_id, attempts, ts + delay)
+            if resp.status_code in PAUSE_CODES:
+                raise _PauseSending(resp.status_code, "events")
+
+            # 5xx u otro codigo: el evento reintenta con backoff exponencial
+            self._retry_later(item, ts, f"HTTP {resp.status_code}")
+            return True
+
+        except _PauseSending as exc:
+            self.paused_until = ts + PAUSE_ON_AUTH_OR_LIMIT_SECONDS
             self.event_filter.record_failed()
-            logger.warning("HTTP %s al enviar evento %s; reintento en %.1fs", resp.status_code, item.row_id, delay)
+            logger.warning("%s: envio pausado %.0f s (revisa AWS_API_KEY o el limite del plan de uso)",
+                           exc, PAUSE_ON_AUTH_OR_LIMIT_SECONDS)
             return True
 
         except httpx.HTTPError as exc:
-            attempts = item.attempts + 1
-            delay = min(float(2 ** min(attempts, 6)), 60.0)
-            self.queue.reschedule(item.row_id, attempts, ts + delay)
-            self.event_filter.record_failed()
-            logger.warning("Error de red al enviar evento %s (%s); reintento en %.1fs", item.row_id, exc, delay)
+            self._retry_later(item, ts, f"error de red ({exc})")
             return True
+
+    def _retry_later(self, item: QueuedEvent, ts: float, reason: str) -> None:
+        attempts = item.attempts + 1
+        delay = _backoff(attempts)
+        self.queue.reschedule(item.row_id, attempts, ts + delay)
+        self.event_filter.record_failed()
+        logger.warning("Evento %s: %s; reintento en %.1fs", item.row_id, reason, delay)
 
     def _run_loop(self) -> None:
         while not self._stop_event.is_set():
