@@ -12,3 +12,6 @@ PyYAML==6.0.3
 # Dependencias ligeras para tests del fog (sin torch/ultralytics en CI)
 httpx==0.29.0
 python-dotenv==1.2.4
+# Tests de la Lambda inferir_nube (Fase 6): pre y posproceso de YOLO sin el modelo
+numpy==2.5.5
+opencv-python-headless==5.1.0.95

@@ -17,7 +17,7 @@ Todas las rutas requieren el header `x-api-key`, salvo los `OPTIONS` de CORS.
 | `POST /snapshots/url` | Nodo fog | `fog` | Lambda `snapshot_url` | `200` `{url, s3_key}` · `400` inválido |
 | `GET /events` | App, panel | `lectura` | Lambda `consultas` | `200` lista · `400` parámetros inválidos |
 | `GET /nodes` | Panel | `lectura` | Lambda `consultas` | `200` lista |
-| `POST /infer` | App en modo sin fog, experimentos | `fog` o `lectura` | Lambda `inferir_nube` | `200` detecciones |
+| `POST /infer` | App en modo sin fog, experimentos | `fog` o `lectura` | Lambda `inferir_nube` | `200` detecciones · `400` no es un JPEG |
 
 ## Evento (`POST /events`)
 
@@ -135,8 +135,29 @@ curl -X PUT -H "Content-Type: image/jpeg" --data-binary @foto.jpg "<url>"
 
 ## Inferencia en la nube (`POST /infer`)
 
-Cuerpo: JPEG binario con `Content-Type: image/jpeg`. Parámetro: `device_id`. Responde lo mismo que el `/infer` del fog:
+Solo para la línea base (D5): los experimentos "fog vs nube" y la app en modo sin fog. Existe en un stack solo si se desplegó con una imagen (`EtiquetaInferirNube`, ver [`infra/README.md`](../infra/README.md#imagen-de-inferir_nube-fase-6)).
+
+- **Cuerpo:** el JPEG binario, con `Content-Type: image/jpeg`. Hasta unos 4,5 MB: Lambda recibe el cuerpo en base64 y su límite es 6 MB.
+- **Parámetro:** `device_id` (opcional, por defecto `edge-android-01`, como en el fog): de 1 a 64 caracteres entre letras, números y `. _ : -`.
+- **Keys:** `fog` o `lectura`. Con `lectura`, como máximo 5 peticiones/s (picos de 10): cada una es una Lambda de 2 GB.
+- **Respuestas:** `200` detecciones · `400` el cuerpo no es una imagen, llegó con otro `Content-Type` o el `device_id` es inválido · `403` sin key · `429` límite.
+
+Responde los mismos campos de detección que el `/infer` del fog, con las mismas clases y cajas para la misma imagen. `latency_ms` es el tiempo de inferencia dentro de la Lambda (sin la red), comparable con `fog_latency_ms` del fog:
 
 ```json
-{ "detections": [ { "label": "person", "confidence": 0.91, "bbox": [112.0, 40.5, 388.2, 470.0] } ], "counts": { "person": 1 }, "frame_width": 640, "frame_height": 480, "latency_ms": 180.5 }
+{
+  "device_id": "edge-android-01",
+  "detections": [ { "label": "person", "confidence": 0.8902, "bbox": [670.4, 380.6, 809.9, 879.7] } ],
+  "counts": { "person": 1 },
+  "frame_width": 810,
+  "frame_height": 1080,
+  "latency_ms": 85.2,
+  "arranque_en_frio": false
+}
+```
+
+`arranque_en_frio` es `true` en la primera respuesta de cada contenedor nuevo, que trae además `carga_modelo_ms` (lo que tardó en cargar el modelo). Sirve para separar los arranques en frío en el Experimento 2.
+
+```bash
+curl -X POST "<ApiUrl>/infer?device_id=cel-01" -H "x-api-key: <key>" -H "Content-Type: image/jpeg" --data-binary @bus.jpg
 ```
