@@ -1,4 +1,5 @@
 [
   "Env=dev",
-  "DiasSnapshots=30"
+  "DiasSnapshots=30",
+  "EtiquetaInferirNube=8a9a293"
 ]
