@@ -1,0 +1,21 @@
+# Docker sirve para correr el fog en Linux. En Windows y macOS, Docker Desktop no reenvía el mDNS a la red
+# local: ahí conviene correr el fog sin Docker (ver README) o escribir la IP de la laptop a mano en la app.
+services:
+  fog-gateway:
+    build: .
+    container_name: fogcv-gateway
+    env_file:
+      - ../.env
+    ports:
+      - "8000:8000"
+    volumes:
+      - fog_data:/app/data
+    environment:
+      - SQLITE_DB_PATH=/app/data/cola.db
+      # Dentro del contenedor el mDNS anunciaría la IP interna de Docker, que el celular no alcanza.
+      # En Linux se puede activar con `network_mode: host` y ENABLE_MDNS=1.
+      - ENABLE_MDNS=0
+    restart: unless-stopped
+
+volumes:
+  fog_data:

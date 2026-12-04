@@ -37,7 +37,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 4 — Nodo fog robusto (por empezar) |
+| **Fase en curso** | Fase 5 — Migración y baja del prototipo (por empezar) |
 | **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-03 |
 | **Bloqueos** | Ninguno |
@@ -49,7 +49,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 1 — Cimientos en AWS y CI/CD | ✅ | Yamil | | #3 |
 | 2 — Recepción de eventos | ✅ | Diego | | #6 |
 | 3 — Consultas y fotos | ✅ | Jhonatan | | #8 |
-| 4 — Nodo fog robusto | ⬜ | | |    |
+| 4 — Nodo fog robusto | ✅ | Antony | |    |
 | 5 — Migración y baja del prototipo | ⬜ | | |    |
 | 6 — Línea base en la nube | ⬜ | | |    |
 | 7 — App Android | ⬜ | | |    |
@@ -533,34 +533,37 @@ Carpeta: `fog_gateway/`
 
 **Servidor y envío**
 
-- [ ] Configuración solo desde `.env`, sin URLs por defecto en el código
-- [ ] Declarar `/infer` como `def` (FastAPI lo corre en otro hilo): la inferencia deja de bloquear el servidor
-- [ ] Cola persistente en SQLite (`cola.db`): `/infer` solo encola y responde. **Un único** proceso de fondo envía, con reintento y backoff exponencial. Si hubiera dos, se duplicarían y perderían eventos
-- [ ] Una respuesta `400` manda el evento a la tabla `descartados`. Con `403` o `429` se pausa y se reintenta, porque son errores de configuración o de límite, no del evento
-- [ ] Eventos con el formato de [`docs/api.md`](docs/api.md): `fog_node_id`, `timestamp` en UTC con `Z`, `counts` en la raíz y header `x-api-key`
-- [ ] Latido del nodo (`node_heartbeat`) cada 30 s, haya o no objetos, con sus métricas: FPS, eventos pendientes en la cola y latencia media
+- [x] Configuración solo desde `.env`, sin URLs por defecto en el código
+- [x] Declarar `/infer` como `def` (FastAPI lo corre en otro hilo): la inferencia deja de bloquear el servidor
+- [x] Cola persistente en SQLite (`cola.db`): `/infer` solo encola y responde. **Un único** proceso de fondo envía, con reintento y backoff exponencial. Si hubiera dos, se duplicarían y perderían eventos
+- [x] Una respuesta `400` manda el evento a la tabla `descartados`. Con `403` o `429` se pausa y se reintenta, porque son errores de configuración o de límite, no del evento
+- [x] Eventos con el formato de [`docs/api.md`](docs/api.md): `fog_node_id`, `timestamp` en UTC con `Z`, `counts` en la raíz y header `x-api-key`
+- [x] Latido del nodo (`node_heartbeat`) cada 30 s, haya o no objetos, con sus métricas: FPS, eventos pendientes en la cola y latencia media
 
 **Filtro**
 
-- [ ] Un cambio cuenta solo si se mantiene **3 frames seguidos**, incluido el paso a escena vacía (o usar `model.track()`)
-- [ ] Revisar `CONF_THRESHOLD` y `LOW_CONF_MAX` para que una escena quieta no mande un evento cada 4 s
-- [ ] Flag `FORWARD_ALL=1` que envía un evento por cada frame (para el Experimento 1)
+- [x] Un cambio cuenta solo si se mantiene **3 frames seguidos**, incluido el paso a escena vacía (o usar `model.track()`)
+- [x] Revisar `CONF_THRESHOLD` y `LOW_CONF_MAX` para que una escena quieta no mande un evento cada 4 s
+- [x] Flag `FORWARD_ALL=1` que envía un evento por cada frame (para el Experimento 1)
 
 **Fotos, métricas y despliegue**
 
-- [ ] Por cada evento: miniatura JPEG de 320 px como máximo, URL pedida a `/snapshots/url`, `PUT` a S3 y `s3_key` en el evento
-- [ ] `/metrics` separa recibidos, enviados, fallidos, pendientes y descartados. Los fallidos ya no cuentan como invocaciones evitadas
-- [ ] Anunciar el nodo por mDNS (`_fogcv._tcp`, con la librería `zeroconf`)
-- [ ] Usar GPU (CUDA) si existe; si no, el modelo exportado a ONNX en CPU
-- [ ] `Dockerfile` y `docker-compose.yml`; versiones fijas en `requirements.txt`
-- [ ] Tests unitarios del filtro y de la cola, sin cámara ni AWS. `test_local.py` pasa a `tests/` y lee su configuración del `.env`
+- [x] Por cada evento: miniatura JPEG de 320 px como máximo, URL pedida a `/snapshots/url`, `PUT` a S3 y `s3_key` en el evento
+- [x] `/metrics` separa recibidos, enviados, fallidos, pendientes y descartados. Los fallidos ya no cuentan como invocaciones evitadas
+- [x] Anunciar el nodo por mDNS (`_fogcv._tcp`, con la librería `zeroconf`)
+- [x] Usar GPU (CUDA) si existe; si no, el modelo exportado a ONNX en CPU
+- [x] `Dockerfile` y `docker-compose.yml`; versiones fijas en `requirements.txt`
+- [x] Tests unitarios del filtro y de la cola, sin cámara ni AWS. `test_local.py` pasa a `tests/` y lee su configuración del `.env`
 
 **Hecho cuando:**
 - con internet cortado 60 s no se pierde ningún evento: todos llegan a DynamoDB al volver la conexión;
 - una escena quieta no genera eventos aparte del latido;
 - dos laptops con distinto `FOG_NODE_ID` aparecen en `GET /nodes`.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+- Implementado en `fog_gateway/` (`config.py`, `detector.py`, `event_filter.py`, `queue_store.py`, `aws_client.py`, `mdns.py`, `main.py`, `Dockerfile`, `docker-compose.yml`, `requirements.txt`).
+- Verificación unitaria: `ruff check .` y `pytest fog_gateway/tests/` (`8/8` passing) con `test_filter.py` y `test_queue.py`.
+- Verificación end-to-end contra `fogcv-dev` (`us-east-1`): estabilidad 3 frames, miniatura JPEG (`<=320 px`) subida vía `POST /snapshots/url` + `PUT` a S3, evento encolado en `cola.db` y persistido en `fogcv-dev-eventos` (`s3_key` + `foto_url` verificados en `GET /events`).
 
 ---
 
