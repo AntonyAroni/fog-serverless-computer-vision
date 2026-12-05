@@ -12,7 +12,7 @@ Sitio estático (HTML + JS, sin frameworks ni compilación) que muestra el siste
 
 ## Cómo funciona
 
-- **Configuración:** `config.js` define `window.FOGCV` con la URL de la API y la key `lectura`. **No va al repo** (está en `.gitignore`): se genera al publicar. `config.ejemplo.js` muestra su forma.
+- **Configuración:** `config.js` define `window.FOGCV` con la URL de la API y la key `lectura`. **No va al repo** (está en `.gitignore`): `infra/publicar-panel` lo genera al publicar. `config.ejemplo.js` muestra su forma.
 - **Refresco:** cada 10 s pide `GET /nodes` y `GET /events` (2 peticiones), sea cual sea la vista. Se pausa con la pestaña oculta y tras una hora sin tocar el panel, porque la key `lectura` tiene 20 000 peticiones al día compartidas con la app.
 - **Ventana:** al abrir, carga los eventos de las últimas 24 h (hasta 1000); después solo pide los más nuevos.
 - **Alertas:** si llega un evento con `alert` = `"1"`, aparece un aviso en cualquier vista.
@@ -33,13 +33,22 @@ panel/
   js/vistas/          una vista por archivo
 ```
 
+## Publicar
+
+Se publica solo: al fusionar en `develop` un PR que toca `panel/`, GitHub Actions corre `infra/desplegar.sh dev`, que al final llama a `infra/publicar-panel.sh dev`. Para publicarlo a mano, ver [`infra/README.md`](../infra/README.md#publicar-el-panel).
+
+Al publicar se agregan al sitio `config.js`, `reglas.json` (copia de `cloud_aws/`) y `resultados/` (copia de `experiments/resultados/`). La dirección es la salida `PanelUrl` del stack.
+
 ## Probar en local
 
 1. Crear `panel/config.js` a partir de `config.ejemplo.js`:
    - `apiUrl`: la salida `ApiUrl` del stack (`aws cloudformation describe-stacks --stack-name fogcv-dev --query "Stacks[0].Outputs" --profile fogcv`);
    - `apiKey`: `bash infra/obtener-api-key.sh dev lectura`.
-2. Servir la carpeta (los módulos de JS no cargan desde `file://`):
+2. Para la vista Alertas, copiar `cloud_aws/reglas.json` a `panel/reglas.json` (está en `.gitignore`).
+3. Servir la carpeta (los módulos de JS no cargan desde `file://`):
    ```bash
    python -m http.server 8080 --directory panel
    ```
-3. Abrir http://localhost:8080.
+4. Abrir http://localhost:8080.
+
+Otra opción: `bash infra/publicar-panel.sh dev --dryrun` arma el sitio completo en `infra/.build/panel-dev/` sin subir nada, y se sirve esa carpeta.
