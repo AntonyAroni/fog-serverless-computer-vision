@@ -95,7 +95,10 @@ class AwsQueueWorker:
         if now - self._last_heartbeat_ts < self.node_heartbeat_seconds:
             return
         self._last_heartbeat_ts = now
-        snap = self.event_filter.snapshot_metrics(pendientes=self.queue.pending_count())
+        snap = self.event_filter.snapshot_metrics(
+            pendientes=self.queue.pending_count(),
+            descartados_db=self.queue.discarded_count(),
+        )
         hb_payload = {
             "device_id": self.fog_node_id,
             "fog_node_id": self.fog_node_id,
@@ -106,6 +109,15 @@ class AwsQueueWorker:
                 "fps": snap["fps"],
                 "pendientes": snap["pendientes"],
                 "latencia_media_ms": snap["avg_fog_latency_ms"],
+                # Ahorro del fog desde que arranco el proceso: el panel lo muestra en vivo (Fase 8).
+                "frames_recibidos": snap["recibidos"],
+                "eventos_enviados": snap["enviados"],
+                "eventos_fallidos": snap["fallidos"],
+                "eventos_descartados": snap["descartados"],
+                "bytes_celular_fog": snap["bytes_from_edge"],
+                "bytes_fog_nube": snap["bytes_to_cloud"],
+                "invocaciones_evitadas_pct": snap["invocations_avoided_pct"],
+                "ancho_banda_ahorrado_pct": snap["bandwidth_reduction_pct"],
             },
         }
         # Un solo latido pendiente: en un corte largo no se acumulan cientos.
@@ -135,6 +147,8 @@ class AwsQueueWorker:
             headers={"Content-Type": "image/jpeg"},
         )
         put_resp.raise_for_status()
+        # La foto tambien sale del fog hacia la nube: cuenta para el ancho de banda.
+        self.event_filter.record_uploaded(len(event.thumbnail))
         return s3_key
 
     def process_once(self, now: float | None = None) -> bool:

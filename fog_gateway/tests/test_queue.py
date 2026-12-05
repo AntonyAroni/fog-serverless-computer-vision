@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -127,6 +128,55 @@ def test_only_one_node_heartbeat_stays_pending(tmp_path):
         worker._maybe_enqueue_node_heartbeat(t)
     # el evento + un unico latido (el mas reciente)
     assert queue.pending_count() == 2
+    client.close()
+    queue.close()
+
+
+def test_node_heartbeat_carries_fog_savings(tmp_path):
+    queue = SqliteEventQueue(str(tmp_path / "cola.db"))
+    flt = FogEventFilter()
+    for _ in range(10):
+        flt.record_frame(1000, 10.0)
+    flt.record_sent(200)
+
+    worker, client = _worker(queue, flt, lambda req: httpx.Response(202))
+    worker.node_heartbeat_seconds = 30.0
+    worker._maybe_enqueue_node_heartbeat(30.0)
+    latido = queue.peek_ready(30.0)
+    assert latido.payload["event_type"] == "node_heartbeat"
+    m = latido.payload["metrics"]
+    assert m["frames_recibidos"] == 10
+    assert m["eventos_enviados"] == 1
+    assert m["eventos_fallidos"] == 0 and m["eventos_descartados"] == 0
+    assert m["bytes_celular_fog"] == 10_000 and m["bytes_fog_nube"] == 200
+    assert m["invocaciones_evitadas_pct"] == 90.0
+    assert m["ancho_banda_ahorrado_pct"] == 98.0
+    # La API rechaza (400) un latido con algo que no sea numero en metrics.
+    assert all(isinstance(v, int | float) and not isinstance(v, bool) for v in m.values())
+    client.close()
+    queue.close()
+
+
+def test_photo_bytes_count_as_traffic_to_the_cloud(tmp_path):
+    queue = SqliteEventQueue(str(tmp_path / "cola.db"))
+    flt = FogEventFilter()
+    foto = b"j" * 5000
+    queue.enqueue(_sample_payload(), thumbnail=foto)
+    eventos = []
+
+    def handler(req):
+        if req.url.path.endswith("/snapshots/url"):
+            return httpx.Response(200, json={"url": "https://s3.test/put", "s3_key": "snapshots/cam-1/x.jpg"})
+        if req.url.host == "s3.test":
+            return httpx.Response(200)
+        eventos.append(json.loads(req.content))
+        return httpx.Response(202)
+
+    worker, client = _worker(queue, flt, handler, snapshots_url="https://example.test/snapshots/url")
+    assert worker.process_once(now=0.0)
+    assert len(eventos) == 1 and eventos[0]["s3_key"] == "snapshots/cam-1/x.jpg"
+    # La foto (PUT directo a S3) mas el JSON del evento.
+    assert flt.bytes_to_cloud == len(foto) + len(json.dumps(eventos[0]).encode("utf-8"))
     client.close()
     queue.close()
 

@@ -734,8 +734,8 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 
 **Ahorro del fog en vivo** (toca código de la Fase 4: avisar a Antony y Sergio)
 
-- [ ] El `node_heartbeat` manda también las cifras de ahorro que el fog ya calcula para `/metrics`: frames recibidos, eventos enviados, bytes del celular y hacia la nube, % de invocaciones evitadas y % de ancho de banda ahorrado. La nube no cambia: `metrics` ya acepta cualquier campo numérico
-- [ ] Documentar los campos nuevos del latido en [`docs/api.md`](docs/api.md) y cubrirlos en `fog_gateway/tests/`
+- [x] El `node_heartbeat` manda también las cifras de ahorro que el fog ya calcula para `/metrics`: frames recibidos, eventos enviados, bytes del celular y hacia la nube, % de invocaciones evitadas y % de ancho de banda ahorrado. La nube no cambia: `metrics` ya acepta cualquier campo numérico
+- [x] Documentar los campos nuevos del latido en [`docs/api.md`](docs/api.md) y cubrirlos en `fog_gateway/tests/`
 
 **Métricas de la nube**
 

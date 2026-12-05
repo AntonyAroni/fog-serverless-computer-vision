@@ -7,7 +7,7 @@ Servicio que corre en la laptop entre el celular y AWS:
 3. Filtra el ruido: un cambio cuenta solo si se mantiene `STABILITY_FRAMES` frames seguidos (3 por defecto).
 4. Guarda cada evento en una **cola SQLite** (`cola.db`) que sobrevive a cortes de internet y reinicios.
 5. Un **único enviador** de fondo vacía la cola hacia `POST /events` de la API `fogcv-<env>`, con la foto subida a S3.
-6. Manda un **latido del nodo** cada 30 s (FPS, eventos pendientes, latencia media), que se ve en `GET /nodes`.
+6. Manda un **latido del nodo** cada 30 s (FPS, eventos pendientes, latencia media y sus cifras de ahorro), que se ve en `GET /nodes` y en el panel. Los campos están en [`docs/api.md`](../docs/api.md#latido-del-nodo).
 7. Se anuncia en la red local por **mDNS** como `_fogcv._tcp`, para que la app lo encuentre sola.
 
 ## Configuración
@@ -44,7 +44,7 @@ En Linux o macOS es igual con `.venv/bin/`. Siempre `--workers 1`: dos procesos 
 
 - `POST /infer?device_id=<id>`: frame JPEG en el campo `frame` de un `multipart/form-data`. Responde las detecciones y si el frame generó un evento (`queued_to_aws`).
 - `GET /health`: `fog_node_id`, modelo, dispositivo (`cuda` o `cpu`) y si AWS está configurado.
-- `GET /metrics`: `recibidos`, `enviados`, `fallidos`, `pendientes`, `descartados`, `fps` (últimos 10 s), latencia media, % de invocaciones evitadas y reducción de ancho de banda.
+- `GET /metrics`: `recibidos`, `enviados`, `fallidos`, `pendientes`, `descartados`, `fps` (últimos 10 s), latencia media, % de invocaciones evitadas y reducción de ancho de banda. Lo que sale hacia la nube cuenta el JSON de cada evento y las fotos subidas a S3.
 
 ## Qué hace el enviador con cada respuesta
 

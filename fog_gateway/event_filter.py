@@ -74,6 +74,11 @@ class FogEventFilter:
             self.enviados += 1
             self.bytes_to_cloud += payload_bytes
 
+    def record_uploaded(self, nbytes: int) -> None:
+        """Bytes que salen hacia la nube sin ser un evento (la foto que se sube directo a S3)."""
+        with self._lock:
+            self.bytes_to_cloud += nbytes
+
     def record_failed(self) -> None:
         with self._lock:
             self.fallidos += 1

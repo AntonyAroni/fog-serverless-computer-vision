@@ -65,9 +65,39 @@ Va por la misma ruta `POST /events`. La nube lo guarda en la tabla de nodos, no 
   "timestamp": "2026-12-02T21:15:30.000Z",
   "event_type": "node_heartbeat",
   "label": "none",
-  "metrics": {"fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2}
+  "metrics": {
+    "fps": 3.1,
+    "pendientes": 0,
+    "latencia_media_ms": 34.2,
+    "frames_recibidos": 1240,
+    "eventos_enviados": 46,
+    "eventos_fallidos": 0,
+    "eventos_descartados": 0,
+    "bytes_celular_fog": 49600000,
+    "bytes_fog_nube": 1150000,
+    "invocaciones_evitadas_pct": 96.29,
+    "ancho_banda_ahorrado_pct": 97.68
+  }
 }
 ```
+
+`metrics` acepta cualquier campo numérico. El fog manda estos, cada 30 s:
+
+| Campo | Qué es |
+|---|---|
+| `fps` | Frames por segundo que procesa, en los últimos 10 s |
+| `pendientes` | Eventos esperando en su cola SQLite (sube durante un corte de red) |
+| `latencia_media_ms` | Inferencia media de YOLO por frame |
+| `frames_recibidos` | Frames que recibió de los celulares |
+| `eventos_enviados` | Envíos con éxito a `POST /events`, latidos incluidos |
+| `eventos_fallidos` | Intentos de envío fallidos (cada reintento cuenta) |
+| `eventos_descartados` | Eventos que la API rechazó con `400` |
+| `bytes_celular_fog` | Bytes de los frames que llegaron de los celulares |
+| `bytes_fog_nube` | Bytes que salieron hacia la nube: el JSON de cada evento y las fotos subidas a S3 |
+| `invocaciones_evitadas_pct` | `(frames_recibidos − enviados − fallidos − descartados) / frames_recibidos`, en % |
+| `ancho_banda_ahorrado_pct` | `1 − bytes_fog_nube / bytes_celular_fog`, en % |
+
+Desde `frames_recibidos` en adelante son acumulados **desde que arrancó el proceso del fog**: vuelven a 0 si se reinicia. El panel (Fase 8) los usa para mostrar el ahorro del fog en vivo; con varios nodos suma los contadores antes de calcular los porcentajes.
 
 ## Consulta de eventos (`GET /events`)
 
@@ -101,8 +131,10 @@ Los eventos salen del más nuevo al más viejo. Cada evento con `s3_key` trae `f
 ## Nodos (`GET /nodes`)
 
 ```json
-{ "items": [ { "fog_node_id": "fog-01", "en_linea": true, "ultimo_latido": "2026-12-02T21:15:30.000Z", "metrics": { "fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2 } } ] }
+{ "items": [ { "fog_node_id": "fog-01", "en_linea": true, "ultimo_latido": "2026-12-02T21:15:30.000Z", "metrics": { "fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2, "...": "..." } } ] }
 ```
+
+`metrics` es el del último latido del nodo (ver arriba). `en_linea` es `true` si ese latido llegó hace menos de 90 s.
 
 ## URL para subir una foto (`POST /snapshots/url`)
 
