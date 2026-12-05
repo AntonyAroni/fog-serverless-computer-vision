@@ -1,9 +1,13 @@
 // Arranque del panel: vistas por #hash, refresco cada 10 s y avisos de alerta.
 
 import { ambiente, configurado } from "./api.js";
+import { insignia } from "./componentes.js";
 import { actualizar, estado, suscribir } from "./datos.js";
 import { confianza, el, hora, refrescarTiempos } from "./util.js";
+import { crearVistaAlertas } from "./vistas/alertas.js";
 import { crearVistaArquitectura } from "./vistas/arquitectura.js";
+import { crearVistaEnVivo } from "./vistas/en_vivo.js";
+import { crearVistaNodos } from "./vistas/nodos.js";
 
 const INTERVALO_MS = 10_000;
 const INTERVALO_TRAS_LIMITE_MS = 60_000; // tras un 429 se espera más
@@ -14,9 +18,9 @@ const MAX_AVISOS = 3;
 
 const VISTAS = {
   arquitectura: { titulo: "Arquitectura en vivo", crear: crearVistaArquitectura },
-  "en-vivo": { titulo: "En vivo", crear: null },
-  nodos: { titulo: "Nodos fog", crear: null },
-  alertas: { titulo: "Alertas", crear: null },
+  "en-vivo": { titulo: "En vivo", crear: crearVistaEnVivo },
+  nodos: { titulo: "Nodos fog", crear: crearVistaNodos },
+  alertas: { titulo: "Alertas", crear: crearVistaAlertas },
   "fog-vs-nube": { titulo: "Fog vs nube", crear: null },
 };
 
@@ -89,11 +93,6 @@ function reanudarSiHaceFalta() {
 }
 
 // ---------- Estado de la conexión ----------
-
-function insignia(tipo, icono, texto, extra = null) {
-  return el("span", { class: `insignia insignia-${tipo}` },
-    el("span", { class: "insignia-icono", "aria-hidden": "true" }, icono), texto, extra);
-}
 
 function pintarEstado() {
   let contenido;

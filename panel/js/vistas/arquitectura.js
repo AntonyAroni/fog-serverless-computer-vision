@@ -1,6 +1,7 @@
 // Portada: la arquitectura con números vivos, el ahorro del fog y lo último que pasó.
 // Cuando llega un evento nuevo, su recorrido se ilumina pieza por pieza.
 
+import { chipAlerta, notaRetraso } from "../componentes.js";
 import { ahorroFog, esReciente, eventosOrdenados, estado, nombreTipo, resumen } from "../datos.js";
 import {
   bytes, confianza, el, hace, numero, porcentaje, reducirMovimiento, svg, tiempoRelativo,
@@ -159,10 +160,6 @@ function pintarMedidor(ind, pct, etiqueta) {
 }
 
 function filaEvento(evento) {
-  const retraso = evento._retrasoMs > 30_000
-    ? el("span", { class: "nota-retraso" },
-      `llegó ${Math.round(evento._retrasoMs / 1000)} s después: estaba en la cola del fog`)
-    : null;
   return el("li", { class: `evento-fila${esReciente(evento) ? " reciente" : ""}` },
     tiempoRelativo(evento.timestamp, { class: "evento-cuando" }),
     el("span", { class: "evento-que" },
@@ -170,11 +167,8 @@ function filaEvento(evento) {
     el("span", { class: "evento-donde" }, `${evento.device_id} → ${evento.fog_node_id}`),
     el("span", { class: "evento-extras" },
       evento.s3_key ? el("span", { class: "chip" }, "foto") : null,
-      evento.alert === "1"
-        ? el("span", { class: "chip chip-critico" },
-          el("span", { "aria-hidden": "true" }, "▲ "), `alerta ${evento.alert_rule || ""}`)
-        : null,
-      retraso));
+      chipAlerta(evento),
+      notaRetraso(evento)));
 }
 
 export function crearVistaArquitectura() {

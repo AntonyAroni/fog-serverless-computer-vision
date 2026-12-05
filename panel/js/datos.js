@@ -148,6 +148,19 @@ export function actualizar() {
   return enCurso;
 }
 
+/**
+ * Para eventos que llegan de otra consulta (filtros, alertas): si el panel ya lo tenía, devuelve ese
+ * registro (con su retraso y su marca de nuevo); si no, el evento con su clave.
+ */
+export function normalizar(evento) {
+  const conocido = estado.eventos.get(clave(evento));
+  if (conocido) {
+    if (evento.foto_url) conocido.foto_url = evento.foto_url;
+    return conocido;
+  }
+  return { ...evento, _clave: clave(evento) };
+}
+
 /** Eventos de las últimas 24 h, del más nuevo al más viejo. */
 export function eventosOrdenados() {
   return [...estado.eventos.values()].sort((a, b) => b.timestamp.localeCompare(a.timestamp));

@@ -719,15 +719,15 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 **Base**
 
 - [ ] Sitio estático (HTML + JS, sin frameworks ni compilación) que lee la URL de la API y la key `lectura` de un `config.js`. `config.js` se genera al desplegar a partir de los `Outputs` del stack y nunca va al repo
-- [ ] Actualización automática cada 10 s, en pausa cuando la pestaña no está visible: la key `lectura` tiene 20 000 peticiones al día, compartidas con la app
+- [x] Actualización automática cada 10 s, en pausa cuando la pestaña no está visible: la key `lectura` tiene 20 000 peticiones al día, compartidas con la app
 - [ ] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`, con `reglas.json` copiado de `cloud_aws/`. `deploy-dev.yml` también se lanza cuando cambia `panel/**`
 
 **Vistas**
 
 - [ ] **Arquitectura en vivo** (portada): el diagrama celular → fog → API Gateway → SQS → Lambda → DynamoDB / S3 / SNS, con un número vivo en cada pieza: nodos en línea, frames procesados en el fog, eventos de hoy, fotos y alertas
-- [ ] **En vivo:** eventos con foto, filtros por cámara, nodo y clase. El evento nuevo se resalta, con "hace N s"
-- [ ] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red el nodo no puede latir: se ve envejecer su último latido y, al volver la conexión, los eventos encolados llegan juntos y el panel marca cuánto se retrasó cada uno
-- [ ] **Alertas:** reglas de `reglas.json`, alertas recientes y un aviso en pantalla cuando llega una nueva
+- [x] **En vivo:** eventos con foto, filtros por cámara, nodo y clase. El evento nuevo se resalta, con "hace N s"
+- [x] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red el nodo no puede latir: se ve envejecer su último latido y, al volver la conexión, los eventos encolados llegan juntos y el panel marca cuánto se retrasó cada uno
+- [x] **Alertas:** reglas de `reglas.json`, alertas recientes y un aviso en pantalla cuando llega una nueva
 - [ ] **Fog vs nube:**
   - en vivo: frames recibidos frente a eventos enviados, invocaciones evitadas y ancho de banda ahorrado de cada nodo;
   - resultados: gráficas de los CSV de `experiments/resultados/` (Fase 9). Mientras no existan, la vista lo dice. El formato de los CSV se define aquí, en `panel/README.md`, para que la Fase 9 lo siga
