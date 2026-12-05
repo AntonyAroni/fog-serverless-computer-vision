@@ -1,7 +1,7 @@
 // Portada: la arquitectura con números vivos, el ahorro del fog y lo último que pasó.
 // Cuando llega un evento nuevo, su recorrido se ilumina pieza por pieza.
 
-import { chipAlerta, notaRetraso } from "../componentes.js";
+import { chipAlerta, indicador, notaRetraso, pintarMedidor } from "../componentes.js";
 import { ahorroFog, esReciente, eventosOrdenados, estado, nombreTipo, resumen } from "../datos.js";
 import {
   bytes, confianza, el, hace, numero, porcentaje, reducirMovimiento, svg, tiempoRelativo,
@@ -138,27 +138,6 @@ function animarRecorrido(refs, nuevos) {
   });
 }
 
-function indicador(titulo, { heroe = false } = {}) {
-  const valor = el("p", { class: heroe ? "cifra-heroe" : "cifra" }, "—");
-  const relleno = el("div", { class: "medidor-relleno" });
-  const medidor = el("div", { class: "medidor", role: "img", hidden: true }, relleno);
-  const detalle = el("p", { class: "indicador-detalle" });
-  const nota = el("p", { class: "indicador-nota" });
-  const raiz = el("article", { class: `tarjeta indicador${heroe ? " indicador-heroe" : ""}` },
-    el("h2", { class: "indicador-titulo" }, titulo), valor, medidor, detalle, nota);
-  return { raiz, valor, medidor, relleno, detalle, nota };
-}
-
-function pintarMedidor(ind, pct, etiqueta) {
-  if (!Number.isFinite(pct)) {
-    ind.medidor.hidden = true;
-    return;
-  }
-  ind.medidor.hidden = false;
-  ind.medidor.setAttribute("aria-label", etiqueta);
-  ind.relleno.style.width = `${Math.min(Math.max(pct, 0), 100)}%`;
-}
-
 function filaEvento(evento) {
   return el("li", { class: `evento-fila${esReciente(evento) ? " reciente" : ""}` },
     tiempoRelativo(evento.timestamp, { class: "evento-cuando" }),
@@ -223,8 +202,8 @@ export function crearVistaArquitectura() {
       pintarMedidor(invocaciones, ahorro.invocacionesEvitadasPct,
         `${porcentaje(ahorro.invocacionesEvitadasPct)} de invocaciones evitadas`);
       invocaciones.detalle.textContent =
-        `${numero(ahorro.frames)} frames procesados en el fog; solo ${numero(ahorro.enviados)} ` +
-        "llegaron a la nube como eventos.";
+        `${numero(ahorro.frames)} frames procesados en el fog; solo ${numero(ahorro.llamadasNube)} ` +
+        "llamadas a la nube (eventos y latidos del nodo).";
       invocaciones.nota.textContent = origen;
 
       anchoBanda.valor.textContent = porcentaje(ahorro.anchoBandaAhorradoPct);

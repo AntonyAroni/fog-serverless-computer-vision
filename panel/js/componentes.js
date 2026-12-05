@@ -11,6 +11,29 @@ export function insignia(tipo, icono, texto, extra = null) {
     el("span", { class: "insignia-icono", "aria-hidden": "true" }, icono), texto, extra);
 }
 
+/** Tarjeta con una cifra, un medidor opcional, un detalle y una nota. */
+export function indicador(titulo, { heroe = false } = {}) {
+  const valor = el("p", { class: heroe ? "cifra-heroe" : "cifra" }, "—");
+  const relleno = el("div", { class: "medidor-relleno" });
+  const medidor = el("div", { class: "medidor", role: "img", hidden: true }, relleno);
+  const detalle = el("p", { class: "indicador-detalle" });
+  const nota = el("p", { class: "indicador-nota" });
+  const raiz = el("article", { class: `tarjeta indicador${heroe ? " indicador-heroe" : ""}` },
+    el("h2", { class: "indicador-titulo" }, titulo), valor, medidor, detalle, nota);
+  return { raiz, valor, medidor, relleno, detalle, nota };
+}
+
+/** pct null oculta el medidor. */
+export function pintarMedidor(ind, pct, etiqueta) {
+  if (!Number.isFinite(pct)) {
+    ind.medidor.hidden = true;
+    return;
+  }
+  ind.medidor.hidden = false;
+  ind.medidor.setAttribute("aria-label", etiqueta);
+  ind.relleno.style.width = `${Math.min(Math.max(pct, 0), 100)}%`;
+}
+
 export function chipAlerta(evento) {
   if (evento.alert !== "1") return null;
   return el("span", { class: "chip chip-critico" },

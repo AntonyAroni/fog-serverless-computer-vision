@@ -1,20 +1,12 @@
 // Estado de cada laptop fog, a partir de su último latido (GET /nodes).
 
-import { insignia } from "../componentes.js";
+import { indicador, insignia } from "../componentes.js";
 import { METRICAS_AHORRO, ahorroDe, estado, tieneMetricasDeAhorro } from "../datos.js";
 import { decimal, el, fechaHora, numero, porcentaje, tiempoRelativo } from "../util.js";
 
 function metrica(nodo, nombre) {
   const valor = Number(nodo.metrics?.[nombre]);
   return Number.isFinite(valor) ? valor : null;
-}
-
-function indicador(titulo) {
-  const valor = el("p", { class: "cifra" }, "—");
-  const detalle = el("p", { class: "indicador-detalle" });
-  const raiz = el("article", { class: "tarjeta indicador" },
-    el("h2", { class: "indicador-titulo" }, titulo), valor, detalle);
-  return { raiz, valor, detalle };
 }
 
 const celdaNumero = (texto) => el("td", { class: "numero" }, texto);

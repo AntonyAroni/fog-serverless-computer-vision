@@ -7,6 +7,7 @@ import { confianza, el, hora, refrescarTiempos } from "./util.js";
 import { crearVistaAlertas } from "./vistas/alertas.js";
 import { crearVistaArquitectura } from "./vistas/arquitectura.js";
 import { crearVistaEnVivo } from "./vistas/en_vivo.js";
+import { crearVistaFogVsNube } from "./vistas/fog_vs_nube.js";
 import { crearVistaNodos } from "./vistas/nodos.js";
 
 const INTERVALO_MS = 10_000;
@@ -21,7 +22,7 @@ const VISTAS = {
   "en-vivo": { titulo: "En vivo", crear: crearVistaEnVivo },
   nodos: { titulo: "Nodos fog", crear: crearVistaNodos },
   alertas: { titulo: "Alertas", crear: crearVistaAlertas },
-  "fog-vs-nube": { titulo: "Fog vs nube", crear: null },
+  "fog-vs-nube": { titulo: "Fog vs nube", crear: crearVistaFogVsNube },
 };
 
 const contenedor = document.getElementById("vista");

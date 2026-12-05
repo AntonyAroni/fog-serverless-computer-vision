@@ -728,7 +728,7 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 - [x] **En vivo:** eventos con foto, filtros por cámara, nodo y clase. El evento nuevo se resalta, con "hace N s"
 - [x] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red el nodo no puede latir: se ve envejecer su último latido y, al volver la conexión, los eventos encolados llegan juntos y el panel marca cuánto se retrasó cada uno
 - [x] **Alertas:** reglas de `reglas.json`, alertas recientes y un aviso en pantalla cuando llega una nueva
-- [ ] **Fog vs nube:**
+- [x] **Fog vs nube:**
   - en vivo: frames recibidos frente a eventos enviados, invocaciones evitadas y ancho de banda ahorrado de cada nodo;
   - resultados: gráficas de los CSV de `experiments/resultados/` (Fase 9). Mientras no existan, la vista lo dice. El formato de los CSV se define aquí, en `panel/README.md`, para que la Fase 9 lo siga
 

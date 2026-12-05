@@ -30,7 +30,55 @@ panel/
   js/api.js           cliente de la API (GET /events, GET /nodes)
   js/datos.js         estado compartido: eventos de 24 h, nodos y ahorro del fog
   js/util.js          DOM seguro, tiempos ("hace 5 s") y formatos
+  js/componentes.js   piezas comunes: indicadores, insignias de estado, tarjeta de evento con foto
   js/vistas/          una vista por archivo
+```
+
+## Formato de los resultados (Fase 9)
+
+Cada experimento guarda un CSV en `experiments/resultados/`. Al publicar, el panel los copia y los grafica en la vista **Fog vs nube**. Mientras no haya ninguno, la vista dice "Sin resultados todavía".
+
+**Reglas del CSV:**
+
+- UTF-8, separado por comas. La primera fila trae los nombres de las columnas, en `snake_case`.
+- El nombre del archivo solo lleva letras, números, `.`, `-` y `_`. Si lleva otra cosa, no se publica.
+- Una fila por cada cosa comparada. La **primera columna** dice qué es: el modo, la ruta, la versión, el número de flujos...
+- Las demás columnas son **números**: con punto decimal, sin separador de miles y sin la unidad dentro del valor. La unidad va al final del nombre de la columna:
+  - `_ms` milisegundos;
+  - `_s` segundos;
+  - `_pct` porcentaje;
+  - `usd` en el nombre: dólares;
+  - si empieza con `bytes`, el panel lo muestra en KB o MB.
+- **Qué grafica el panel:**
+  - una gráfica de barras por cada columna numérica, todas con el eje desde 0, y la tabla completa debajo;
+  - una columna con texto solo aparece en la tabla;
+  - una columna con algún valor negativo tampoco se grafica.
+- **Colores**, los mismos de todo el panel:
+  - la fila `fog` va en azul;
+  - la fila `nube` va en naranja;
+  - las demás filas son la referencia y van en gris;
+  - si no hay ni `fog` ni `nube`, todas van en azul.
+
+**Archivos que el panel ya conoce** (les pone título y elige qué columnas graficar):
+
+| Archivo | Primera columna | Demás columnas |
+|---|---|---|
+| `exp1_fog_vs_nube.csv` | `modo`: `fog`, `reenviar_todo`, `nube` | `frames`, `invocaciones`, `bytes_subidos`, `costo_usd_hora` (grafica las tres últimas) |
+| `exp2_latencia.csv` | `ruta`: `fog`, `nube` | `media_ms`, `p95_ms`, `n`, `arranques_en_frio` (grafica `media_ms` y `p95_ms`) |
+| `exp3_calidad_filtro.csv` | `version`: `prototipo`, `fog` | `eventos_por_minuto`, `cambios_reales`, `cambios_perdidos` |
+| `exp4_corte_red.csv` | `corrida`: `1`, `2`, `3`... | `duracion_corte_s`, `eventos_encolados`, `eventos_perdidos`, `resincronizacion_s` |
+| `exp5a_carga_fog.csv` | `flujos`: `1`, `2`, `4` | `fps_atendidos`, `latencia_media_ms`, `latencia_p95_ms` |
+| `exp5b_rafaga_nube.csv` | `nodos` | `mensajes_max_cola`, `lambdas_rechazadas`, `mensajes_dlq` |
+
+Un CSV que no está en la tabla pero sigue las reglas también se muestra, con el nombre del archivo como título.
+
+Forma del primero (los valores son de ejemplo, no mediciones):
+
+```csv
+modo,frames,invocaciones,bytes_subidos,costo_usd_hora
+fog,1800,50,1300000,0.0004
+reenviar_todo,1800,1800,4100000,0.012
+nube,1800,1800,72000000,0.038
 ```
 
 ## Publicar

@@ -205,6 +205,8 @@ export function ahorroDe(nodos) {
   return {
     frames,
     enviados,
+    // Todo lo que el fog mandó o intentó mandar a la nube: es lo que NO se evitó.
+    llamadasNube: noEvitados,
     bytesCelular,
     bytesNube,
     invocacionesEvitadasPct: frames > 0 ? (Math.max(frames - noEvitados, 0) / frames) * 100 : null,

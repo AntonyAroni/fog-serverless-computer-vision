@@ -404,6 +404,70 @@ code {
 .regla-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .regla h3 { margin: 0; font-size: 15px; }
 
+/* ---------- Barras (Fog vs nube) ---------- */
+
+.cifra .insignia { font-size: 18px; font-weight: 500; }
+
+.graficos-dos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.graficos-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+
+.grafico { margin: 0; }
+.grafico figcaption { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; font-size: 14px; }
+.grafico figcaption span { color: var(--tinta-2); font-size: 12px; }
+
+/* Las filas comparten la columna de etiquetas (subgrid): todas las barras parten del mismo 0. */
+.barras { display: grid; grid-template-columns: minmax(70px, max-content) 1fr; gap: 8px 10px; }
+
+/* La fila entera es el blanco del puntero (más grande que la barra). */
+.barra-fila {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 3px 0;
+  border-radius: 4px;
+  outline-offset: 2px;
+}
+
+.barra-fila:hover { background: var(--plano); }
+.barra-etiqueta { color: var(--tinta); font-size: 13px; }
+.barra-pista { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+/* Barra fina, con el extremo de datos redondeado y anclada al eje en 0. */
+.barra { display: block; flex: none; height: 14px; border-radius: 0 4px 4px 0; }
+.barra-fog { background: var(--serie-1); }
+.barra-nube { background: var(--serie-2); }
+.barra-gris { background: var(--enfasis-gris); }
+.barra-valor { color: var(--tinta); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.barra-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 80px;
+  z-index: 5;
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+}
+
+.barra-fila:hover .barra-tip, .barra-fila:focus-visible .barra-tip { display: block; }
+
+/* ---------- Resultados de los experimentos ---------- */
+
+.resultados { display: flex; flex-direction: column; gap: 22px; }
+.experimento { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--reticula); }
+.experimento h3 { margin: 0; font-size: 15px; }
+.ver-tabla summary { cursor: pointer; color: var(--tinta-2); font-size: 13px; }
+.ver-tabla[open] summary { margin-bottom: 8px; }
+.tabla tfoot th, .tabla tfoot td { border-top: 2px solid var(--borde); font-weight: 600; }
+
 /* ---------- Avisos de alerta ---------- */
 
 .avisos {
@@ -452,7 +516,7 @@ code {
 /* ---------- Pantallas angostas ---------- */
 
 @media (max-width: 900px) {
-  .fila-indicadores, .fila-indicadores.fila-tres { grid-template-columns: 1fr; }
+  .fila-indicadores, .fila-indicadores.fila-tres, .graficos-dos { grid-template-columns: 1fr; }
   .evento-fila { grid-template-columns: 1fr; }
   .evento-extras { justify-content: flex-start; }
   .cabecera-derecha { margin-left: 0; }
