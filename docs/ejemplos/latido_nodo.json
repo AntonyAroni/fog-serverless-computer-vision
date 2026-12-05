@@ -4,5 +4,17 @@
   "timestamp": "2026-12-02T21:15:30.000Z",
   "event_type": "node_heartbeat",
   "label": "none",
-  "metrics": {"fps": 3.1, "pendientes": 0, "latencia_media_ms": 34.2}
+  "metrics": {
+    "fps": 3.1,
+    "pendientes": 0,
+    "latencia_media_ms": 34.2,
+    "frames_recibidos": 1240,
+    "eventos_enviados": 46,
+    "eventos_fallidos": 0,
+    "eventos_descartados": 0,
+    "bytes_celular_fog": 49600000,
+    "bytes_fog_nube": 1150000,
+    "invocaciones_evitadas_pct": 96.29,
+    "ancho_banda_ahorrado_pct": 97.68
+  }
 }

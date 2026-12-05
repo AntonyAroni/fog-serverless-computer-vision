@@ -2,7 +2,7 @@
 # Crea o actualiza un stack de fogcv.
 #
 #   infra/desplegar.sh bootstrap   stack fogcv-bootstrap (una sola vez, con credenciales de administrador)
-#   infra/desplegar.sh dev         stack fogcv-dev   (empaqueta y despliega infra/template.yaml)
+#   infra/desplegar.sh dev         stack fogcv-dev   (empaqueta y despliega infra/template.yaml, y publica el panel)
 #   infra/desplegar.sh prod        stack fogcv-prod
 #
 # Parametros: infra/parametros/<ambiente>.json + CORREO_ALERTAS (variable de entorno o .env).
@@ -74,6 +74,9 @@ else
     --parameter-overrides "${PARAMETROS[@]}" "CorreoAlertas=$CORREO" \
     --tags proyecto=fogcv "env=$AMBIENTE" \
     --no-fail-on-empty-changeset
+
+  # El panel lee las salidas del stack recien desplegado (URL de la API, key lectura, bucket).
+  bash infra/publicar-panel.sh "$AMBIENTE"
 fi
 
 # En el CI no se imprimen las salidas: los logs de un repo publico son publicos.

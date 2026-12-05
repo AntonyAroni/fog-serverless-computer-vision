@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>fogcv · panel</title>
+  <link rel="stylesheet" href="css/panel.css">
+  <!-- URL de la API y key `lectura`: lo genera infra/publicar-panel (no está en el repo). -->
+  <script src="config.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <strong>fogcv</strong>
+      <span class="marca-sub">panel de supervisión</span>
+      <span id="ambiente" class="ambiente" hidden></span>
+    </div>
+    <nav class="pestanas" aria-label="Vistas del panel">
+      <a href="#arquitectura" data-vista="arquitectura">Arquitectura</a>
+      <a href="#en-vivo" data-vista="en-vivo">En vivo</a>
+      <a href="#nodos" data-vista="nodos">Nodos fog</a>
+      <a href="#alertas" data-vista="alertas">Alertas</a>
+      <a href="#fog-vs-nube" data-vista="fog-vs-nube">Fog vs nube</a>
+    </nav>
+    <div class="cabecera-derecha">
+      <div id="estado" class="estado" role="status" aria-live="polite"></div>
+      <button id="tema" class="boton-secundario" type="button"></button>
+    </div>
+  </header>
+
+  <div id="avisos" class="avisos" aria-live="assertive"></div>
+
+  <main id="vista" class="contenido" tabindex="-1"></main>
+
+  <footer class="pie">
+    Edge (celular) → Fog (laptop con YOLOv8n) → AWS serverless.
+    Horas en hora de Perú (UTC−5). Los datos se actualizan cada 10 s mientras la pestaña está visible.
+  </footer>
+</body>
+</html>

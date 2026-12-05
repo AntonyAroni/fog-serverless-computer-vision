@@ -5,11 +5,12 @@ Toda la nube del proyecto se crea desde aquí. Nada se crea a mano en la consola
 | Archivo | Qué es |
 |---|---|
 | `bootstrap.yaml` | Stack `fogcv-bootstrap`: bucket de artefactos, ECR `fogcv-inferir-nube`, presupuesto mensual y rol de despliegue de GitHub (OIDC). Se crea **una sola vez** por cuenta. |
-| `template.yaml` | Stack de la aplicación, `fogcv-dev` o `fogcv-prod`: tablas, cola con DLQ, alertas SNS, alarma y buckets. Las fases siguientes le agregan la API y las Lambdas. |
+| `template.yaml` | Stack de la aplicación, `fogcv-dev` o `fogcv-prod`: tablas, cola con DLQ, alertas SNS, alarma, buckets, la API, las Lambdas y el dashboard de CloudWatch. |
 | `parametros/<ambiente>.json` | Parámetros que no son secretos, como lista de `"Clave=Valor"`. |
-| `desplegar.ps1` / `.sh` | Crea o actualiza un stack. |
+| `desplegar.ps1` / `.sh` | Crea o actualiza un stack. En `dev` y `prod`, al final publica el panel. |
 | `destruir.ps1` / `.sh` | Vacía los buckets y borra un stack. |
 | `obtener-api-key.ps1` / `.sh` | Imprime el valor de una API key para copiarla al `.env`. |
+| `publicar-panel.ps1` / `.sh` | Arma el panel web con su `config.js` y lo sube al bucket `panel` del stack (Fase 8). |
 | `probar-fase2.ps1` | Verifica la Fase 2 contra un stack desplegado. |
 | `probar-fase3.sh` | Verifica la Fase 3 contra un stack desplegado. |
 | `subir-imagen.ps1` / `.sh` | Construye la imagen de la Lambda `inferir_nube` y la sube al ECR (Fase 6). |
@@ -32,7 +33,8 @@ bash infra/desplegar.sh dev        # Git Bash, Linux o macOS
 ```
 
 - **Crea** el stack si no existe y lo **actualiza** si ya existe. Si no hay cambios, termina sin error.
-- Normalmente no hace falta correrlo: al fusionar un PR en `develop` que toca `infra/` o `cloud_aws/`, GitHub Actions despliega `dev` solo (`.github/workflows/deploy-dev.yml`).
+- Normalmente no hace falta correrlo: al fusionar un PR en `develop` que toca `infra/`, `cloud_aws/`, `panel/` o `experiments/resultados/`, GitHub Actions despliega `dev` solo (`.github/workflows/deploy-dev.yml`).
+- Después del stack **publica el panel** (`publicar-panel`): ver abajo.
 - Al terminar imprime las **salidas** del stack: nombres de tablas, URL de la cola, buckets, etc. Para verlas otra vez:
   ```bash
   aws cloudformation describe-stacks --stack-name fogcv-dev --query "Stacks[0].Outputs" --output table --profile fogcv
@@ -40,6 +42,37 @@ bash infra/desplegar.sh dev        # Git Bash, Linux o macOS
 - Cada vez que el stack se crea desde cero, AWS manda un correo para **confirmar la suscripción** a las alertas. Hay que aceptarlo; los correos de stacks anteriores ya no sirven.
 
 `prod` se despliega igual (`desplegar.ps1 prod`), pero solo en la Fase 10.
+
+## Publicar el panel
+
+`desplegar` lo hace solo al final. Para publicar solo el panel, sin tocar el stack:
+
+```powershell
+.\infra\publicar-panel.ps1 dev            # -DryRun: muestra qué subiría y qué borraría, sin tocar el bucket
+```
+```bash
+bash infra/publicar-panel.sh dev            # --dryrun: lo mismo
+```
+
+- Arma `infra/.build/panel-<ambiente>/` con `index.html`, `css/` y `js/` de `panel/`, más:
+  - `config.js`, con la URL de la API (salida `ApiUrl`) y la key `lectura`. Se genera aquí y **nunca va al repo**;
+  - `reglas.json`, copiado de `cloud_aws/`;
+  - `resultados/`, con los CSV de `experiments/resultados/` y su `indice.json`.
+- Lo sube al bucket `panel` con el tipo de cada archivo explícito y `Cache-Control: no-cache`, y borra del bucket lo que ya no existe.
+- La dirección del panel es la salida `PanelUrl`. En el CI no se imprime: la página trae la key `lectura`.
+
+## Dashboard de CloudWatch
+
+El stack crea el dashboard `fogcv-<ambiente>` (Fase 8). Su dirección es la salida `DashboardUrl` y se abre con una sesión en la consola de AWS. Muestra minuto a minuto el recorrido de un evento:
+
+| Fila | Gráficos |
+|---|---|
+| API Gateway | peticiones, latencia (media y p95), errores 4xx y 5xx |
+| Lambda | invocaciones, tiempo medio, errores y *throttles* de cada función (`inferir_nube` solo si está desplegada) |
+| SQS | mensajes esperando y en proceso, mensajes que entran y salen, mensajes en la DLQ |
+| DynamoDB y SNS | escrituras y lecturas de las tablas `eventos` y `nodos`, alertas publicadas |
+
+Lo usa la demo y el Exp. 5b (Fase 9). Para que GitHub Actions pueda crearlo, el rol de despliegue necesita el permiso `dashboard/fogcv-*`, que se agregó a `bootstrap.yaml` en la Fase 8. **Por eso el bootstrap se vuelve a desplegar antes de fusionar ese cambio en `develop`**; si no, el despliegue automático falla por falta de permisos y el stack vuelve atrás.
 
 ## Destruir
 
