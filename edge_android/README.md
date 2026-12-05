@@ -25,3 +25,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## Cómo funciona la conexión
 - **mDNS automático:** Al abrir la app, busca el servicio `_fogcv._tcp.` anunciado por `fog_gateway/`.
 - **Modo sin Fog:** Si el nodo Fog no responde (o no hay ninguno en la red), la app cambia automáticamente a `POST <AWS_API_URL>/infer` (Fase 6) usando `x-api-key` de lectura y sigue dibujando las detecciones.
+- **Vuelta al fog:** en modo sin Fog prueba `GET /health` del nodo cada 10 s y vuelve solo cuando responde. Las peticiones al fog tienen timeouts de 2 s.
+- **Wi-Fi primero:** las peticiones al fog salen atadas a la red Wi-Fi (`WifiNetwork.kt`), aunque Android prefiera los datos móviles porque el Wi-Fi no tiene internet (problema de la Fase 5).
+- **`device_id` por celular:** la primera vez se genera uno propio (`cel-<modelo>-<4 hex>`), para que dos celulares no mezclen sus eventos. Se puede cambiar en Ajustes.
+- **Ida y vuelta para el Experimento 2:** cada frame deja una línea CSV en logcat:
+
+  ```bash
+  adb logcat -s FogRTT
+  # epoch_ms,origen,device_id,ida_vuelta_ms,servidor_ms,edge_ms,bytes
+  ```
