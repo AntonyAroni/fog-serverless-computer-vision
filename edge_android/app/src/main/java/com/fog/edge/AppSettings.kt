@@ -1,6 +1,7 @@
 package com.fog.edge
 
 import android.content.Context
+import android.os.Build
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -36,6 +37,24 @@ class AppSettings(private val context: Context) {
             fps = (prefs[Keys.FPS] ?: 3).coerceIn(1, 5),
             jpegQuality = (prefs[Keys.JPEG_QUALITY] ?: 75).coerceIn(40, 95)
         )
+    }
+
+    /**
+     * La primera vez guarda un device_id propio (`cel-<modelo>-<4 hex>`), para que dos celulares
+     * no mezclen sus eventos en el historial con el `edge-android-01` por defecto.
+     */
+    suspend fun ensureDeviceId() {
+        context.dataStore.edit { prefs ->
+            if (prefs[Keys.DEVICE_ID].isNullOrBlank()) prefs[Keys.DEVICE_ID] = generateDeviceId()
+        }
+    }
+
+    private fun generateDeviceId(): String {
+        val model = Build.MODEL.orEmpty().lowercase()
+            .replace(Regex("[^a-z0-9]+"), "-").trim('-').take(20)
+            .ifEmpty { "android" }
+        val suffix = (1..4).map { "0123456789abcdef".random() }.joinToString("")
+        return "cel-$model-$suffix"
     }
 
     suspend fun save(settings: FogSettings) {

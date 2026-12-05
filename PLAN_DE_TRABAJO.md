@@ -703,6 +703,7 @@ Carpeta: `edge_android/`
 
 **Notas de entrega:**
 - Implementado en `edge_android/` con Gradle Wrapper (`8.7`), `BuildConfig` desde `local.properties` (`AWS_API_URL`, `AWS_API_KEY_LECTURA`), DataStore (`AppSettings.kt`), `NsdManager` (`MdnsDiscovery.kt`), respaldo en nube (`AwsApiClient.kt`) y 4 pantallas (`CameraFragment`, `HistoryFragment`, `AlertsFragment`, `SettingsFragment`).
+- Mejoras de Diego (probadas en un Galaxy J6: fog ~61–117 ms de ida y vuelta, nube ~418 ms): vuelta automática al fog cada 10 s con `GET /health`, peticiones al fog atadas al Wi-Fi (`WifiNetwork.kt`), `device_id` propio por celular, log CSV `FogRTT` para el Experimento 2 e íconos propios en la navegación.
 - Verificación: `./gradlew assembleDebug` y `./gradlew testDebugUnitTest` (`BUILD SUCCESSFUL`), instalación por `adb` y pruebas de flujo completo Edge → Fog → AWS y modo sin Fog.
 
 ---

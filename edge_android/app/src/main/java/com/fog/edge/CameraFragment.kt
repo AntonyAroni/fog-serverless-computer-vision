@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Matrix
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
@@ -31,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -50,6 +53,9 @@ class CameraFragment : Fragment() {
     private val isSending = AtomicBoolean(false)
     private val captureOnce = AtomicBoolean(false)
     private val consecutiveFogErrors = AtomicInteger(0)
+
+    @Volatile
+    private var lastFogProbeMs = 0L
 
     @Volatile
     private var currentSettings = FogSettings()
@@ -136,21 +142,21 @@ class CameraFragment : Fragment() {
         val errors = consecutiveFogErrors.get()
 
         when {
-            errors >= 2 -> {
+            errors >= MAX_FOG_ERRORS -> {
                 tvNodeBanner.setTextColor(Color.parseColor("#FFB74D"))
-                tvNodeBanner.text = "Modo sin Fog (Nube AWS /infer) — Fog no responde"
+                tvNodeBanner.text = "● Modo sin fog: nube"
             }
             mdnsUrl.isNotBlank() -> {
                 tvNodeBanner.setTextColor(Color.parseColor("#00E676"))
-                tvNodeBanner.text = "Fog mDNS: $mdnsName ($mdnsUrl)"
+                tvNodeBanner.text = "● Fog: $mdnsName"
             }
             manualUrl.isNotBlank() -> {
                 tvNodeBanner.setTextColor(Color.parseColor("#81D4FA"))
-                tvNodeBanner.text = "Fog manual: $manualUrl"
+                tvNodeBanner.text = "● Fog manual: $manualUrl"
             }
             else -> {
                 tvNodeBanner.setTextColor(Color.parseColor("#FFB74D"))
-                tvNodeBanner.text = "Sin nodo Fog — usando Nube AWS (/infer)"
+                tvNodeBanner.text = "● Sin nodo fog: nube"
             }
         }
     }
@@ -239,31 +245,49 @@ class CameraFragment : Fragment() {
     private fun dispatchFrame(jpegBytes: ByteArray, edgeLatencyMs: Double, settings: FogSettings) {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
             val fogUrl = activeFogUrl()
-            val useCloudOnly = fogUrl.isBlank() || consecutiveFogErrors.get() >= 2
 
-            val tRttStart = System.nanoTime()
+            // rttMs mide solo la petición que respondió (no el intento fallido al fog).
+            var rttMs = 0.0
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
+                    var useCloudOnly = fogUrl.isBlank() || consecutiveFogErrors.get() >= MAX_FOG_ERRORS
+                    // En modo sin fog, cada 10 s se prueba GET /health del fog para volver solo.
+                    val now = SystemClock.elapsedRealtime()
+                    if (useCloudOnly && fogUrl.isNotBlank() && now - lastFogProbeMs >= FOG_RETRY_MS) {
+                        lastFogProbeMs = now
+                        if (AwsApiClient.fogHealthy(fogUrl)) {
+                            consecutiveFogErrors.set(0)
+                            useCloudOnly = false
+                        }
+                    }
+
                     if (useCloudOnly) {
-                        AwsApiClient.inferCloud(settings.deviceId, jpegBytes)
+                        timed { AwsApiClient.inferCloud(settings.deviceId, jpegBytes) }
                     } else {
                         try {
-                            val res = AwsApiClient.inferFog(fogUrl, settings.deviceId, jpegBytes, edgeLatencyMs)
+                            val res = timed {
+                                AwsApiClient.inferFog(fogUrl, settings.deviceId, jpegBytes, edgeLatencyMs)
+                            }
                             consecutiveFogErrors.set(0)
                             res
                         } catch (fogErr: Exception) {
                             val errs = consecutiveFogErrors.incrementAndGet()
-                            if (errs >= 2) {
-                                AwsApiClient.inferCloud(settings.deviceId, jpegBytes)
+                            if (errs >= MAX_FOG_ERRORS) {
+                                lastFogProbeMs = SystemClock.elapsedRealtime()
+                                timed { AwsApiClient.inferCloud(settings.deviceId, jpegBytes) }
                             } else {
                                 throw fogErr
                             }
                         }
                     }
                 }
+            }.map { (res, ms) ->
+                rttMs = ms
+                res
             }
-            val rttMs = (System.nanoTime() - tRttStart) / 1_000_000.0
             isSending.set(false)
+
+            outcome.onSuccess { res -> logRtt(res, settings.deviceId, rttMs, edgeLatencyMs, jpegBytes.size) }
             if (!isAdded) return@launch
 
             refreshNodeBanner()
@@ -279,10 +303,36 @@ class CameraFragment : Fragment() {
         }
     }
 
+    private inline fun <T> timed(block: () -> T): Pair<T, Double> {
+        val start = System.nanoTime()
+        val result = block()
+        return result to (System.nanoTime() - start) / 1_000_000.0
+    }
+
+    /**
+     * Una línea CSV por frame en logcat (`adb logcat -s FogRTT`), para el Experimento 2:
+     * epoch_ms,origen,device_id,ida_vuelta_ms,servidor_ms,edge_ms,bytes
+     */
+    private fun logRtt(res: InferResult, deviceId: String, rttMs: Double, edgeMs: Double, bytes: Int) {
+        Log.i(
+            "FogRTT",
+            String.format(
+                Locale.US, "%d,%s,%s,%.1f,%.1f,%.1f,%d",
+                System.currentTimeMillis(), if (res.fromCloud) "nube" else "fog",
+                deviceId, rttMs, res.latencyMs, edgeMs, bytes
+            )
+        )
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         if (::cameraExecutor.isInitialized) {
             cameraExecutor.shutdown()
         }
+    }
+
+    private companion object {
+        const val MAX_FOG_ERRORS = 2
+        const val FOG_RETRY_MS = 10_000L
     }
 }

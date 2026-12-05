@@ -1,5 +1,7 @@
 package com.fog.edge
 
+import android.net.Network
+import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -7,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 object AwsApiClient {
@@ -16,6 +19,48 @@ object AwsApiClient {
         .readTimeout(10, TimeUnit.SECONDS)
         .writeTimeout(10, TimeUnit.SECONDS)
         .build()
+
+    // El fog está en la red local: timeouts cortos (más de 2 s sin respuesta cuenta como fallo).
+    private val fogClientDefault: OkHttpClient = httpClient.newBuilder()
+        .connectTimeout(2, TimeUnit.SECONDS)
+        .writeTimeout(2, TimeUnit.SECONDS)
+        .readTimeout(2, TimeUnit.SECONDS)
+        .callTimeout(2500, TimeUnit.MILLISECONDS)
+        .build()
+
+    private var cachedNetwork: Network? = null
+    private var cachedFogClient: OkHttpClient = fogClientDefault
+
+    /** Cliente para el fog, atado a la red Wi-Fi si hay una (ver [WifiNetwork]). */
+    @Synchronized
+    private fun fogClient(): OkHttpClient {
+        val network = WifiNetwork.current ?: return fogClientDefault
+        if (network != cachedNetwork) {
+            cachedNetwork = network
+            cachedFogClient = fogClientDefault.newBuilder()
+                .socketFactory(network.socketFactory)
+                .dns(object : Dns {
+                    override fun lookup(hostname: String): List<InetAddress> =
+                        network.getAllByName(hostname).toList()
+                })
+                .build()
+        }
+        return cachedFogClient
+    }
+
+    /** `GET /health` del fog: sirve para volver del modo sin fog cuando el nodo revive. */
+    fun fogHealthy(fogBaseUrl: String): Boolean = try {
+        val url = normalizeInferUrl(fogBaseUrl).toHttpUrlOrNull()
+            ?.newBuilder()?.encodedPath("/health")?.query(null)?.build()
+        if (url == null) {
+            false
+        } else {
+            fogClient().newCall(Request.Builder().url(url).get().build()).execute()
+                .use { it.isSuccessful }
+        }
+    } catch (_: Exception) {
+        false
+    }
 
     fun normalizeInferUrl(rawBaseOrInfer: String): String {
         val trimmed = rawBaseOrInfer.trim().trimEnd('/')
@@ -43,7 +88,7 @@ object AwsApiClient {
             .build()
 
         val req = Request.Builder().url(url).post(body).build()
-        httpClient.newCall(req).execute().use { resp ->
+        fogClient().newCall(req).execute().use { resp ->
             val raw = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw IOException("Fog HTTP ${resp.code}")
             return ApiParsers.parseInferResponse(raw, fromCloud = false)

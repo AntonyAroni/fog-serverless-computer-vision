@@ -2,18 +2,18 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_camera"
-        android:icon="@android:drawable/ic_menu_camera"
+        android:icon="@drawable/ic_camara"
         android:title="Cámara" />
     <item
         android:id="@+id/nav_history"
-        android:icon="@android:drawable/ic_menu_recent_history"
+        android:icon="@drawable/ic_historial"
         android:title="Historial" />
     <item
         android:id="@+id/nav_alerts"
-        android:icon="@android:drawable/ic_dialog_alert"
+        android:icon="@drawable/ic_alertas"
         android:title="Alertas" />
     <item
         android:id="@+id/nav_settings"
-        android:icon="@android:drawable/ic_menu_preferences"
+        android:icon="@drawable/ic_ajustes"
         android:title="Ajustes" />
 </menu>

@@ -3,8 +3,10 @@ package com.fog.edge
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,6 +23,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         appSettings = AppSettings(applicationContext)
+        lifecycleScope.launch { appSettings.ensureDeviceId() }
+        WifiNetwork.start(applicationContext)
         mdnsDiscovery = MdnsDiscovery(
             context = applicationContext,
             onNodeFound = { url, name ->
@@ -67,5 +71,6 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         mdnsDiscovery.stop()
+        if (isFinishing) WifiNetwork.stop()
     }
 }
