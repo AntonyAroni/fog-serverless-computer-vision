@@ -747,7 +747,29 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 - con un fog corriendo, la vista Fog vs nube muestra su ahorro en vivo;
 - el dashboard `fogcv-dev` muestra el tráfico de esa misma prueba.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Cierre del 05/12/2026 (Yamil), rama `feature/panel-web`:*
+
+- **Código:**
+  - `panel/`: sitio estático sin frameworks ni compilación, con 5 vistas por `#hash` (Arquitectura en vivo, En vivo, Nodos fog, Alertas y Fog vs nube) y modo claro y oscuro. Refresca cada 10 s con 2 peticiones y se pausa con la pestaña oculta o tras 1 h sin uso. Todo dato de la API entra al DOM como texto.
+  - `infra/publicar-panel.sh` / `.ps1`: arman `infra/.build/panel-<env>/` con `config.js` (URL de la API y key `lectura`, que nunca van al repo), `reglas.json` y `resultados/`, y lo suben con el tipo de cada archivo explícito y `Cache-Control: no-cache`. Tienen `--dryrun`. `infra/desplegar` los llama al final de `dev` y `prod`, y `deploy-dev.yml` también corre cuando cambian `panel/**` o `experiments/resultados/**`.
+  - Fog (código de la Fase 4): el latido manda 8 cifras de ahorro más (ver [`docs/api.md`](docs/api.md#latido-del-nodo)). `bytes_to_cloud` ahora también cuenta las fotos subidas a S3, así que la reducción de ancho de banda de `/metrics` baja a su valor real.
+  - `infra/template.yaml`: dashboard `fogcv-<env>` con 14 gráficos (API Gateway, Lambda, SQS, DynamoDB y SNS; `inferir_nube` solo con `HayInferirNube`) y la salida `DashboardUrl`. `infra/bootstrap.yaml`: permiso `dashboard/fogcv-*` y `cloudwatch:ListDashboards` para el rol de despliegue.
+  - El formato de los CSV de la Fase 9 está en `panel/README.md`.
+- **Tests:** 2 nuevos en `fog_gateway/tests/test_queue.py` (las cifras del latido y los bytes de la foto). Pasan los 16 del fog, los 18 de `test_contrato.py` (con `docs/ejemplos/latido_nodo.json` ampliado), `ruff` y `cfn-lint`. Los tests de las Lambdas no se corrieron en local porque `moto` no se instala en Windows (ruta demasiado larga); los corre el CI.
+- **Despliegue (05/12/2026, perfil `fogcv` de Yamil):**
+  - `fogcv-bootstrap`: antes se comparó la plantilla desplegada con la del repo y solo cambiaba el permiso nuevo.
+  - `fogcv-dev`: desplegado desde la rama con `bash infra/desplegar.sh dev` (`UPDATE_COMPLETE`), después de confirmar que `develop` no tenía cambios de `infra/` ni `cloud_aws/` que la rama no trajera. Creó el dashboard y publicó el panel.
+- **Verificación:**
+  - Panel publicado: todos sus archivos responden `200` con su tipo (`text/javascript` en los módulos) y `no-cache`. Muestra los eventos reales de `dev` con su foto, los 5 nodos (ninguno en línea en ese momento), la regla de alerta y la alerta de prueba de la Fase 2.
+  - Las 5 vistas se revisaron en Chrome en modo claro, en oscuro y a 375 px. Fog vs nube se probó además con nodos y CSV de prueba en local, que no se publicaron.
+  - Dashboard `fogcv-dev`: 14 gráficos, con las 4 Lambdas.
+  - **Pendiente:** prueba con un fog de esta rama encendido, para ver el ahorro en vivo en Fog vs nube y su tráfico en el dashboard. También falta avisar a Antony y Sergio del cambio en el fog.
+- **Problemas conocidos:**
+  - El sitio web de S3 solo sirve por `http://`. El navegador lo marca como "No seguro" y, con *usar siempre conexiones seguras*, muestra un aviso antes de abrirlo. Chrome en modo headless no lo abre si no se le pasa `--disable-features=HttpsUpgrades`.
+  - Los contadores de ahorro de cada fog empiezan al arrancar el proceso y vuelven a 0 si se reinicia. Un fog anterior a esta rama no los manda, y la vista lo indica.
+  - Si se fusiona en `develop` otro PR antes que este, el CI despliega la plantilla sin el dashboard y lo borra hasta que este PR se fusione.
 
 ---
 
