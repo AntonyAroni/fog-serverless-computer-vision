@@ -720,7 +720,7 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 
 - [x] Sitio estático (HTML + JS, sin frameworks ni compilación) que lee la URL de la API y la key `lectura` de un `config.js`. `config.js` se genera al desplegar a partir de los `Outputs` del stack y nunca va al repo
 - [x] Actualización automática cada 10 s, en pausa cuando la pestaña no está visible: la key `lectura` tiene 20 000 peticiones al día, compartidas con la app
-- [ ] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`, con `reglas.json` copiado de `cloud_aws/`. `deploy-dev.yml` también se lanza cuando cambia `panel/**`
+- [x] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`, con `reglas.json` copiado de `cloud_aws/`. `deploy-dev.yml` también se lanza cuando cambia `panel/**`
 
 **Vistas**
 
@@ -739,8 +739,8 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 
 **Métricas de la nube**
 
-- [ ] Dashboard de CloudWatch `fogcv-<env>` en `infra/template.yaml`: peticiones, latencia y errores de API Gateway; invocaciones, duración, errores y throttles de cada Lambda; mensajes en la cola y en la DLQ; escrituras en DynamoDB
-- [ ] Permiso para crear dashboards `fogcv-*` en el rol de despliegue (`infra/bootstrap.yaml`), desplegado con credenciales de administrador
+- [x] Dashboard de CloudWatch `fogcv-<env>` en `infra/template.yaml`: peticiones, latencia y errores de API Gateway; invocaciones, duración, errores y throttles de cada Lambda; mensajes en la cola y en la DLQ; escrituras en DynamoDB
+- [x] Permiso para crear dashboards `fogcv-*` en el rol de despliegue (`infra/bootstrap.yaml`), desplegado con credenciales de administrador
 
 **Hecho cuando:**
 - el panel publicado en S3 muestra eventos reales de `dev` con su foto y el estado de las laptops conectadas;

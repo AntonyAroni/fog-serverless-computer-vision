@@ -5,7 +5,7 @@ Toda la nube del proyecto se crea desde aquí. Nada se crea a mano en la consola
 | Archivo | Qué es |
 |---|---|
 | `bootstrap.yaml` | Stack `fogcv-bootstrap`: bucket de artefactos, ECR `fogcv-inferir-nube`, presupuesto mensual y rol de despliegue de GitHub (OIDC). Se crea **una sola vez** por cuenta. |
-| `template.yaml` | Stack de la aplicación, `fogcv-dev` o `fogcv-prod`: tablas, cola con DLQ, alertas SNS, alarma y buckets. Las fases siguientes le agregan la API y las Lambdas. |
+| `template.yaml` | Stack de la aplicación, `fogcv-dev` o `fogcv-prod`: tablas, cola con DLQ, alertas SNS, alarma, buckets, la API, las Lambdas y el dashboard de CloudWatch. |
 | `parametros/<ambiente>.json` | Parámetros que no son secretos, como lista de `"Clave=Valor"`. |
 | `desplegar.ps1` / `.sh` | Crea o actualiza un stack. En `dev` y `prod`, al final publica el panel. |
 | `destruir.ps1` / `.sh` | Vacía los buckets y borra un stack. |
@@ -60,6 +60,19 @@ bash infra/publicar-panel.sh dev            # --dryrun: lo mismo
   - `resultados/`, con los CSV de `experiments/resultados/` y su `indice.json`.
 - Lo sube al bucket `panel` con el tipo de cada archivo explícito y `Cache-Control: no-cache`, y borra del bucket lo que ya no existe.
 - La dirección del panel es la salida `PanelUrl`. En el CI no se imprime: la página trae la key `lectura`.
+
+## Dashboard de CloudWatch
+
+El stack crea el dashboard `fogcv-<ambiente>` (Fase 8). Su dirección es la salida `DashboardUrl` y se abre con una sesión en la consola de AWS. Muestra minuto a minuto el recorrido de un evento:
+
+| Fila | Gráficos |
+|---|---|
+| API Gateway | peticiones, latencia (media y p95), errores 4xx y 5xx |
+| Lambda | invocaciones, tiempo medio, errores y *throttles* de cada función (`inferir_nube` solo si está desplegada) |
+| SQS | mensajes esperando y en proceso, mensajes que entran y salen, mensajes en la DLQ |
+| DynamoDB y SNS | escrituras y lecturas de las tablas `eventos` y `nodos`, alertas publicadas |
+
+Lo usa la demo y el Exp. 5b (Fase 9). Para que GitHub Actions pueda crearlo, el rol de despliegue necesita el permiso `dashboard/fogcv-*`, que se agregó a `bootstrap.yaml` en la Fase 8. **Por eso el bootstrap se vuelve a desplegar antes de fusionar ese cambio en `develop`**; si no, el despliegue automático falla por falta de permisos y el stack vuelve atrás.
 
 ## Destruir
 

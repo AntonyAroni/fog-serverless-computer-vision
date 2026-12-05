@@ -87,6 +87,8 @@ Se publica solo: al fusionar en `develop` un PR que toca `panel/`, GitHub Action
 
 Al publicar se agregan al sitio `config.js`, `reglas.json` (copia de `cloud_aws/`) y `resultados/` (copia de `experiments/resultados/`). La dirección es la salida `PanelUrl` del stack.
 
+El sitio web de S3 solo sirve por `http://`, sin HTTPS. El navegador lo marca como "No seguro" y, si tiene activado *usar siempre conexiones seguras*, muestra un aviso antes de abrirlo: hay que elegir continuar al sitio. Las llamadas a la API y las fotos sí van por HTTPS.
+
 ## Probar en local
 
 1. Crear `panel/config.js` a partir de `config.ejemplo.js`:
