@@ -29,6 +29,12 @@ Thumbs.db
 # Plantillas empaquetadas por infra/desplegar
 infra/.build/
 
+# Panel: lleva la URL de la API y la key `lectura`; se genera al publicar
+panel/config.js
+# Copias que se agregan al publicar el panel (el original está en cloud_aws/ y experiments/)
+panel/reglas.json
+panel/resultados/
+
 # SQLite en modo WAL (cola del fog)
 *.db-shm
 *.db-wal

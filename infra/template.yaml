@@ -944,6 +944,110 @@ Resources:
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/infer
 
+  # ---------- Dashboard (Fase 8) ----------
+  # El recorrido de un evento por la nube, minuto a minuto: lo muestra la demo y lo usa el Exp. 5b (Fase 9).
+  # GitHub Actions solo puede crearlo si el rol de despliegue tiene el permiso `dashboard/fogcv-*`
+  # (infra/bootstrap.yaml).
+
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub fogcv-${Env}
+      DashboardBody: !Sub
+        - |
+          {"start": "-PT3H", "widgets": [
+            {"type": "text", "x": 0, "y": 0, "width": 24, "height": 2, "properties": {"markdown":
+              "## fogcv-${Env}\nRecorrido de un evento: **API Gateway** -> **SQS** -> Lambda **procesar_eventos** -> **DynamoDB**, y **SNS** si cumple una regla de alerta. El panel y la app leen con la Lambda **consultas**. Panel: ${PanelBucket.WebsiteURL}"}},
+
+            {"type": "metric", "x": 0, "y": 2, "width": 8, "height": 6, "properties": {
+              "title": "Peticiones a la API (por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/ApiGateway", "Count", "ApiName", "fogcv-${Env}-api", "Stage", "${Env}", {"label": "peticiones"}]]}},
+            {"type": "metric", "x": 8, "y": 2, "width": 8, "height": 6, "properties": {
+              "title": "Latencia de la API (ms)", "region": "${AWS::Region}", "view": "timeSeries", "period": 60,
+              "metrics": [
+                ["AWS/ApiGateway", "Latency", "ApiName", "fogcv-${Env}-api", "Stage", "${Env}", {"stat": "Average", "label": "media"}],
+                [".", ".", ".", ".", ".", ".", {"stat": "p95", "label": "p95"}]]}},
+            {"type": "metric", "x": 16, "y": 2, "width": 8, "height": 6, "properties": {
+              "title": "Errores de la API (por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/ApiGateway", "4XXError", "ApiName", "fogcv-${Env}-api", "Stage", "${Env}", {"label": "4xx: key, limite del plan o JSON invalido"}],
+                [".", "5XXError", ".", ".", ".", ".", {"label": "5xx"}]]}},
+
+            {"type": "metric", "x": 0, "y": 8, "width": 8, "height": 6, "properties": {
+              "title": "Invocaciones de cada Lambda (por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/Lambda", "Invocations", "FunctionName", "fogcv-${Env}-procesar-eventos", {"label": "procesar_eventos"}],
+                [".", ".", ".", "fogcv-${Env}-consultas", {"label": "consultas"}],
+                [".", ".", ".", "fogcv-${Env}-snapshot-url", {"label": "snapshot_url"}]${LineaInferirNube}]}},
+            {"type": "metric", "x": 8, "y": 8, "width": 8, "height": 6, "properties": {
+              "title": "Tiempo medio de cada Lambda (ms)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Average", "period": 60,
+              "metrics": [
+                ["AWS/Lambda", "Duration", "FunctionName", "fogcv-${Env}-procesar-eventos", {"label": "procesar_eventos"}],
+                [".", ".", ".", "fogcv-${Env}-consultas", {"label": "consultas"}],
+                [".", ".", ".", "fogcv-${Env}-snapshot-url", {"label": "snapshot_url"}]${LineaInferirNube}]}},
+            {"type": "metric", "x": 16, "y": 8, "width": 4, "height": 6, "properties": {
+              "title": "Errores de cada Lambda", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/Lambda", "Errors", "FunctionName", "fogcv-${Env}-procesar-eventos", {"label": "procesar_eventos"}],
+                [".", ".", ".", "fogcv-${Env}-consultas", {"label": "consultas"}],
+                [".", ".", ".", "fogcv-${Env}-snapshot-url", {"label": "snapshot_url"}]${LineaInferirNube}]}},
+            {"type": "metric", "x": 20, "y": 8, "width": 4, "height": 6, "properties": {
+              "title": "Rechazadas por falta de capacidad (throttles)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/Lambda", "Throttles", "FunctionName", "fogcv-${Env}-procesar-eventos", {"label": "procesar_eventos"}],
+                [".", ".", ".", "fogcv-${Env}-consultas", {"label": "consultas"}],
+                [".", ".", ".", "fogcv-${Env}-snapshot-url", {"label": "snapshot_url"}]${LineaInferirNube}]}},
+
+            {"type": "metric", "x": 0, "y": 14, "width": 8, "height": 6, "properties": {
+              "title": "Mensajes en la cola de eventos", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Maximum", "period": 60,
+              "metrics": [
+                ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "${EventosCola.QueueName}", {"label": "esperando"}],
+                [".", "ApproximateNumberOfMessagesNotVisible", ".", ".", {"label": "en proceso"}]]}},
+            {"type": "metric", "x": 8, "y": 14, "width": 8, "height": 6, "properties": {
+              "title": "Entran y salen de la cola (por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/SQS", "NumberOfMessagesSent", "QueueName", "${EventosCola.QueueName}", {"label": "entran (POST /events)"}],
+                [".", "NumberOfMessagesDeleted", ".", ".", {"label": "salen (guardados)"}]]}},
+            {"type": "metric", "x": 16, "y": 14, "width": 8, "height": 6, "properties": {
+              "title": "Mensajes en la DLQ (la alarma avisa si hay alguno)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Maximum", "period": 60,
+              "metrics": [
+                ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "${EventosDlq.QueueName}", {"label": "en la DLQ"}]]}},
+
+            {"type": "metric", "x": 0, "y": 20, "width": 8, "height": 6, "properties": {
+              "title": "Escrituras en DynamoDB (unidades por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/DynamoDB", "ConsumedWriteCapacityUnits", "TableName", "${EventosTabla}", {"label": "eventos"}],
+                [".", ".", ".", "${NodosTabla}", {"label": "nodos (latidos)"}]]}},
+            {"type": "metric", "x": 8, "y": 20, "width": 8, "height": 6, "properties": {
+              "title": "Lecturas en DynamoDB (unidades por minuto)", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/DynamoDB", "ConsumedReadCapacityUnits", "TableName", "${EventosTabla}", {"label": "eventos"}],
+                [".", ".", ".", "${NodosTabla}", {"label": "nodos"}]]}},
+            {"type": "metric", "x": 16, "y": 20, "width": 8, "height": 6, "properties": {
+              "title": "Alertas publicadas en SNS", "region": "${AWS::Region}", "view": "timeSeries",
+              "stat": "Sum", "period": 60,
+              "metrics": [
+                ["AWS/SNS", "NumberOfMessagesPublished", "TopicName", "${AlertasTema.TopicName}", {"label": "alertas"}]]}}
+          ]}
+        # La Lambda de la Fase 6 solo existe si EtiquetaInferirNube tiene valor.
+        - LineaInferirNube: !If
+            - HayInferirNube
+            - !Sub ',
+                [".", ".", ".", "fogcv-${Env}-inferir-nube", {"label": "inferir_nube"}]'
+            - ""
+
 Outputs:
   EventosTabla:
     Value: !Ref EventosTabla
@@ -970,6 +1074,9 @@ Outputs:
   PanelUrl:
     Description: Direccion del panel (Fase 8)
     Value: !GetAtt PanelBucket.WebsiteURL
+  DashboardUrl:
+    Description: Dashboard de CloudWatch del stack (Fase 8). Se abre con una sesion en la consola de AWS
+    Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards:name=${Dashboard}"
   ApiUrl:
     Description: URL base de la API (sin la ruta)
     Value: !Sub https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${ApiEtapa}

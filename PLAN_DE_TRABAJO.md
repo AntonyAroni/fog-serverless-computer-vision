@@ -37,9 +37,9 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 8 — Panel web (por empezar) |
+| **Fase en curso** | Ninguna. Sigue la Fase 9 — Experimentos: sus requisitos (Fases 4, 6 y 8) ya están ✅ |
 | **Responsable** | _(por asignar)_ |
-| **Última actualización** | 2026-12-04 |
+| **Última actualización** | 2026-12-05 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
@@ -52,8 +52,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
-| 7 — App Android | ✅ | Antony | |    |
-| 8 — Panel web | ⬜ | | |    |
+| 7 — App Android | ✅ | Antony | | #21, #22 |
+| 8 — Panel web | ✅ | Yamil | | #24 |
 | 9 — Experimentos | ⬜ | | |    |
 | 10 — Cierre y demo | ⬜ | | |    |
 
@@ -113,10 +113,10 @@ Ya incorporados: Yamil, Diego, Jhonatan.
 | D6 | Las API keys viven en API Gateway y se obtienen con un script. No se usa SSM | CloudFormation no puede crear parámetros SSM cifrados | Tomada (03/12/2026) |
 | D7 | Fechas en UTC con formato `YYYY-MM-DDTHH:MM:SS.sssZ`. Las reglas de alerta usan la hora de Perú (UTC−5 fijo) | `timestamp` es la clave de orden en DynamoDB: si se mezclan formatos se rompen el orden y los rangos | Tomada (03/12/2026) |
 | D8 | El Experimento 5 tiene dos partes: carga sobre el fog (5a) y ráfaga hacia la nube (5b) | La propuesta medía el fog y el plan anterior medía la nube. Las dos mediciones sirven | Tomada (03/12/2026) |
-
 | D9 | **No se usa MFA** en los usuarios IAM | El grupo prefiere no complicar el acceso. Es un riesgo aceptado: los 5 son administradores y una contraseña filtrada da control total de la cuenta. Se compensa con la política de contraseñas (Fase 0) y la alerta de presupuesto (Fase 1) | Tomada (03/12/2026) |
 | D10 | Los 5 usuarios **siguen siendo administradores** | CloudFormation crea roles de IAM: con permisos más finos, quien despliega se topa con errores de permisos | Tomada (03/12/2026) |
 | D11 | Las ramas **no se protegen** en GitHub. El flujo de [Reglas](#5-reglas-del-equipo) es un acuerdo del grupo, que GitHub no hace cumplir | El grupo prefiere no complicarse, y se trabaja una fase a la vez | Tomada (03/12/2026) |
+| D12 | El panel muestra **el sistema trabajando**, no solo datos: portada con la arquitectura en vivo, **ahorro del fog en vivo** (el nodo lo manda en su latido) y un **dashboard de CloudWatch** definido en la plantilla | En la demo tiene que verse lo que el proyecto afirma: que el fog ahorra invocaciones y ancho de banda, y que la parte serverless funciona. El fog ya calculaba esas cifras y la API ya las acepta, así que el costo es bajo | Tomada (05/12/2026) |
 
 Para cambiar una decisión: pull request que edite esta tabla y explique el motivo.
 
@@ -710,22 +710,73 @@ Carpeta: `edge_android/`
 
 ## Fase 8 — Panel web
 
-**Objetivo:** mostrar el sistema funcionando a quien supervisa todos los nodos.
+**Objetivo:** mostrar el sistema funcionando a quien supervisa todos los nodos, y que en la demo se vea en vivo lo que el proyecto afirma: que el fog ahorra nube y que la parte serverless está trabajando (D12).
 
-**Requisitos:** Fase 3. La vista Fog vs nube se completa con los resultados de la Fase 9.
+**Requisitos:** Fase 3 para las vistas; Fase 4 para el ahorro en vivo. Los resultados de los experimentos llegan con la Fase 9.
 
-Carpeta: `panel/`
+Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métricas del latido)
 
-- [ ] Sitio estático (HTML + JS) que lee la URL de la API y la key `lectura` de un `config.js`, generado al desplegar a partir de los `Outputs` del stack
-- [ ] Vista **En vivo:** eventos con foto, filtros por cámara, nodo y clase, y actualización automática
-- [ ] Vista **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`)
-- [ ] Vista **Alertas:** reglas de `reglas.json` y alertas recientes
-- [ ] Vista **Fog vs nube:** gráficas hechas a partir de los CSV de `experiments/resultados/`
-- [ ] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`
+**Base**
 
-**Hecho cuando:** el panel publicado en S3 muestra eventos reales de `dev` con su foto y el estado de las laptops conectadas.
+- [x] Sitio estático (HTML + JS, sin frameworks ni compilación) que lee la URL de la API y la key `lectura` de un `config.js`. `config.js` se genera al desplegar a partir de los `Outputs` del stack y nunca va al repo
+- [x] Actualización automática cada 10 s, en pausa cuando la pestaña no está visible: la key `lectura` tiene 20 000 peticiones al día, compartidas con la app
+- [x] Publicación al bucket `panel` (`aws s3 sync`) incluida en `infra/desplegar`, con `reglas.json` copiado de `cloud_aws/`. `deploy-dev.yml` también se lanza cuando cambia `panel/**`
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Vistas**
+
+- [x] **Arquitectura en vivo** (portada): el diagrama celular → fog → API Gateway → SQS → Lambda → DynamoDB / S3 / SNS, con un número vivo en cada pieza: nodos en línea, frames procesados en el fog, eventos de hoy, fotos y alertas
+- [x] **En vivo:** eventos con foto, filtros por cámara, nodo y clase. El evento nuevo se resalta, con "hace N s"
+- [x] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red el nodo no puede latir: se ve envejecer su último latido y, al volver la conexión, los eventos encolados llegan juntos y el panel marca cuánto se retrasó cada uno
+- [x] **Alertas:** reglas de `reglas.json`, alertas recientes y un aviso en pantalla cuando llega una nueva
+- [x] **Fog vs nube:**
+  - en vivo: frames recibidos frente a eventos enviados, invocaciones evitadas y ancho de banda ahorrado de cada nodo;
+  - resultados: gráficas de los CSV de `experiments/resultados/` (Fase 9). Mientras no existan, la vista lo dice. El formato de los CSV se define aquí, en `panel/README.md`, para que la Fase 9 lo siga
+
+**Ahorro del fog en vivo** (toca código de la Fase 4: avisar a Antony y Sergio)
+
+- [x] El `node_heartbeat` manda también las cifras de ahorro que el fog ya calcula para `/metrics`: frames recibidos, eventos enviados, bytes del celular y hacia la nube, % de invocaciones evitadas y % de ancho de banda ahorrado. La nube no cambia: `metrics` ya acepta cualquier campo numérico
+- [x] Documentar los campos nuevos del latido en [`docs/api.md`](docs/api.md) y cubrirlos en `fog_gateway/tests/`
+
+**Métricas de la nube**
+
+- [x] Dashboard de CloudWatch `fogcv-<env>` en `infra/template.yaml`: peticiones, latencia y errores de API Gateway; invocaciones, duración, errores y throttles de cada Lambda; mensajes en la cola y en la DLQ; escrituras en DynamoDB
+- [x] Permiso para crear dashboards `fogcv-*` en el rol de despliegue (`infra/bootstrap.yaml`), desplegado con credenciales de administrador
+
+**Hecho cuando:**
+- el panel publicado en S3 muestra eventos reales de `dev` con su foto y el estado de las laptops conectadas;
+- con un fog corriendo, la vista Fog vs nube muestra su ahorro en vivo;
+- el dashboard `fogcv-dev` muestra el tráfico de esa misma prueba.
+
+**Notas de entrega:**
+
+*Cierre del 05/12/2026 (Yamil), rama `feature/panel-web`:*
+
+- **Código:**
+  - `panel/`: sitio estático sin frameworks ni compilación, con 5 vistas por `#hash` (Arquitectura en vivo, En vivo, Nodos fog, Alertas y Fog vs nube) y modo claro y oscuro. Refresca cada 10 s con 2 peticiones y se pausa con la pestaña oculta o tras 1 h sin uso. Todo dato de la API entra al DOM como texto.
+  - `infra/publicar-panel.sh` / `.ps1`: arman `infra/.build/panel-<env>/` con `config.js` (URL de la API y key `lectura`, que nunca van al repo), `reglas.json` y `resultados/`, y lo suben con el tipo de cada archivo explícito y `Cache-Control: no-cache`. Tienen `--dryrun`. `infra/desplegar` los llama al final de `dev` y `prod`, y `deploy-dev.yml` también corre cuando cambian `panel/**` o `experiments/resultados/**`.
+  - Fog (código de la Fase 4): el latido manda 8 cifras de ahorro más (ver [`docs/api.md`](docs/api.md#latido-del-nodo)). `bytes_to_cloud` ahora también cuenta las fotos subidas a S3, así que la reducción de ancho de banda de `/metrics` baja a su valor real.
+  - `infra/template.yaml`: dashboard `fogcv-<env>` con 14 gráficos (API Gateway, Lambda, SQS, DynamoDB y SNS; `inferir_nube` solo con `HayInferirNube`) y la salida `DashboardUrl`. `infra/bootstrap.yaml`: permiso `dashboard/fogcv-*` y `cloudwatch:ListDashboards` para el rol de despliegue.
+  - El formato de los CSV de la Fase 9 está en `panel/README.md`.
+- **Tests:** 2 nuevos en `fog_gateway/tests/test_queue.py` (las cifras del latido y los bytes de la foto). Pasan los 16 del fog, los 18 de `test_contrato.py` (con `docs/ejemplos/latido_nodo.json` ampliado), `ruff` y `cfn-lint`. Los tests de las Lambdas no se corrieron en local porque `moto` no se instala en Windows (ruta demasiado larga); los corre el CI.
+- **Despliegue (05/12/2026, perfil `fogcv` de Yamil):**
+  - `fogcv-bootstrap`: antes se comparó la plantilla desplegada con la del repo y solo cambiaba el permiso nuevo.
+  - `fogcv-dev`: desplegado desde la rama con `bash infra/desplegar.sh dev` (`UPDATE_COMPLETE`), después de confirmar que `develop` no tenía cambios de `infra/` ni `cloud_aws/` que la rama no trajera. Creó el dashboard y publicó el panel.
+- **Verificación:**
+  - Panel publicado: todos sus archivos responden `200` con su tipo (`text/javascript` en los módulos) y `no-cache`. Muestra los eventos reales de `dev` con su foto, los 5 nodos (ninguno en línea en ese momento), la regla de alerta y la alerta de prueba de la Fase 2.
+  - Las 5 vistas se revisaron en Chrome en modo claro, en oscuro y a 375 px. Fog vs nube se probó además con nodos y CSV de prueba en local, que no se publicaron.
+  - Dashboard `fogcv-dev`: 14 gráficos, con las 4 Lambdas.
+  - **Prueba con un fog real (05/12/2026, 13:50–14:05, hora de Perú),** con `develop` ya fusionado (PR #24): Sergio encendió `fog-sergio-01` con un celular apuntando a la escena.
+    - Nodos fog: `fog-sergio-01` en línea, latido cada 30 s, inferencia media de 23,8 ms. Los nodos con un fog anterior aparecen sin cifras de ahorro.
+    - Fog vs nube: **92,4 % de invocaciones evitadas** (381 frames, 29 llamadas a la nube) y **98,5 % de ancho de banda ahorrado** (subieron 112 KB en vez de 7,2 MB, fotos incluidas).
+    - Arquitectura y En vivo: los eventos nuevos iluminaron su recorrido y aparecieron con su foto (de 13 a 30 eventos en 24 h).
+    - Dashboard `fogcv-dev`, en ese mismo intervalo: 195 peticiones a la API, 54 mensajes en la cola y 54 invocaciones de `procesar_eventos` sin errores, 14 fotos (`snapshot_url`), 17 escrituras en la tabla de eventos y la DLQ vacía.
+    - No se probó el corte de red, que era opcional: queda para el Exp. 4 de la Fase 9.
+  - Después de la prueba, la columna "Eventos enviados" de Nodos fog pasó a llamarse "Llamadas a la nube", como en Fog vs nube: cuenta eventos, latidos y reintentos.
+- **Problemas conocidos:**
+  - El sitio web de S3 solo sirve por `http://`. El navegador lo marca como "No seguro" y, con *usar siempre conexiones seguras*, muestra un aviso antes de abrirlo. Chrome en modo headless no lo abre si no se le pasa `--disable-features=HttpsUpgrades`.
+  - Los contadores de ahorro de cada fog empiezan al arrancar el proceso y vuelven a 0 si se reinicia. Un fog anterior a esta rama no los manda, y la vista lo indica.
+  - Con la cámara apagada, el fog sigue latiendo y cada latido cuenta como llamada a la nube (2 por minuto), así que el % de invocaciones evitadas baja despacio. En la prueba pasó de 92,4 % a 86,1 % en los 12 minutos siguientes, con el celular ya apagado (381 frames, 53 llamadas). Para la demo: mostrar el panel con la cámara encendida, o reiniciar el fog justo antes.
+  - Si se fusiona en `develop` otro PR antes que este, el CI despliega la plantilla sin el dashboard y lo borra hasta que este PR se fusione.
 
 ---
 
@@ -754,8 +805,8 @@ Carpeta: `experiments/`
 - [ ] **Exp. 3 — Calidad del filtro:** eventos por minuto y cambios reales perdidos, comparados con el prototipo (un evento cada ~4,2 s)
 - [ ] **Exp. 4 — Corte de red de 60 s:** eventos encolados, eventos perdidos (meta: 0) y tiempo hasta resincronizar
 - [ ] **Exp. 5a — Carga sobre el fog:** 1, 2 y 4 flujos a la vez; se mide los FPS atendidos y la latencia
-- [ ] **Exp. 5b — Ráfaga hacia la nube:** varios nodos simulados; en CloudWatch se mide la profundidad de la cola SQS, las Lambdas rechazadas y la DLQ
-- [ ] Resultados en `experiments/resultados/*.csv`, con sus gráficas (también en la vista Fog vs nube del panel)
+- [ ] **Exp. 5b — Ráfaga hacia la nube:** varios nodos simulados; en CloudWatch (dashboard `fogcv-dev` de la Fase 8) se mide la profundidad de la cola SQS, las Lambdas rechazadas y la DLQ
+- [ ] Resultados en `experiments/resultados/*.csv`, con el formato de `panel/README.md`, y sus gráficas (también en la vista Fog vs nube del panel)
 
 **Hecho cuando:** hay CSV y gráficas de los 5 experimentos, y cada uno se repite con un comando documentado en `experiments/README.md`.
 
@@ -777,6 +828,7 @@ Carpeta: `experiments/`
 - [ ] Con internet cortado, el fog encola y luego resincroniza sin pérdidas
 - [ ] Dos nodos fog distintos aparecen en la vista de nodos
 - [ ] La app pasa a modo sin fog al apagar la laptop
+- [ ] Durante la prueba, el panel (Arquitectura en vivo y Fog vs nube) y el dashboard de CloudWatch muestran el tráfico en tiempo real
 
 **Entrega**
 

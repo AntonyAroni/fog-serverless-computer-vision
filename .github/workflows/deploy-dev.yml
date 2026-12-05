@@ -1,4 +1,4 @@
-# Al fusionar en develop, despliega el stack fogcv-dev con el rol OIDC del stack fogcv-bootstrap.
+# Al fusionar en develop, despliega el stack fogcv-dev y publica el panel, con el rol OIDC del stack fogcv-bootstrap.
 # Necesita dos secrets del repo: AWS_ROLE_ARN y CORREO_ALERTAS (ver infra/README.md).
 name: Desplegar dev
 
@@ -8,6 +8,8 @@ on:
     paths:
       - infra/**
       - cloud_aws/**
+      - panel/**
+      - experiments/resultados/**
       - .github/workflows/deploy-dev.yml
   workflow_dispatch:
 

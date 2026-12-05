@@ -1,7 +1,7 @@
 # Crea o actualiza un stack de fogcv (misma logica que desplegar.sh).
 #
 #   infra\desplegar.ps1 bootstrap   stack fogcv-bootstrap (una sola vez, con credenciales de administrador)
-#   infra\desplegar.ps1 dev         stack fogcv-dev   (empaqueta y despliega infra/template.yaml)
+#   infra\desplegar.ps1 dev         stack fogcv-dev   (empaqueta y despliega infra/template.yaml, y publica el panel)
 #   infra\desplegar.ps1 prod        stack fogcv-prod
 #
 # Parametros: infra\parametros\<ambiente>.json + CORREO_ALERTAS (variable de entorno o .env).
@@ -74,6 +74,9 @@ else {
         --parameter-overrides @parametros "CorreoAlertas=$correo" `
         --tags proyecto=fogcv "env=$Ambiente" `
         --no-fail-on-empty-changeset
+
+    # El panel lee las salidas del stack recien desplegado (URL de la API, key lectura, bucket).
+    & (Join-Path $PSScriptRoot 'publicar-panel.ps1') $Ambiente
 }
 
 Invoke-Aws cloudformation describe-stacks --stack-name $stack `
