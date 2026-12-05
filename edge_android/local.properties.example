@@ -1,0 +1,4 @@
+# Copiar a local.properties y completar con tus valores locales (nunca subir local.properties al repo)
+sdk.dir=/ruta/a/tu/Android/Sdk
+AWS_API_URL=https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/dev
+AWS_API_KEY_LECTURA=tu_api_key_lectura

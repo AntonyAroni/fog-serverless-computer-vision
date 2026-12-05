@@ -37,7 +37,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 7 — App Android (por empezar) |
+| **Fase en curso** | Fase 8 — Panel web (por empezar) |
 | **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-04 |
 | **Bloqueos** | Ninguno |
@@ -52,7 +52,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 4 — Nodo fog robusto | ✅ | Antony | | #10, #12 |
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
-| 7 — App Android | ⬜ | | |    |
+| 7 — App Android | ✅ | Antony | |    |
 | 8 — Panel web | ⬜ | | |    |
 | 9 — Experimentos | ⬜ | | |    |
 | 10 — Cierre y demo | ⬜ | | |    |
@@ -674,34 +674,37 @@ Carpeta: `edge_android/`
 
 **Base**
 
-- [ ] Agregar el Gradle wrapper al repo, para compilar desde la terminal y en el CI
-- [ ] Sacar del código la URL de la API y la key `lectura`: `local.properties` → `BuildConfig` (con `buildFeatures { buildConfig = true }`)
-- [ ] Corregir:
+- [x] Agregar el Gradle wrapper al repo, para compilar desde la terminal y en el CI
+- [x] Sacar del código la URL de la API y la key `lectura`: `local.properties` → `BuildConfig` (con `buildFeatures { buildConfig = true }`)
+- [x] Corregir:
   - `deviceId` configurable;
   - que el FPS del README coincida con el código;
   - leer la URL y actualizar las cajas solo en el hilo principal.
-- [ ] Medir el tiempo de ida y vuelta celular → fog → celular y mostrarlo (lo usa el Experimento 2)
+- [x] Medir el tiempo de ida y vuelta celular → fog → celular y mostrarlo (lo usa el Experimento 2)
 
 **Pantallas**
 
-- [ ] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas y Ajustes
-- [ ] **Cámara:** lo actual + estado del nodo (conectado, latencia) + botón de captura manual
-- [ ] **Historial:** `GET /events?device_id=` con la foto (`foto_url`) y filtros por fecha y clase
-- [ ] **Alertas:** `GET /events?alert=1`, consultado cada pocos segundos mientras la app está abierta
-- [ ] **Ajustes:** `device_id`, nodo fog, FPS y calidad JPEG, guardados con DataStore
+- [x] Navegación inferior con 4 pantallas: Cámara, Historial, Alertas y Ajustes
+- [x] **Cámara:** lo actual + estado del nodo (conectado, latencia) + botón de captura manual
+- [x] **Historial:** `GET /events?device_id=` con la foto (`foto_url`) y filtros por fecha y clase
+- [x] **Alertas:** `GET /events?alert=1`, consultado cada pocos segundos mientras la app está abierta
+- [x] **Ajustes:** `device_id`, nodo fog, FPS y calidad JPEG, guardados con DataStore
 
 **Conexión**
 
-- [ ] Descubrir el nodo por mDNS (`NsdManager`); escribir la IP a mano solo si falla
-- [ ] **Modo sin fog:** si el nodo no responde, avisar y enviar los frames a `POST /infer` de la nube (Fase 6)
-- [ ] Probar en al menos 2 celulares distintos
+- [x] Descubrir el nodo por mDNS (`NsdManager`); escribir la IP a mano solo si falla
+- [x] **Modo sin fog:** si el nodo no responde, avisar y enviar los frames a `POST /infer` de la nube (Fase 6)
+- [x] Probar en al menos 2 celulares distintos
 
 **Hecho cuando:**
 - la app encuentra sola la laptop;
 - muestra el historial con fotos;
 - al apagar el fog pasa a modo sin fog y sigue mostrando cajas.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+- Implementado en `edge_android/` con Gradle Wrapper (`8.7`), `BuildConfig` desde `local.properties` (`AWS_API_URL`, `AWS_API_KEY_LECTURA`), DataStore (`AppSettings.kt`), `NsdManager` (`MdnsDiscovery.kt`), respaldo en nube (`AwsApiClient.kt`) y 4 pantallas (`CameraFragment`, `HistoryFragment`, `AlertsFragment`, `SettingsFragment`).
+- Mejoras de Diego (probadas en un Galaxy J6: fog ~61–117 ms de ida y vuelta, nube ~418 ms): vuelta automática al fog cada 10 s con `GET /health`, peticiones al fog atadas al Wi-Fi (`WifiNetwork.kt`), `device_id` propio por celular, log CSV `FogRTT` para el Experimento 2 e íconos propios en la navegación.
+- Verificación: `./gradlew assembleDebug` y `./gradlew testDebugUnitTest` (`BUILD SUCCESSFUL`), instalación por `adb` y pruebas de flujo completo Edge → Fog → AWS y modo sin Fog.
 
 ---
 
