@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Fase 8 — Panel web (en curso) |
-| **Responsable** | Yamil |
+| **Fase en curso** | Ninguna. Sigue la Fase 9 — Experimentos: sus requisitos (Fases 4, 6 y 8) ya están ✅ |
+| **Responsable** | _(por asignar)_ |
 | **Última actualización** | 2026-12-05 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -53,7 +53,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 5 — Migración y baja del prototipo | ✅ | Sergio | | #14, #15 |
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
 | 7 — App Android | ✅ | Antony | | #21, #22 |
-| 8 — Panel web | 🟨 | Yamil | |    |
+| 8 — Panel web | ✅ | Yamil | | #24 |
 | 9 — Experimentos | ⬜ | | |    |
 | 10 — Cierre y demo | ⬜ | | |    |
 
@@ -765,10 +765,17 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
   - Panel publicado: todos sus archivos responden `200` con su tipo (`text/javascript` en los módulos) y `no-cache`. Muestra los eventos reales de `dev` con su foto, los 5 nodos (ninguno en línea en ese momento), la regla de alerta y la alerta de prueba de la Fase 2.
   - Las 5 vistas se revisaron en Chrome en modo claro, en oscuro y a 375 px. Fog vs nube se probó además con nodos y CSV de prueba en local, que no se publicaron.
   - Dashboard `fogcv-dev`: 14 gráficos, con las 4 Lambdas.
-  - **Pendiente:** prueba con un fog de esta rama encendido, para ver el ahorro en vivo en Fog vs nube y su tráfico en el dashboard. También falta avisar a Antony y Sergio del cambio en el fog.
+  - **Prueba con un fog real (05/12/2026, 13:50–14:05, hora de Perú),** con `develop` ya fusionado (PR #24): Sergio encendió `fog-sergio-01` con un celular apuntando a la escena.
+    - Nodos fog: `fog-sergio-01` en línea, latido cada 30 s, inferencia media de 23,8 ms. Los nodos con un fog anterior aparecen sin cifras de ahorro.
+    - Fog vs nube: **92,4 % de invocaciones evitadas** (381 frames, 29 llamadas a la nube) y **98,5 % de ancho de banda ahorrado** (subieron 112 KB en vez de 7,2 MB, fotos incluidas).
+    - Arquitectura y En vivo: los eventos nuevos iluminaron su recorrido y aparecieron con su foto (de 13 a 30 eventos en 24 h).
+    - Dashboard `fogcv-dev`, en ese mismo intervalo: 195 peticiones a la API, 54 mensajes en la cola y 54 invocaciones de `procesar_eventos` sin errores, 14 fotos (`snapshot_url`), 17 escrituras en la tabla de eventos y la DLQ vacía.
+    - No se probó el corte de red, que era opcional: queda para el Exp. 4 de la Fase 9.
+  - Después de la prueba, la columna "Eventos enviados" de Nodos fog pasó a llamarse "Llamadas a la nube", como en Fog vs nube: cuenta eventos, latidos y reintentos.
 - **Problemas conocidos:**
   - El sitio web de S3 solo sirve por `http://`. El navegador lo marca como "No seguro" y, con *usar siempre conexiones seguras*, muestra un aviso antes de abrirlo. Chrome en modo headless no lo abre si no se le pasa `--disable-features=HttpsUpgrades`.
   - Los contadores de ahorro de cada fog empiezan al arrancar el proceso y vuelven a 0 si se reinicia. Un fog anterior a esta rama no los manda, y la vista lo indica.
+  - Con la cámara apagada, el fog sigue latiendo y cada latido cuenta como llamada a la nube (2 por minuto), así que el % de invocaciones evitadas baja despacio. En la prueba pasó de 92,4 % a 86,1 % en los 12 minutos siguientes, con el celular ya apagado (381 frames, 53 llamadas). Para la demo: mostrar el panel con la cámara encendida, o reiniciar el fog justo antes.
   - Si se fusiona en `develop` otro PR antes que este, el CI despliega la plantilla sin el dashboard y lo borra hasta que este PR se fusione.
 
 ---

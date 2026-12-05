@@ -31,7 +31,8 @@ function filaNodo(nodo) {
     celdaPendientes,
     celdaNumero(inferencia > 0 ? `${decimal(inferencia)} ms` : "—"),
     celdaNumero(numero(metrica(nodo, METRICAS_AHORRO.frames))),
-    celdaNumero(numero(metrica(nodo, METRICAS_AHORRO.enviados))),
+    // Igual que en Fog vs nube: eventos, latidos y reintentos (todo lo que no se evitó).
+    celdaNumero(ahorro ? numero(ahorro.llamadasNube) : "—"),
     celdaNumero(ahorro ? porcentaje(ahorro.invocacionesEvitadasPct) : "—"));
 }
 
@@ -51,7 +52,7 @@ export function crearVistaNodos() {
       el("th", { scope: "col", class: "numero" }, "En cola"),
       el("th", { scope: "col", class: "numero" }, "Inferencia"),
       el("th", { scope: "col", class: "numero" }, "Frames"),
-      el("th", { scope: "col", class: "numero" }, "Eventos enviados"),
+      el("th", { scope: "col", class: "numero" }, "Llamadas a la nube"),
       el("th", { scope: "col", class: "numero" }, "Invocaciones evitadas"))),
     cuerpo);
 
