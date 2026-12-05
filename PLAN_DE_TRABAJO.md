@@ -726,7 +726,7 @@ Carpetas: `panel/`, `infra/` (publicación y dashboard), `fog_gateway/` (métric
 
 - [ ] **Arquitectura en vivo** (portada): el diagrama celular → fog → API Gateway → SQS → Lambda → DynamoDB / S3 / SNS, con un número vivo en cada pieza: nodos en línea, frames procesados en el fog, eventos de hoy, fotos y alertas
 - [ ] **En vivo:** eventos con foto, filtros por cámara, nodo y clase. El evento nuevo se resalta, con "hace N s"
-- [ ] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red se ve subir la cola y volver a 0
+- [ ] **Nodos fog:** si está en línea, último latido, FPS, eventos pendientes en la cola y latencia (sale de `GET /nodes`). En un corte de red el nodo no puede latir: se ve envejecer su último latido y, al volver la conexión, los eventos encolados llegan juntos y el panel marca cuánto se retrasó cada uno
 - [ ] **Alertas:** reglas de `reglas.json`, alertas recientes y un aviso en pantalla cuando llega una nueva
 - [ ] **Fog vs nube:**
   - en vivo: frames recibidos frente a eventos enviados, invocaciones evitadas y ancho de banda ahorrado de cada nodo;
