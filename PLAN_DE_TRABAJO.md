@@ -848,10 +848,10 @@ Carpeta: `experiments/`
 
 **Prueba de punta a punta en `dev`**
 
-- [ ] Celular → fog → SQS → DynamoDB: el evento aparece en el panel
-- [ ] La foto del evento se ve en el panel y en la app
-- [ ] Una regla de alerta manda el correo
-- [ ] Con internet cortado, el fog encola y luego resincroniza sin pérdidas
+- [x] Celular → fog → SQS → DynamoDB: el evento aparece en el panel
+- [x] La foto del evento se ve en el panel y en la app
+- [x] Una regla de alerta manda el correo
+- [x] Con internet cortado, el fog encola y luego resincroniza sin pérdidas
 - [ ] Dos nodos fog distintos aparecen en la vista de nodos
 - [ ] La app pasa a modo sin fog al apagar la laptop
 - [ ] Durante la prueba, el panel (Arquitectura en vivo y Fog vs nube) y el dashboard de CloudWatch muestran el tráfico en tiempo real
