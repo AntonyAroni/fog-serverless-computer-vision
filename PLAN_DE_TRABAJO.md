@@ -54,7 +54,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
 | 7 — App Android | ✅ | Antony | | #21, #22 |
 | 8 — Panel web | ✅ | Yamil | | #24 |
-| 9 — Experimentos | ✅ | Sergio | | _(PR)_ |
+| 9 — Experimentos | ✅ | Sergio | | #27 |
 | 10 — Cierre y demo | ⬜ | | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
