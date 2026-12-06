@@ -37,9 +37,9 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Ninguna. Sigue la Fase 9 — Experimentos: sus requisitos (Fases 4, 6 y 8) ya están ✅ |
-| **Responsable** | _(por asignar)_ |
-| **Última actualización** | 2026-12-05 |
+| **Fase en curso** | Fase 9 — Experimentos (en curso) |
+| **Responsable** | Sergio |
+| **Última actualización** | 2026-12-06 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
@@ -54,7 +54,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
 | 7 — App Android | ✅ | Antony | | #21, #22 |
 | 8 — Panel web | ✅ | Yamil | | #24 |
-| 9 — Experimentos | ⬜ | | |    |
+| 9 — Experimentos | 🟨 | Sergio | |    |
 | 10 — Cierre y demo | ⬜ | | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
