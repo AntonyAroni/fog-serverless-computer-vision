@@ -31,7 +31,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -60,7 +60,7 @@ def nodo(num: int, args, fin: float, cuentas: dict, candado: threading.Lock) -> 
         if espera > 0:
             time.sleep(espera)
         proximo += intervalo
-        ts = datetime.fromtimestamp((base_ms + n) / 1000, tz=timezone.utc)
+        ts = datetime.fromtimestamp((base_ms + n) / 1000, tz=UTC)
         n += 1
         cuerpo = {
             "device_id": f"exp5b-cam-{num}",
@@ -136,14 +136,14 @@ def main() -> None:
             break
         cuentas: dict[int, int] = {}
         candado = threading.Lock()
-        t_ini = datetime.now(timezone.utc)
+        t_ini = datetime.now(UTC)
         fin = time.perf_counter() + args.duracion_s
         hilos = [threading.Thread(target=nodo, args=(i + 1, args, fin, cuentas, candado)) for i in range(n)]
         for h in hilos:
             h.start()
         for h in hilos:
             h.join()
-        t_fin = datetime.now(timezone.utc)
+        t_fin = datetime.now(UTC)
         ventanas.append((n, t_ini, t_fin, dict(cuentas)))
         print(
             f"{n} nodo(s): 202={cuentas.get(202, 0)} · 429={cuentas.get(429, 0)} · "
