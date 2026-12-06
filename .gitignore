@@ -39,3 +39,7 @@ panel/resultados/
 *.db-shm
 *.db-wal
 *.db-journal
+
+# Experimentos: los videos tienen personas y el repo es publico (se comparten por Drive); marca temporal del corte de red
+experiments/videos/*.mp4
+experiments/resultados/crudo/corte.flag

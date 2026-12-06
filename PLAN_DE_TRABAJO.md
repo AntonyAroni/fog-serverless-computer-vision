@@ -37,9 +37,9 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Ninguna. Sigue la Fase 9 — Experimentos: sus requisitos (Fases 4, 6 y 8) ya están ✅ |
+| **Fase en curso** | Ninguna. Sigue la Fase 10 — Cierre y demo: sus requisitos (todas las fases anteriores) ya están ✅ |
 | **Responsable** | _(por asignar)_ |
-| **Última actualización** | 2026-12-05 |
+| **Última actualización** | 2026-12-06 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
 
@@ -54,7 +54,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 6 — Línea base en la nube | ✅ | Jhonatan | | #17 |
 | 7 — App Android | ✅ | Antony | | #21, #22 |
 | 8 — Panel web | ✅ | Yamil | | #24 |
-| 9 — Experimentos | ⬜ | | |    |
+| 9 — Experimentos | ✅ | Sergio | | #27 |
 | 10 — Cierre y demo | ⬜ | | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
@@ -790,27 +790,53 @@ Carpeta: `experiments/`
 
 **Preparación**
 
-- [ ] Grabar 3 videos: escena quieta, persona que entra y sale, varias personas. Anotar a mano los cambios reales de cada uno: es la verdad de referencia
-- [ ] `experiments/correr.py`: manda un video al fog o a la nube como si fuera la cámara, con FPS y número de flujos configurables, y guarda un CSV
+- [x] Grabar 3 videos: escena quieta, persona que entra y sale, varias personas. Anotar a mano los cambios reales de cada uno: es la verdad de referencia
+- [x] `experiments/correr.py`: manda un video al fog o a la nube como si fuera la cámara, con FPS y número de flujos configurables, y guarda un CSV
 
 **Experimentos**
 
-- [ ] **Exp. 1 — Fog vs nube:** se comparan tres modos:
+- [x] **Exp. 1 — Fog vs nube:** se comparan tres modos:
   - el filtro del fog;
   - reenviar todo (`FORWARD_ALL`);
   - solo nube (Fase 6).
 
   Se mide: invocaciones, bytes subidos y costo estimado por hora.
-- [ ] **Exp. 2 — Latencia:** edge → fog → respuesta frente a edge → nube → respuesta. Se mide la media y el p95; los arranques en frío se reportan aparte
-- [ ] **Exp. 3 — Calidad del filtro:** eventos por minuto y cambios reales perdidos, comparados con el prototipo (un evento cada ~4,2 s)
-- [ ] **Exp. 4 — Corte de red de 60 s:** eventos encolados, eventos perdidos (meta: 0) y tiempo hasta resincronizar
-- [ ] **Exp. 5a — Carga sobre el fog:** 1, 2 y 4 flujos a la vez; se mide los FPS atendidos y la latencia
-- [ ] **Exp. 5b — Ráfaga hacia la nube:** varios nodos simulados; en CloudWatch (dashboard `fogcv-dev` de la Fase 8) se mide la profundidad de la cola SQS, las Lambdas rechazadas y la DLQ
-- [ ] Resultados en `experiments/resultados/*.csv`, con el formato de `panel/README.md`, y sus gráficas (también en la vista Fog vs nube del panel)
+- [x] **Exp. 2 — Latencia:** edge → fog → respuesta frente a edge → nube → respuesta. Se mide la media y el p95; los arranques en frío se reportan aparte
+- [x] **Exp. 3 — Calidad del filtro:** eventos por minuto y cambios reales perdidos, comparados con el prototipo (un evento cada ~4,2 s)
+- [x] **Exp. 4 — Corte de red de 60 s:** eventos encolados, eventos perdidos (meta: 0) y tiempo hasta resincronizar
+- [x] **Exp. 5a — Carga sobre el fog:** 1, 2 y 4 flujos a la vez; se mide los FPS atendidos y la latencia
+- [x] **Exp. 5b — Ráfaga hacia la nube:** varios nodos simulados; en CloudWatch (dashboard `fogcv-dev` de la Fase 8) se mide la profundidad de la cola SQS, las Lambdas rechazadas y la DLQ
+- [x] Resultados en `experiments/resultados/*.csv`, con el formato de `panel/README.md`, y sus gráficas (también en la vista Fog vs nube del panel)
 
 **Hecho cuando:** hay CSV y gráficas de los 5 experimentos, y cada uno se repite con un comando documentado en `experiments/README.md`.
 
-**Notas de entrega:** _(completar al cerrar la fase)_
+**Notas de entrega:**
+
+*Cierre del 06/12/2026 (Sergio), rama `feature/experimentos`:*
+
+- **Código:** en `experiments/`.
+  - `correr.py`: manda un video al fog o a `POST /infer` de la nube como la app (JPEG por frame, FPS y flujos configurables) y guarda un CSV por frame.
+  - Un script por experimento: `exp1_fog_vs_nube.py`, `exp2_latencia.py`, `exp3_calidad_filtro.py`, `exp4_corte_red.py` (con `proxy_corte.py`), `exp5a_carga_fog.py` y `exp5b_rafaga_nube.py`.
+  - `experiments/README.md`: el comando de cada experimento, lo que hay que preparar y los resultados de esta corrida.
+  - `videos/referencia.csv`: los cambios reales de cada video. Los 3 videos (`quieta`, `entra_sale` y `varias`, verticales, 149 s en total) **no están en el repo**: aparecen personas y el repo es público, así que se comparten por Drive (`experiments/videos/*.mp4` está en `.gitignore`).
+- **Resultados** (`experiments/resultados/*.csv`, formato de `panel/README.md`; el panel los grafica al publicarse):
+  - **Exp. 1:** con los mismos 748 frames, el fog hizo 16 invocaciones y subió 110 KB; reenviar todo, 748 y 4,4 MB; solo nube, 748 y 23,7 MB. Costo estimado por hora: USD 0,006, 0,27 y 0,16. Es una estimación con los precios públicos de us-east-1 (ver el inicio de `exp1_fog_vs_nube.py`).
+  - **Exp. 2:** fog, media 32,3 ms y p95 36,3 ms; nube, media 300,6 ms y p95 317,3 ms, con 1 arranque en frío de 1 829 ms aparte. Medido desde la laptop del fog.
+  - **Exp. 3:** con 12 cambios reales, el prototipo dio 6,44 eventos/min, 1 perdido y 5 falsos; el fog, 5,23 eventos/min, 1 perdido y 2 falsos.
+  - **Exp. 4:** 3 corridas de 60 s sin internet: 11 eventos encolados cada una, **0 perdidos**, resincronización de 31 a 54 s.
+  - **Exp. 5a:** con 1, 2 y 4 flujos el fog atiende los 5, 10 y 20 FPS pedidos, con latencia media de 38, 44 y 66 ms (p95 de 35, 55 y 97 ms).
+  - **Exp. 5b:** la API rechaza con 429 lo que pasa de ~25 eventos/s (plan `fog`: 20/s y ráfagas de 40). Con 20 nodos simulados: 1 504 aceptados, 7 874 rechazados, cola máxima de 22 mensajes, 0 Lambdas rechazadas y 0 en la DLQ.
+- **Cómo se midieron las cosas (para el informe):**
+  - **Prototipo del Exp. 3:** es una simulación, el mismo fog con `STABILITY_FRAMES=1`. No son los datos reales del 30/11 (un evento cada ~4,2 s con el celular en vivo): con 3 videos de una habitación y cámara fija la diferencia es menor.
+  - **Exp. 3:** no cuentan los latidos, los eventos de los primeros 2 s ni los cambios de los últimos 2 s del video; un cambio está detectado si hay un evento a ±2 s.
+  - **Exp. 4:** sin permisos de administrador no se pudo usar el firewall. El corte se simula con un proxy local por el que el fog manda su tráfico a AWS: rechaza las conexiones de inmediato, no pierde paquetes en silencio.
+  - **Exp. 5b:** el límite que aparece es el de la API, no el de la cola ni el de las Lambdas, que no se llegaron a saturar. El primer intento del script falló al leer CloudWatch (sin datos mientras la cola está inactiva); se corrigió y los números de este CSV se sacaron de CloudWatch con las mismas funciones, sin repetir la ráfaga.
+- **Problemas conocidos:**
+  - La resincronización tras un corte tarda hasta 54 s por el backoff del fog (2, 4, 8… hasta 60 s). Se acortaría reiniciando la espera cuando una petición vuelve a funcionar; no se cambió el código de la Fase 4.
+  - Los videos son pocos y de una sola escena; el filtro con gente en movimiento en un pasillo (Fase 4) sigue sin medirse.
+  - El modo `nube` del Exp. 1 no incluye guardar cada frame como evento (el paso opcional de la Fase 6 no se hizo): su costo está subestimado.
+  - El 5b hizo que la key `fog` llegara a su límite: mientras corre, un fog real puede recibir 429 (se reintenta solo).
+- **Datos de prueba:** eventos con `device_id` `exp-prueba-*`, `exp1-*`, `exp3-*`, `exp4-*` y `exp5b-*` en `dev` (se borran solos a los 30 días). Nada que limpiar a mano.
 
 ---
 

@@ -1,0 +1,5 @@
+nodos,mensajes_max_cola,lambdas_rechazadas,mensajes_dlq,eventos_aceptados,peticiones_429
+1,0,0,0,375,0
+5,0,0,0,1284,869
+10,0,0,0,1398,3253
+20,22,0,0,1504,7874
