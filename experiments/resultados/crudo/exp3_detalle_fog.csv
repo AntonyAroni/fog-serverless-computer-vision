@@ -1,0 +1,17 @@
+video,t_video_s,event_type
+quieta,0.4,new_detection
+entra_sale,0.4,new_detection
+entra_sale,7.4,state_change
+entra_sale,21.6,state_change
+varias,0.4,new_detection
+varias,15.0,state_change
+varias,21.4,state_change
+varias,25.4,low_confidence
+varias,30.8,state_change
+varias,36.4,state_change
+varias,41.2,state_change
+varias,45.2,state_change
+varias,49.4,low_confidence
+varias,55.6,state_change
+varias,61.0,state_change
+varias,67.6,state_change
