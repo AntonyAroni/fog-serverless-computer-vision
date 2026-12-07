@@ -113,7 +113,11 @@ def infer(
         if edge_latency_ms is not None:
             payload["edge_latency_ms"] = edge_latency_ms
 
-        thumbnail = make_thumbnail(image_bytes, max_size=320) if event_type != "scene_cleared" else None
+        thumbnail = (
+            make_thumbnail(image_bytes, max_size=320)
+            if event_type not in ("scene_cleared", "heartbeat")
+            else None
+        )
         event_queue.enqueue(payload, thumbnail=thumbnail)
         aws_worker.notify()
         queued_to_aws = True

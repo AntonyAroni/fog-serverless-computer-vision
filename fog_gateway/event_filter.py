@@ -150,7 +150,7 @@ class FogEventFilter:
             avoided_pct = round((avoided / self.recibidos) * 100.0, 2) if self.recibidos else 0.0
             avg_latency = round(self.total_fog_latency_ms / self.recibidos, 2) if self.recibidos else 0.0
             bw_reduction = (
-                round((1.0 - (self.bytes_to_cloud / self.bytes_from_edge)) * 100.0, 2)
+                max(0.0, round((1.0 - (self.bytes_to_cloud / self.bytes_from_edge)) * 100.0, 2))
                 if self.bytes_from_edge
                 else 0.0
             )

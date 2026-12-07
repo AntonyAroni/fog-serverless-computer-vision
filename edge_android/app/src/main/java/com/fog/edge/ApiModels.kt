@@ -26,6 +26,11 @@ data class EventItem(
     val fotoUrl: String?
 )
 
+data class EventsPage(
+    val items: List<EventItem>,
+    val next: String?
+)
+
 object ApiParsers {
 
     fun parseInferResponse(raw: String, fromCloud: Boolean): InferResult {
@@ -74,9 +79,11 @@ object ApiParsers {
         )
     }
 
-    fun parseEventsResponse(raw: String): List<EventItem> {
+    fun parseEventsResponse(raw: String): List<EventItem> = parseEventsPage(raw).items
+
+    fun parseEventsPage(raw: String): EventsPage {
         val json = JSONObject(raw)
-        val items = json.optJSONArray("items") ?: return emptyList()
+        val items = json.optJSONArray("items") ?: return EventsPage(emptyList(), null)
         val list = mutableListOf<EventItem>()
         for (i in 0 until items.length()) {
             val obj = items.getJSONObject(i)
@@ -95,6 +102,7 @@ object ApiParsers {
                 )
             )
         }
-        return list
+        val nextToken = json.optString("next", "").takeIf { it.isNotEmpty() && it != "null" }
+        return EventsPage(list, nextToken)
     }
 }

@@ -210,7 +210,9 @@ class CameraFragment : Fragment() {
 
             val settings = currentSettings
             val now = System.currentTimeMillis()
-            if (!singleShot && (now - lastFrameSentMs < settings.throttleMs)) return
+            val cloudMode = activeFogUrl().isBlank() || consecutiveFogErrors.get() >= MAX_FOG_ERRORS
+            val effectiveThrottleMs = if (cloudMode) maxOf(settings.throttleMs, CLOUD_MIN_THROTTLE_MS) else settings.throttleMs
+            if (!singleShot && (now - lastFrameSentMs < effectiveThrottleMs)) return
 
             if (!isSending.compareAndSet(false, true)) return
 
@@ -334,5 +336,6 @@ class CameraFragment : Fragment() {
     private companion object {
         const val MAX_FOG_ERRORS = 2
         const val FOG_RETRY_MS = 10_000L
+        const val CLOUD_MIN_THROTTLE_MS = 500L
     }
 }

@@ -127,7 +127,17 @@ object AwsApiClient {
         label: String? = null,
         alertOnly: Boolean = false,
         limit: Int = 30
-    ): List<EventItem> {
+    ): List<EventItem> = fetchEventsPage(deviceId, dateDesde, label, alertOnly, limit, null).items
+
+    @Throws(IOException::class)
+    fun fetchEventsPage(
+        deviceId: String? = null,
+        dateDesde: String? = null,
+        label: String? = null,
+        alertOnly: Boolean = false,
+        limit: Int = 30,
+        nextToken: String? = null
+    ): EventsPage {
         val base = BuildConfig.AWS_API_URL.trim().trimEnd('/')
         val apiKey = BuildConfig.AWS_API_KEY_LECTURA.trim()
         if (base.isEmpty() || apiKey.isEmpty()) {
@@ -142,6 +152,7 @@ object AwsApiClient {
         if (!dateDesde.isNullOrBlank()) builder.addQueryParameter("desde", dateDesde.trim())
         if (!label.isNullOrBlank()) builder.addQueryParameter("label", label.trim())
         if (alertOnly) builder.addQueryParameter("alert", "1")
+        if (!nextToken.isNullOrBlank()) builder.addQueryParameter("next", nextToken)
 
         val req = Request.Builder()
             .url(builder.build())
@@ -152,7 +163,7 @@ object AwsApiClient {
         httpClient.newCall(req).execute().use { resp ->
             val raw = resp.body?.string().orEmpty()
             if (!resp.isSuccessful) throw IOException("AWS HTTP ${resp.code}")
-            return ApiParsers.parseEventsResponse(raw)
+            return ApiParsers.parseEventsPage(raw)
         }
     }
 }

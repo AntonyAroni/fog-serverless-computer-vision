@@ -37,8 +37,8 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 
 | | |
 |---|---|
-| **Fase en curso** | Ninguna. Sigue la Fase 10 — Cierre y demo: sus requisitos (todas las fases anteriores) ya están ✅ |
-| **Responsable** | _(por asignar)_ |
+| **Fase en curso** | Fase 10 — Cierre y demo (en curso) |
+| **Responsable** | Antony |
 | **Última actualización** | 2026-12-06 |
 | **Bloqueos** | Ninguno |
 | **Fecha de entrega** | _(por definir; cuando se sepa, repartir las fechas objetivo de la tabla de abajo)_ |
@@ -55,7 +55,7 @@ Documento guía del grupo. Se trabaja **una fase tras otra**: quien termina una 
 | 7 — App Android | ✅ | Antony | | #21, #22 |
 | 8 — Panel web | ✅ | Yamil | | #24 |
 | 9 — Experimentos | ✅ | Sergio | | #27 |
-| 10 — Cierre y demo | ⬜ | | |    |
+| 10 — Cierre y demo | 🟨 | Antony | |    |
 
 Estados: ⬜ pendiente · 🟨 en curso · ✅ terminada (fusionada en `develop`).
 
@@ -859,8 +859,8 @@ Carpeta: `experiments/`
 **Entrega**
 
 - [ ] PR `develop → main` aprobado, etiqueta `v1.0` y stack `fogcv-prod` desplegado con el panel accesible
-- [ ] README principal: arquitectura, cómo correr cada parte y resultados
-- [ ] Nota de licencia en el README: Ultralytics usa AGPL-3.0 y el repo declara MIT
+- [x] README principal: arquitectura, cómo correr cada parte y resultados
+- [x] Nota de licencia en el README: Ultralytics usa AGPL-3.0 y el repo declara MIT
 - [ ] Informe en LaTeX (`docs/informe/`): arquitectura, decisiones, experimentos y conclusiones
 - [ ] Diapositivas y ensayo de la demo **con el hotspot de un celular**, porque la red de la universidad puede bloquear la conexión celular ↔ laptop
 - [ ] Después de la presentación:

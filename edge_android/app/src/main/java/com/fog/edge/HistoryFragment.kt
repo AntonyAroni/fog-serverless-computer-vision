@@ -56,13 +56,22 @@ class HistoryFragment : Fragment() {
 
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    AwsApiClient.fetchEvents(
-                        deviceId = settings.deviceId,
-                        dateDesde = dateVal,
-                        label = classVal,
-                        alertOnly = false,
-                        limit = 30
-                    )
+                    val collected = mutableListOf<EventItem>()
+                    var nextCursor: String? = null
+                    for (attempt in 0 until 3) {
+                        val page = AwsApiClient.fetchEventsPage(
+                            deviceId = settings.deviceId,
+                            dateDesde = dateVal,
+                            label = classVal,
+                            alertOnly = false,
+                            limit = 30,
+                            nextToken = nextCursor
+                        )
+                        collected.addAll(page.items)
+                        nextCursor = page.next
+                        if (collected.isNotEmpty() || nextCursor == null) break
+                    }
+                    collected.toList()
                 }
             }
             if (!isAdded) return@launch
