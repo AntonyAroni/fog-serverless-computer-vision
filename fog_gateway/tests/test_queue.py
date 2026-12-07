@@ -215,3 +215,31 @@ def test_queue_discards_on_400(tmp_path):
     assert flt.descartados == 1
     client.close()
     queue.close()
+
+
+def test_recovery_resets_backoff_on_remaining_pending_events(tmp_path):
+    queue = SqliteEventQueue(str(tmp_path / "cola.db"))
+    flt = FogEventFilter()
+    queue.enqueue(_sample_payload("cam-1"))
+    queue.enqueue(_sample_payload("cam-2"))
+
+    calls = 0
+
+    def handler(req):
+        nonlocal calls
+        calls += 1
+        if calls <= 2:
+            raise httpx.ConnectError("corte")
+        return httpx.Response(202)
+
+    worker, client = _worker(queue, flt, handler)
+    # Ambos eventos fallan y quedan con next_retry_ts > 100
+    assert worker.process_once(now=100.0) is True
+    assert worker.process_once(now=100.0) is True
+    # Supongamos que cam-2 quedo diferido a +30s pero cam-1 se recupera en +10s
+    queue.reschedule(2, 3, 130.0)
+    assert worker.process_once(now=110.0) is True  # cam-1 exito (202) -> resetea cam-2
+    assert worker.process_once(now=110.0) is True  # cam-2 sale de inmediato sin esperar a 130.0
+    assert queue.pending_count() == 0 and flt.enviados == 2
+    client.close()
+    queue.close()

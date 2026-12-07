@@ -53,7 +53,7 @@ class AlertsFragment : Fragment() {
                             tvStatus.text = "Error: ${err.message}"
                         }
                     }
-                    delay(5000L)
+                    delay(10_000L)
                 }
             }
         }

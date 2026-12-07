@@ -83,3 +83,11 @@ def test_fps_is_current_window_not_lifetime_average():
     assert 2.5 <= flt.current_fps(now=10.0) <= 3.1
     # camara parada 30 s: el fps cae a 0, no se queda en un promedio historico
     assert flt.current_fps(now=40.0) == 0.0
+
+
+def test_bandwidth_reduction_never_negative():
+    flt = FogEventFilter()
+    flt.record_frame(100, 5.0)
+    flt.record_sent(500)
+    m = flt.snapshot_metrics()
+    assert m["bandwidth_reduction_pct"] == 0.0

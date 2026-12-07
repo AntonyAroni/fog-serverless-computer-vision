@@ -137,7 +137,11 @@ def guardar_evento(evento: dict, ahora: float) -> str | None:
     # Si el fog reintenta, el mismo device_id + timestamp sobrescribe el mismo registro.
     _dynamodb().Table(os.environ["TABLA_EVENTOS"]).put_item(Item=item)
     if regla:
-        publicar_alerta(item, regla)
+        try:
+            publicar_alerta(item, regla)
+        except Exception:
+            # El evento ya quedo persistido en DynamoDB; evitar reenviarlo a DLQ por fallo transitorio de SNS.
+            log.exception("error publicando alerta SNS para %s (%s)", item.get("device_id"), regla)
     return regla
 
 

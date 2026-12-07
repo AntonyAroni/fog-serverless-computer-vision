@@ -41,3 +41,22 @@ jobs:
 
       - name: cfn-lint
         run: cfn-lint infra/*.yaml
+
+  android:
+    name: Gradle unit tests (edge_android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run Android unit tests
+        working-directory: edge_android
+        run: ./gradlew testDebugUnitTest --no-daemon

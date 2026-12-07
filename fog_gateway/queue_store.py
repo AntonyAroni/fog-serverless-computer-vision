@@ -113,6 +113,12 @@ class SqliteEventQueue:
             )
             self._conn.commit()
 
+    def reset_pending_retries(self) -> None:
+        """Al volver la conexion, permite drenar de inmediato los demas eventos en cola."""
+        with self._lock:
+            self._conn.execute("UPDATE cola SET next_retry_ts = 0 WHERE next_retry_ts > 0")
+            self._conn.commit()
+
     def discard(self, row_id: int, payload: dict, status_code: int, error: str) -> None:
         raw = json.dumps(payload)
         with self._lock:

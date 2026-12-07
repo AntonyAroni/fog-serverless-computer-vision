@@ -182,6 +182,7 @@ class AwsQueueWorker:
 
             if 200 <= resp.status_code < 300:
                 self.queue.mark_sent(item.row_id)
+                self.queue.reset_pending_retries()
                 self.event_filter.record_sent(raw_bytes)
                 return True
 
